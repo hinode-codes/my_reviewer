@@ -1,11 +1,14 @@
+import 'dart:async';
+
+import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/ocr_job_payload.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/models/use_case.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
@@ -64,28 +67,39 @@ class UpdateScannedGroupUseCase
     }
 
     if (newPages.isNotEmpty) {
-      final updatedDocs = await _readRepo.getScannedDocumentsByGroupId(groupId);
-      final newlyCreatedDocs = updatedDocs
-          .where((doc) => !keptIds.contains(doc.id))
-          .toList();
+      try {
+        final updatedDocs = await _readRepo.getScannedDocumentsByGroupId(
+          groupId,
+        );
+        final newlyCreatedDocs = updatedDocs
+            .where((doc) => !keptIds.contains(doc.id))
+            .toList();
 
-      if (newlyCreatedDocs.isNotEmpty) {
-        for (final doc in newlyCreatedDocs) {
-          await _jobWriteRepo.enqueue(
-            id: generateId(),
-            payload: OcrJobPayload(
-              docId: doc.id,
-              groupId: doc.groupId,
-              relativePath: doc.relativePath,
-            ).toRawJson(),
-            groupKey: doc.groupId,
-            itemKey: doc.id,
-            maxAttempts: 3,
-            deduplicateActiveByItemKey: true,
+        if (newlyCreatedDocs.isNotEmpty) {
+          for (final doc in newlyCreatedDocs) {
+            await _jobWriteRepo.enqueue(
+              id: generateId(),
+              payload: OcrJobPayload(
+                docId: doc.id,
+                groupId: doc.groupId,
+                relativePath: doc.relativePath,
+              ).toRawJson(),
+              groupKey: doc.groupId,
+              itemKey: doc.id,
+              maxAttempts: 3,
+              deduplicateActiveByItemKey: true,
+            );
+          }
+
+          unawaited(
+            getIt<ForegroundTaskCommander>().start(ForegroundTaskType.ocr),
           );
         }
-
-        getIt<ForegroundTaskCommander>().start(ForegroundTaskType.ocr);
+      } catch (err) {
+        logger.error(
+          "Error in UpdateScannedGroupUseCase: \n\t ${err.toString()}",
+        );
+        //silently error because transcription is optional.
       }
     }
   }

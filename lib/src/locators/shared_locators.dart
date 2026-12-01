@@ -11,22 +11,13 @@ import 'package:my_reviewer/src/features/scanned_documents/repositories/local_sc
 import 'package:my_reviewer/src/features/scanned_documents/repositories/local_scanned_document_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/local_transcription_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/local_transcription_write_repository.dart';
-import 'package:my_reviewer/src/features/scanned_documents/services/edge_ai_qwen_ocr_engine.dart';
-import 'package:my_reviewer/src/features/scanned_documents/services/i_local_ocr_engine.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/ocr_models.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/local_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/local_job_write_repository.dart';
-import 'package:my_reviewer/src/shared/services/ai_models/ai_model_provisioner.dart';
-import 'package:my_reviewer/src/shared/services/ai_models/ai_runtime_initializer.dart';
-import 'package:my_reviewer/src/shared/services/ai_models/edge_ai_ocr_integrator.dart';
-import 'package:my_reviewer/src/shared/services/ai_models/i_ai_model_integrator.dart';
-import 'package:my_reviewer/src/shared/services/app_settings_service.dart';
-import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/storage/disk_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 
@@ -34,16 +25,9 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
   WidgetsFlutterBinding.ensureInitialized();
   LocaleSettings.useDeviceLocale();
 
-  // --- Eager Async Singletons ---
   getIt.registerSingletonAsync<IFileStorageService>(
     () => DiskFileStorageService.create(),
   );
-
-  getIt.registerSingletonAsync<AppSettingsService>(() async {
-    final settings = AppSettingsService();
-    await settings.initialize();
-    return settings;
-  });
 
   // --- Database & DAOs ---
   getIt.registerLazySingleton<AppDatabase>(
@@ -61,11 +45,6 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
   );
   getIt.registerLazySingleton<JobDao>(() => JobDao(getIt<AppDatabase>()));
 
-  // --- Foreground Tasks & Repositories ---
-  getIt.registerLazySingleton<ForegroundTaskCommander>(
-    () => ForegroundTaskCommander(),
-  );
-
   getIt.registerLazySingleton<IJobReadRepository>(
     () => LocalJobReadRepository(dao: getIt<JobDao>()),
   );
@@ -79,13 +58,14 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
       dao: getIt<ScannedDocumentTranscriptionDao>(),
     ),
   );
-  getIt.registerLazySingleton<ITranscriptionWriteRepository>(
-    () => LocalTranscriptionWriteRepository(
+
+  getIt.registerLazySingleton<ITranscriptionWriteRepository>(() {
+    return LocalTranscriptionWriteRepository(
       db: getIt<AppDatabase>(),
       dao: getIt<ScannedDocumentTranscriptionDao>(),
       storageService: getIt<IFileStorageService>(),
-    ),
-  );
+    );
+  });
 
   getIt.registerLazySingleton<IScannedDocumentReadRepository>(
     () => LocalScannedDocumentReadRepository(
@@ -93,33 +73,28 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
       docsDao: getIt<ScannedDocumentDao>(),
     ),
   );
-  getIt.registerLazySingleton<IScannedDocumentWriteRepository>(
-    () => LocalScannedDocumentWriteRepository(
+
+  getIt.registerLazySingleton<IScannedDocumentWriteRepository>(() {
+    return LocalScannedDocumentWriteRepository(
       db: getIt<AppDatabase>(),
       groupsDao: getIt<ScannedDocumentGroupsDao>(),
       docsDao: getIt<ScannedDocumentDao>(),
       storageService: getIt<IFileStorageService>(),
-    ),
-  );
+    );
+  });
 
-  // --- AI Runtime, Provisioner & Engine ---
-  getIt.registerLazySingleton<ILocalOcrEngine>(
-    () => EdgeAiQwenOcrEngine(),
-    dispose: (engine) => engine.dispose(),
-  );
-
-  getIt.registerLazySingleton<IAiModelIntegrator>(
+  /*getIt.registerLazySingleton<IAiModelIntegrator>(
     () => EdgeAiOcrModelIntegrator(ocrEngine: getIt<ILocalOcrEngine>()),
-  );
+  );*/
 
-  getIt.registerLazySingleton<AiModelProvisioner>(
+  /*getIt.registerLazySingleton<AiModelProvisioner>(
     () => AiModelProvisioner(
       storageService: getIt<IFileStorageService>(),
       integrators: [getIt<IAiModelIntegrator>()],
     ),
-  );
+  );*/
 
-  getIt.registerSingletonAsync<AiRuntimeInitializer>(() async {
+  /*getIt.registerSingletonAsync<AiRuntimeInitializer>(() async {
     final runtimeInitializer = AiRuntimeInitializer(
       storageService: getIt<IFileStorageService>(),
       registeredModels: OcrModelCatalog.all,
@@ -130,5 +105,5 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
 
     await runtimeInitializer.initialize();
     return runtimeInitializer;
-  }, dependsOn: [IFileStorageService, AppSettingsService]);
+  }, dependsOn: [IFileStorageService, AppSettingsService]);*/
 }

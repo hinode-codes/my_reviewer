@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:my_reviewer/src/shared/models/zoom.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 

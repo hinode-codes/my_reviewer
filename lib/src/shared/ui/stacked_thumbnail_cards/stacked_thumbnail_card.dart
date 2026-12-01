@@ -69,10 +69,11 @@ class StackedThumbnailCard extends StatelessWidget {
                 _StackCardHero(
                   tag: heroTags[index],
                   pose: layout.poses[index],
+                  cardSize: layout.cardSize,
                   // Every card flies at once; only the front one sounds.
                   sounds: index == frontIndex ? _stackSounds : null,
                   card: ThumbnailCard(
-                    path: path,
+                    relativePath: path,
                     width: layout.cardSize.width,
                     height: layout.cardSize.height,
                   ),
@@ -91,11 +92,13 @@ class _StackCardHero extends StatelessWidget {
     required this.tag,
     required this.pose,
     required this.sounds,
+    required this.cardSize,
     required this.card,
   });
 
   final String tag;
   final CardPose pose;
+  final Size cardSize;
   final FlightSounds? sounds;
   final Widget card;
 
@@ -106,8 +109,10 @@ class _StackCardHero extends StatelessWidget {
       flightShuttleBuilder: stackCardShuttle(
         pose: pose,
         card: card,
+        baseCardSize: cardSize,
         sounds: sounds,
       ),
+      createRectTween: (begin, end) => RectTween(begin: begin, end: end),
       transitionOnUserGestures: true,
       // The pose lives inside the Hero. A transform above it would bake the
       // tilt into the rect the flight measures, so the shuttle (which adds

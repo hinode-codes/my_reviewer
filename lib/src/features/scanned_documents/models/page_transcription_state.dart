@@ -18,6 +18,22 @@ final class TranscriptionQueued extends PageTranscriptionState {
   final String? partialMarkdown;
 }
 
+final class TranscriptionRetrying extends PageTranscriptionState {
+  const TranscriptionRetrying({
+    required this.jobId,
+    required this.attempt,
+    required this.maxAttempts,
+    required this.errorMessage,
+    required this.partialMarkdown,
+  });
+
+  final String jobId;
+  final int attempt;
+  final int maxAttempts;
+  final String errorMessage;
+  final String partialMarkdown;
+}
+
 final class TranscriptionInProgress extends PageTranscriptionState {
   const TranscriptionInProgress({
     required this.jobId,

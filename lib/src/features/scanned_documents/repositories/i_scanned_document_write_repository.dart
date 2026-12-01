@@ -1,6 +1,6 @@
-import 'package:my_reviewer/src/features/scanned_documents/models/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 abstract interface class IScannedDocumentWriteRepository {
   Future<void> deleteScannedDocument(String documentId);

@@ -1,4 +1,4 @@
-import 'package:my_reviewer/src/features/scanned_documents/models/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 
 sealed class ScannedPage {

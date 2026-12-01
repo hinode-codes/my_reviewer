@@ -25,7 +25,6 @@ class AppSettingsService {
   // SharedPreferences keys
   static const _selectedOcrModelIdKey = 'selected_ocr_model_id';
   static const _wifiOnlyDownloadsKey = 'wifi_only_downloads';
-  static const _jobNotificationsEnabledKey = 'job_notifications_enabled';
 
   // FlutterSecureStorage keys
   static const _huggingFaceTokenKey = 'hugging_face_token';
@@ -33,9 +32,12 @@ class AppSettingsService {
   /// Seeds default credentials from `--dart-define=HF_TOKEN=...` into secure
   /// storage if no token has been saved yet.
   Future<void> initialize() async {
-    if (_defaultHuggingFaceToken.isEmpty) return;
+    if (_defaultHuggingFaceToken.isEmpty) {
+      return;
+    }
 
     final existing = await _secureStorage.read(key: _huggingFaceTokenKey);
+
     if (existing == null || existing.trim().isEmpty) {
       await _secureStorage.write(
         key: _huggingFaceTokenKey,
@@ -58,13 +60,6 @@ class AppSettingsService {
   Future<void> setWifiOnlyDownloads(bool value) =>
       _prefs.setBool(_wifiOnlyDownloadsKey, value);
 
-  // --- Notifications ---
-  Future<bool> isJobNotificationEnabled() async =>
-      await _prefs.getBool(_jobNotificationsEnabledKey) ?? true;
-
-  Future<void> setJobNotificationEnabled(bool value) =>
-      _prefs.setBool(_jobNotificationsEnabledKey, value);
-
   // --- Credentials (Encrypted) ---
   Future<String?> getHuggingFaceToken() async {
     final stored = await _secureStorage.read(key: _huggingFaceTokenKey);
@@ -78,9 +73,11 @@ class AppSettingsService {
 
   Future<void> setHuggingFaceToken(String? token) {
     final trimmed = token?.trim();
+
     if (trimmed == null || trimmed.isEmpty) {
       return _secureStorage.delete(key: _huggingFaceTokenKey);
     }
+
     return _secureStorage.write(key: _huggingFaceTokenKey, value: trimmed);
   }
 }

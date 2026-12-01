@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_preview_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanner.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanner.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/scan/scan_exit_guard_scope.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/scan_preview.dart';
 import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
@@ -32,10 +32,8 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
       return;
     }
 
-    final outcome = await context
-        .read<ScanController>()
-        .previewController
-        .scan();
+    final controller = context.read<ScanController>();
+    final outcome = await controller.previewController.scan();
 
     switch (outcome) {
       case ScanOutcome.cancelled || ScanOutcome.failed:

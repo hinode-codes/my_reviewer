@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:provider/provider.dart';
 
 class PageViewerScreen extends StatelessWidget {

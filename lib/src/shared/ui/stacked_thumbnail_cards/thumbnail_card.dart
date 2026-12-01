@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/constants/stack_constants.dart';
+import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/ui/image/thumbnail_image.dart';
 
 /// A page image framed as a card: rounded, bordered and shadowed.
@@ -7,9 +9,14 @@ import 'package:my_reviewer/src/shared/ui/image/thumbnail_image.dart';
 /// Both the group stack and the page grid draw pages with this, so a page
 /// flying between them as a hero looks the same at both ends.
 class ThumbnailCard extends StatelessWidget {
-  const ThumbnailCard({super.key, required this.path, this.width, this.height});
+  const ThumbnailCard({
+    super.key,
+    required this.relativePath,
+    this.width,
+    this.height,
+  });
 
-  final String path;
+  final String relativePath;
 
   /// Null fills the incoming constraints.
   final double? width;
@@ -19,6 +26,7 @@ class ThumbnailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final radius = BorderRadius.circular(StackConstants.cardRadius);
+    final path = getIt<IFileStorageService>().resolveAbsolutePath(relativePath);
 
     return Container(
       width: width,

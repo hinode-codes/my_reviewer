@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 
 /// Multi-select state over items identified by a string key.
 ///

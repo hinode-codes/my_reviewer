@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 
 /// A live, read-only list fed by a stream.
 ///

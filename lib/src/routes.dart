@@ -20,7 +20,6 @@ import 'package:my_reviewer/src/features/scanned_documents/screens/scan_preview_
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
 import 'package:my_reviewer/src/features/settings/screens/settings_screen.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
-import 'package:my_reviewer/src/shared/controllers/ai_model_selector_controller.dart';
 import 'package:provider/provider.dart';
 
 import 'main_page_screen.dart';
@@ -258,21 +257,8 @@ class SettingsRouteData extends GoRouteData with $SettingsRouteData {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    final settingsController = getIt<SettingsController>();
-    final modelSelectorController = getIt<AiModelSelectorController>();
-
-    unawaited(settingsController.initialize());
-    unawaited(modelSelectorController.initialize());
-
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider<SettingsController>.value(
-          value: settingsController,
-        ),
-        ChangeNotifierProvider<AiModelSelectorController>.value(
-          value: modelSelectorController,
-        ),
-      ],
+    return ChangeNotifierProvider<SettingsController>(
+      create: (_) => getIt(),
       child: const SettingsScreen(),
     );
   }

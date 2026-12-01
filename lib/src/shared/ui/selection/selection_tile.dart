@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 
 class SelectionTile extends StatelessWidget {
   const SelectionTile({

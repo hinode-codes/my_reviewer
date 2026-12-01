@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_group_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanned_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanned_page.dart';
 
 /// The editable state of a scan session as one immutable value. Every edit
 /// replaces it, so undo and redo are a matter of keeping old values.

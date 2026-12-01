@@ -1,7 +1,7 @@
 import "dart:io";
 
-import "package:flutter/widgets.dart";
-import "package:my_reviewer/src/shared/models/storage_root.dart";
+import "package:flutter_logger_plus/flutter_logger_plus.dart";
+import "package:my_reviewer/src/shared/models/storage/storage_root.dart";
 import "package:path/path.dart" as p;
 import "package:path_provider/path_provider.dart";
 
@@ -154,7 +154,7 @@ class DiskFileStorageService implements IFileStorageService {
   Future<void> rename(String from, String to) async {
     final entity = await _entityAt(from);
 
-    debugPrint("Renaming $from to $to, entity: $entity");
+    logger.info("Renaming $from to $to, entity: $entity");
 
     if (entity == null) {
       throw FileSystemException("Nothing to rename", from);

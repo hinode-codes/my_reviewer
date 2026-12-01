@@ -1,18 +1,22 @@
 import 'package:flutter/foundation.dart';
-import 'package:my_reviewer/src/shared/services/app_settings_service.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
+import 'package:my_reviewer/src/locators/main_locator.dart';
 
 /// Controller managing user-configurable application settings.
 class SettingsController extends ChangeNotifier {
-  SettingsController({required this._settingsService});
+  SettingsController();
 
-  final AppSettingsService _settingsService;
+  late final AppSettingsService _settingsService;
 
   bool _wifiOnly = true;
+
   bool _disposed = false;
 
   bool get wifiOnly => _wifiOnly;
 
   Future<void> initialize() async {
+    _settingsService = await getIt.getAsync();
+
     _wifiOnly = await _settingsService.isWifiOnlyDownloads();
 
     if (!_disposed) {
@@ -26,6 +30,7 @@ class SettingsController extends ChangeNotifier {
     }
 
     _wifiOnly = value;
+
     if (!_disposed) {
       notifyListeners();
     }
@@ -36,6 +41,7 @@ class SettingsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+
     super.dispose();
   }
 }

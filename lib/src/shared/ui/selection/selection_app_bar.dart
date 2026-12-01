@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/shared/controllers/selection/selectable_items.dart';
 import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/confirmation.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/ui/dialogs/confirmation_dialog.dart';
 import 'package:my_reviewer/src/shared/ui/dialogs/task_dialog.dart';
 

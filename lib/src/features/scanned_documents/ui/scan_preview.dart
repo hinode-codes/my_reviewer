@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_preview_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanner.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanner.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/scan/scan_more_button.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/scan/scan_preview_bottom_bar.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/scan/scan_preview_nav_overlay.dart';
@@ -10,7 +10,7 @@ import 'package:my_reviewer/src/features/scanned_documents/ui/scan/scan_preview_
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/ui/dialogs/task_dialog.dart';
 
 class ScanPreview<R> extends StatelessWidget {

@@ -3,28 +3,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_group_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/hero_tags.dart';
-import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/constants/stack_constants.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/controllers/selection/selectable_items.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
-import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:my_reviewer/src/shared/ui/selection/selection_tile.dart';
 import 'package:my_reviewer/src/shared/ui/stacked_thumbnail_cards/stacked_thumbnail_card.dart';
 
 class DocsGroupGridTile extends StatelessWidget {
-  DocsGroupGridTile({
+  const DocsGroupGridTile({
     super.key,
     required this._selection,
     required this._group,
-    IFileStorageService? storageService,
-  }) : _storageService = storageService ?? getIt<IFileStorageService>();
+  });
 
   final SelectableItems<ScannedDocumentGroupModel> _selection;
   final ScannedDocumentGroupModel _group;
-  final IFileStorageService _storageService;
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +41,7 @@ class DocsGroupGridTile extends StatelessWidget {
                   for (final doc in visibleDocs)
                     pageHeroTag(doc.groupId, doc.relativePath),
                 ],
-                imagePaths: [
-                  for (final doc in visibleDocs)
-                    _storageService.resolveAbsolutePath(doc.relativePath),
-                ],
+                imagePaths: [for (final doc in visibleDocs) doc.relativePath],
               ),
             ),
           ),

@@ -24,6 +24,15 @@ class LocalJobReadRepository implements IJobReadRepository {
   @override
   Future<JobModel?> getActiveByItemKey(String itemKey) async =>
       _mapper.maybeModel(await dao.getActiveByItemKey(itemKey));
+  @override
+  Stream<DateTime?> watchNextRunAfter() => dao.watchNextRunAfter().distinct();
+
+  @override
+  Stream<int> watchQueuedCount() => dao.watchQueuedCount();
+
+  @override
+  Stream<JobStatus?> watchJobStatus(String jobId) =>
+      dao.watchStatus(jobId).distinct();
 
   @override
   Future<List<JobModel>> getByStatus(JobStatus status) async =>
@@ -43,9 +52,6 @@ class LocalJobReadRepository implements IJobReadRepository {
 
   @override
   Stream<List<JobModel>> watchDeadJobs() => watchByStatus(JobStatus.dead);
-
-  @override
-  Stream<DateTime?> watchNextRunAfter() => dao.watchNextRunAfter();
 
   @override
   Future<DateTime?> getNextRunAfter() => dao.getNextRunAfter();

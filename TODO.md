@@ -11,3 +11,14 @@
 - [ ] ui: page image viewer to transcription viewer must fade away smoothly.
 - [ ] ui: transcription viewer to main group docs list must have sound and proper transition of hero page for no sudden jumping of image.
 - [ ] docs: document job's structure, and find other way to have more data integrity.
+
+Cannot call start() on foreground tasks indiscrimately on pure app startup.
+Therefore, just allow any running foreground service to run
+
+fix AI slop:
+
+- deps leak just for "testability" of mocking while we're using getIt already.
+  This means, we don't need to inject dependencies because we are using getIt.
+  If we do, this makes everything coupled and needing the UI to be "asynchronous"
+  instead of just showing a loading screen.
+  This makes the app startup very slow.

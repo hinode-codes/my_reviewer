@@ -32,6 +32,12 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
         .getSingleOrNull();
   }
 
+  Stream<JobStatus?> watchStatus(String id) {
+    return (select(jobsDbModel)..where((t) => t.id.equals(id)))
+        .watchSingleOrNull()
+        .map((row) => row?.status);
+  }
+
   Future<JobsDbModelData?> getNextRunnable(DateTime now) {
     return (select(jobsDbModel)
           ..where(
@@ -110,6 +116,12 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
           ..orderBy([(t) => OrderingTerm.asc(t.createdAt)])
           ..limit(1))
         .watchSingleOrNull();
+  }
+
+  Stream<int> watchQueuedCount() {
+    return jobsDbModel
+        .count(where: (t) => t.status.equalsValue(JobStatus.queued))
+        .watchSingle();
   }
 
   Stream<List<JobsDbModelData>> watchActiveByGroupKey(String groupKey) {

@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:get_it/get_it.dart';
+import 'package:my_reviewer/main.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_edit_controller.dart';
@@ -19,14 +23,14 @@ import 'package:my_reviewer/src/features/scanned_documents/use_cases/save_and_tr
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/update_scanned_group_use_case.dart';
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
 import 'package:my_reviewer/src/locators/shared_locators.dart';
-import 'package:my_reviewer/src/shared/controllers/ai_model_selector_controller.dart';
-import 'package:my_reviewer/src/shared/models/ocr_models.dart';
+import 'package:my_reviewer/src/shared/models/storage/storage_root.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
-import 'package:my_reviewer/src/shared/services/ai_models/ai_model_provisioner.dart';
-import 'package:my_reviewer/src/shared/services/app_settings_service.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/shared/services/sound/i_sound_service.dart';
 import 'package:my_reviewer/src/shared/services/sound/so_loud_sound_service.dart';
+import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
+import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 
 final getIt = GetIt.instance;
@@ -34,99 +38,115 @@ final getIt = GetIt.instance;
 Future<void> setupLocator() async {
   setupCoreLocators(getIt);
 
-  getIt.registerSingletonAsync<ISoundService>(() async {
+  // --- Foreground Tasks & Repositories ---
+  getIt.registerSingletonAsync<ForegroundTaskCommander>(() async {
+    final commander = ForegroundTaskCommander();
+
+    await commander.initSetup();
+    commander.init();
+
+    final storageService = getIt<IFileStorageService>();
+    final modelPath = storageService.resolveAbsolutePath(
+      baseModelRelativePath,
+      root: StorageRoot.support,
+    );
+    final adapterPath = storageService.resolveAbsolutePath(
+      adapterModelRelativePath,
+      root: StorageRoot.support,
+    );
+    final mmprojFilePath = storageService.resolveAbsolutePath(
+      mmprojRelativePath,
+      root: StorageRoot.support,
+    );
+
+    if (await File(modelPath).exists() &&
+        await File(adapterPath).exists() &&
+        await File(mmprojFilePath).exists()) {
+      await commander.start(ForegroundTaskType.ocr);
+    }
+
+    return commander;
+  });
+
+  getIt.registerLazySingletonAsync<AppSettingsService>(() async {
+    final settings = AppSettingsService();
+
+    await settings.initialize();
+
+    return settings;
+  });
+
+  getIt.registerLazySingleton<ISoundService>(() {
     final service = SoLoudSoundService();
-    await service.initialize();
+
+    unawaited(service.initialize());
+
     return service;
   }, dispose: (service) => service.dispose());
 
   // --- Synchronous Lazy Singletons ---
   getIt.registerLazySingleton<IDocumentScannerService>(
     () => MlKitDocumentScannerService(),
-    dispose: (service) => service.dispose(),
   );
 
   // --- Use Cases ---
-  getIt.registerLazySingleton<DeleteScannedGroupUseCase>(
-    () => DeleteScannedGroupUseCase(
+  getIt.registerLazySingleton<DeleteScannedGroupUseCase>(() {
+    return DeleteScannedGroupUseCase(
       writeRepo: getIt<IScannedDocumentWriteRepository>(),
       transcriptionWriteRepo: getIt<ITranscriptionWriteRepository>(),
       jobWriteRepository: getIt<IJobWriteRepository>(),
-    ),
-  );
+    );
+  });
 
-  getIt.registerLazySingleton<DeleteScannedGroupsUseCase>(
-    () => DeleteScannedGroupsUseCase(getIt<DeleteScannedGroupUseCase>()),
-  );
+  getIt.registerLazySingleton<DeleteScannedGroupsUseCase>(() {
+    return DeleteScannedGroupsUseCase(getIt<DeleteScannedGroupUseCase>());
+  });
 
-  getIt.registerLazySingleton<DeleteScannedDocumentsUseCase>(
-    () => DeleteScannedDocumentsUseCase(
+  getIt.registerLazySingleton<DeleteScannedDocumentsUseCase>(() {
+    return DeleteScannedDocumentsUseCase(
       readRepo: getIt<IScannedDocumentReadRepository>(),
       writeRepo: getIt<IScannedDocumentWriteRepository>(),
       transcriptionWriteRepo: getIt<ITranscriptionWriteRepository>(),
       jobWriteRepo: getIt<IJobWriteRepository>(),
       deleteGroup: getIt<DeleteScannedGroupUseCase>(),
-    ),
-  );
+    );
+  });
 
-  getIt.registerLazySingleton<UpdateScannedGroupUseCase>(
-    () => UpdateScannedGroupUseCase(
+  getIt.registerLazySingleton<UpdateScannedGroupUseCase>(() {
+    return UpdateScannedGroupUseCase(
       readRepo: getIt<IScannedDocumentReadRepository>(),
       writeRepo: getIt<IScannedDocumentWriteRepository>(),
       transcriptionWriteRepo: getIt<ITranscriptionWriteRepository>(),
       jobWriteRepo: getIt<IJobWriteRepository>(),
-    ),
-  );
+    );
+  });
 
-  getIt.registerLazySingleton<SaveScannedGroupUseCase>(
-    () => SaveScannedGroupUseCase(
+  getIt.registerLazySingleton<SaveScannedGroupUseCase>(() {
+    return SaveScannedGroupUseCase(
       readRepo: getIt<IScannedDocumentReadRepository>(),
       writeRepo: getIt<IScannedDocumentWriteRepository>(),
       jobWriteRepo: getIt<IJobWriteRepository>(),
-    ),
-  );
+    );
+  });
 
   // --- Screen Controllers (Factories, disposed on route pop) ---
-  getIt.registerFactory<DocsMainController>(
-    () => DocsMainController(
-      readRepository: getIt<IScannedDocumentReadRepository>(),
-      deleteGroupsUseCase: getIt<DeleteScannedGroupsUseCase>(),
-    ),
-  );
-
-  getIt.registerFactory<ScanController>(
-    () => ScanController(
-      saveScannedGroupUseCase: getIt<SaveScannedGroupUseCase>(),
-      scanner: getIt<IDocumentScannerService>(),
-      storageService: getIt<IFileStorageService>(),
-    ),
-  );
+  getIt.registerFactory<DocsMainController>(() => DocsMainController());
+  getIt.registerFactory<ScanController>(() => ScanController());
 
   getIt.registerFactoryParam<
     GroupEditController,
     String,
     ScannedDocumentGroupModel?
   >((groupId, initialGroup) {
-    return GroupEditController(
-      readRepository: getIt<IScannedDocumentReadRepository>(),
-      updateGroupUseCase: getIt<UpdateScannedGroupUseCase>(),
-      deleteGroupsUseCase: getIt<DeleteScannedGroupsUseCase>(),
-      scanner: getIt<IDocumentScannerService>(),
-      storageService: getIt<IFileStorageService>(),
-      groupId: groupId,
-      initialGroup: initialGroup,
-    );
+    return GroupEditController(groupId: groupId, initialGroup: initialGroup);
   });
 
   getIt.registerFactoryParam<GroupController, GroupRouteArgs, void>((args, _) {
     return GroupController(
-      readRepository: getIt<IScannedDocumentReadRepository>(),
-      deleteDocumentsUseCase: getIt<DeleteScannedDocumentsUseCase>(),
       groupId: args.groupId,
       initialDocuments: args.initialDocuments,
     );
   });
-
   getIt.registerFactoryParam<PageViewerController, DocsPageViewerArgs, void>((
     args,
     _,
@@ -152,21 +172,13 @@ Future<void> setupLocator() async {
       storageService: getIt<IFileStorageService>(),
     );
   });
+  getIt.registerFactory<SettingsController>(() => SettingsController());
 
-  getIt.registerLazySingleton<AiModelSelectorController>(
-    () => AiModelSelectorController(
-      models: OcrModelCatalog.all,
-      provisioner: getIt<AiModelProvisioner>(),
-      settingsService: getIt<AppSettingsService>(),
-    ),
-    dispose: (controller) => controller.dispose(),
-  );
-
-  getIt.registerLazySingleton<SettingsController>(
-    () => SettingsController(settingsService: getIt<AppSettingsService>()),
-    dispose: (controller) => controller.dispose(),
-  );
-
-  // Wait for all registerSingletonAsync services (including dependsOn chains) to finish
+  // kinda confusing because we intend to 'lazily' load everything,
+  // but now we're awaiting on the 'storage' that's supposedly the reason
+  // why other classes like repositories are async. But, for the sake of
+  // not changing stuff yet, this stays here.
+  // As a reminder, in the future, fool-proof a proper design for communication of getIt,
+  // business logic, and the UI to make full use of lazy loading classes.
   await getIt.allReady();
 }

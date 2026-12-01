@@ -1,27 +1,22 @@
+import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_preview_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scan_session_snapshot.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanner.dart';
-import 'package:my_reviewer/src/features/scanned_documents/services/i_document_scanner_service.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scan_session_snapshot.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanner.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/save_and_transcribe_documents_use_case.dart';
+import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
-import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 class ScanController extends ChangeNotifier {
-  ScanController({
-    required this.saveScannedGroupUseCase,
-    required IDocumentScannerService scanner,
-    required IFileStorageService storageService,
-  }) : previewController = ScanPreviewController(
-         scanner: scanner,
-         storageService: storageService,
-       ) {
+  ScanController() : previewController = ScanPreviewController() {
+    logger.info("Initialized ScanController");
+
     previewController.addListener(_onPreviewChanged);
+
     saveTask = TaskController<void>(_save);
   }
 
-  final SaveScannedGroupUseCase saveScannedGroupUseCase;
   final ScanPreviewController previewController;
   late final TaskController<void> saveTask;
 
@@ -58,6 +53,8 @@ class ScanController extends ChangeNotifier {
   }
 
   Future<void> _save(MyReviewerTaskProgressCallback onProgress) async {
+    final saveScannedGroupUseCase = getIt<SaveScannedGroupUseCase>();
+
     final snapshot = previewController.snapshot;
     final pendingPages = previewController.pendingPages;
 
@@ -81,7 +78,10 @@ class ScanController extends ChangeNotifier {
 
   @override
   void dispose() {
+    logger.info("Called dispose() in ScanController");
+
     _disposed = true;
+
     previewController
       ..removeListener(_onPreviewChanged)
       ..dispose();

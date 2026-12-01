@@ -4,9 +4,9 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 1
-/// Strings: 198
+/// Strings: 101
 ///
-/// Built on 2026-11-25 at 11:20 UTC
+/// Built on 2026-11-29 at 21:40 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
@@ -14,8 +14,6 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:my_reviewer/src/shared/models/ai_model.dart';
-import 'package:my_reviewer/src/shared/services/ai_models/ai_model_provisioner.dart';
 import 'package:slang/generated.dart';
 import 'package:slang_flutter/slang_flutter.dart';
 export 'package:slang_flutter/slang_flutter.dart';

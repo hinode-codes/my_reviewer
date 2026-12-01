@@ -3,7 +3,7 @@ import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constant
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/controllers/selection/selectable_items.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:provider/provider.dart';
 
 class DocsGridView<T> extends StatelessWidget {

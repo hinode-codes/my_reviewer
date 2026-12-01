@@ -50,19 +50,20 @@ dependencies:
   drift_flutter: ^0.3.1
   sqlite3: ^3.9.2
   get_it: ^9.3.0
-  flutter_soloud: ^5.3.2
+  flutter_soloud: ^5.4.2
   audio_session: ^0.2.4
-  background_downloader: ^9.6.6
+  background_downloader: ^9.6.7
   crypto: ^3.0.8
   flutter_foreground_task: ^11.0.3
-  flutter_edge_ai: ^2.7.1
+  flutter_edge_ai: ^2.8.0
   flutter_edge_ai_llama: ^0.2.0
   google_mlkit_document_scanner: ^0.7.2
   flutter_markdown_plus: ^1.0.12
   intl: ^0.20.3
   shared_preferences: ^2.5.6
   flutter_secure_storage: ^11.2.0
-  image: ^4.13.1
+  flutter_logger_plus: ^5.0.0
+  flutter_image_compress: ^2.5.1
 
 hooks:
   user_defines:

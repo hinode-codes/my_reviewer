@@ -1,42 +1,37 @@
+import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_preview_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scan_session_snapshot.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scan_session_snapshot.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_group_model.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanner.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanner.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
-import 'package:my_reviewer/src/features/scanned_documents/services/i_document_scanner_service.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_groups_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/update_scanned_group_use_case.dart';
+import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
-import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 class GroupEditController extends ChangeNotifier {
   GroupEditController({
-    required this._readRepository,
-    required this._updateGroupUseCase,
-    required this._deleteGroupsUseCase,
-    required IDocumentScannerService scanner,
-    required IFileStorageService storageService,
     required this._groupId,
     ScannedDocumentGroupModel? initialGroup,
-  }) : _initialGroup = initialGroup,
-       previewController = ScanPreviewController(
-         scanner: scanner,
-         storageService: storageService,
-       ),
+  }) : _readRepository = getIt(),
+       _initialGroup = initialGroup,
+       previewController = ScanPreviewController(),
        _status = initialGroup == null ? ItemsStatus.loading : ItemsStatus.ready,
        _baseline = initialGroup == null
            ? ScanSessionSnapshot.empty
            : ScanSessionSnapshot.stored(initialGroup) {
+    logger.info("Initialized GroupEditController");
+
     previewController.addListener(_onPreviewChanged);
+
     saveTask = TaskController<void>(_save);
   }
 
   final IScannedDocumentReadRepository _readRepository;
-  final UpdateScannedGroupUseCase _updateGroupUseCase;
-  final DeleteScannedGroupsUseCase _deleteGroupsUseCase;
+
   final String _groupId;
   final ScannedDocumentGroupModel? _initialGroup;
 
@@ -72,8 +67,11 @@ class GroupEditController extends ChangeNotifier {
   };
 
   Future<void> initialize() async {
+    logger.info("Called initialize() in GroupEditController");
+
     if (_initialGroup != null) {
       previewController.reset(_baseline);
+
       return;
     }
 
@@ -86,9 +84,10 @@ class GroupEditController extends ChangeNotifier {
 
       _baseline = ScanSessionSnapshot.stored(group);
       _status = ItemsStatus.ready;
+
       previewController.reset(_baseline);
     } catch (err) {
-      debugPrint(err.toString());
+      logger.error("Error in GroupEditController: \n\t ${err.toString()}");
 
       if (_disposed) {
         return;
@@ -96,6 +95,7 @@ class GroupEditController extends ChangeNotifier {
 
       _baseline = ScanSessionSnapshot.empty;
       _status = ItemsStatus.failed;
+
       previewController.reset(_baseline);
     }
 
@@ -111,10 +111,14 @@ class GroupEditController extends ChangeNotifier {
   }
 
   Future<void> _save(MyReviewerTaskProgressCallback onProgress) async {
+    logger.info("Called _save() in GroupEditController");
+
     final snapshot = previewController.snapshot;
 
     if (snapshot.pages.isEmpty) {
-      await _deleteGroupsUseCase([snapshot.groupId], onProgress: onProgress);
+      final deleteGroupsUseCase = getIt<DeleteScannedGroupsUseCase>();
+
+      await deleteGroupsUseCase([snapshot.groupId], onProgress: onProgress);
 
       if (_disposed) {
         return;
@@ -124,7 +128,9 @@ class GroupEditController extends ChangeNotifier {
       return;
     }
 
-    await _updateGroupUseCase((
+    final updateGroupUseCase = getIt<UpdateScannedGroupUseCase>();
+
+    await updateGroupUseCase((
       groupId: snapshot.groupId,
       groupName: snapshot.groupName,
       existingDocuments: snapshot.storedDocuments,
@@ -151,6 +157,8 @@ class GroupEditController extends ChangeNotifier {
 
   @override
   void dispose() {
+    logger.info("Called dispose() in GroupEditController");
+
     _disposed = true;
     previewController
       ..removeListener(_onPreviewChanged)

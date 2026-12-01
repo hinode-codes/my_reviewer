@@ -1,4 +1,4 @@
-import 'package:my_reviewer/src/shared/models/file_journal.dart';
+import 'package:my_reviewer/src/shared/models/storage/file_journal.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 
 /// Records every change one operation makes on disk, so the disk can be put

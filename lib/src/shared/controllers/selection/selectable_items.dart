@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:my_reviewer/src/shared/models/selection.dart';
+import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 
 import 'items_feed.dart';
 import 'keyed_selection.dart';

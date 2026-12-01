@@ -18,6 +18,12 @@ import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
 
+/// Transcription state for the pages of one group: job progress from the
+/// jobs repo, finished results from the transcription repo.
+///
+/// Page navigation (index, zoom, which docs exist) lives in
+/// [PageViewerController]; this controller only answers "what is the
+/// transcription state of this page?" and starts or restarts OCR.
 class PageTranscriptionController extends ChangeNotifier {
   PageTranscriptionController({
     required this._groupId,
@@ -29,6 +35,9 @@ class PageTranscriptionController extends ChangeNotifier {
     _jobSub = _jobReadRepository
         .watchByGroupKey(_groupId)
         .listen(_onJobGroupChange);
+    _transcriptionSub = _transcriptionReadRepository
+        .watchByGroupId(_groupId)
+        .listen(_onTranscriptionsChange);
   }
 
   final String _groupId;
@@ -38,61 +47,62 @@ class PageTranscriptionController extends ChangeNotifier {
   final IFileStorageService _storageService;
 
   late final StreamSubscription<List<JobModel>> _jobSub;
+  late final StreamSubscription<List<ScannedDocumentTranscriptionModel>>
+  _transcriptionSub;
 
-  final Map<String, ScannedDocumentTranscriptionModel> _cachedTranscriptions =
-      {};
-  final Map<String, String> _cachedMarkdown = {};
-  final Map<String, String> _partialOutputPerJob = {};
+  bool _disposed = false;
+
   List<JobModel> _jobs = List.unmodifiable([]);
 
+  /// Finished transcriptions of the group, from the transcription repo.
+  final Map<String, ScannedDocumentTranscriptionModel> _transcriptions = {};
+  final Map<String, String> _markdown = {};
+
   PageTranscriptionState stateFor(ScannedDocumentModel doc) {
-    try {
-      final indexOf = _jobs.indexWhere(
-        (j) => j.itemKey != null && j.itemKey == doc.id,
-      );
+    final indexOf = _jobs.indexWhere((j) => j.itemKey == doc.id);
 
-      if (indexOf == -1) {
-        return TranscriptionNotQueued();
-      }
-
-      final jobForDoc = _jobs[indexOf];
-
-      return switch (jobForDoc.status) {
-        JobStatus.running => TranscriptionInProgress(
-          jobId: jobForDoc.id,
-          streamingMarkdown: jobForDoc.partialOutput ?? "",
-          wordCount: countWords(jobForDoc.partialOutput ?? ""),
-          elapsedMs: jobForDoc.elapsedMs,
-        ),
-        JobStatus.queued
-            when jobForDoc.lastError != null &&
-                jobForDoc.lastError!.isNotEmpty =>
-          TranscriptionFailed(
-            jobId: jobForDoc.id,
-            partialMarkdown: jobForDoc.partialOutput ?? "",
-            errorMessage: jobForDoc.lastError,
-          ),
-        JobStatus.queued => TranscriptionQueued(
-          jobId: jobForDoc.id,
-          queuePosition: indexOf + 1,
-          partialMarkdown: jobForDoc.partialOutput ?? "",
-        ),
-        JobStatus.dead => TranscriptionFailed(
-          jobId: jobForDoc.id,
-          partialMarkdown: jobForDoc.partialOutput ?? "",
-          errorMessage: jobForDoc.lastError,
-        ),
-        JobStatus.succeeded => _success(jobForDoc),
-        JobStatus.cancelled => const TranscriptionNotQueued(),
-      };
-    } on StateError {
-      return const TranscriptionNotQueued();
+    if (indexOf == -1) {
+      return _readyOrNotQueued(doc.id);
     }
+
+    final job = _jobs[indexOf];
+
+    return switch (job.status) {
+      JobStatus.running => TranscriptionInProgress(
+        jobId: job.id,
+        streamingMarkdown: job.partialOutput ?? "",
+        wordCount: countWords(job.partialOutput ?? ""),
+        elapsedMs: job.elapsedMs,
+      ),
+      JobStatus.queued
+          when job.lastError != null && job.lastError!.isNotEmpty =>
+        TranscriptionRetrying(
+          jobId: job.id,
+          attempt: job.attempts,
+          maxAttempts: job.maxAttempts,
+          errorMessage: job.lastError!,
+          partialMarkdown: job.partialOutput ?? "",
+        ),
+      JobStatus.queued => TranscriptionQueued(
+        jobId: job.id,
+        queuePosition: indexOf + 1,
+        partialMarkdown: job.partialOutput ?? "",
+      ),
+      JobStatus.dead => TranscriptionFailed(
+        jobId: job.id,
+        partialMarkdown: job.partialOutput ?? "",
+        errorMessage: job.lastError,
+      ),
+      JobStatus.succeeded => _succeeded(job),
+      JobStatus.cancelled => _readyOrNotQueued(doc.id),
+    };
   }
 
-  final Set<String> _fetchingTranscriptionIds = {};
+  /// No active job for the page: a saved transcription still counts.
+  PageTranscriptionState _readyOrNotQueued(String docId) =>
+      _ready(docId) ?? const TranscriptionNotQueued();
 
-  PageTranscriptionState _success(JobModel job) {
+  PageTranscriptionState _succeeded(JobModel job) {
     final docId = job.itemKey;
 
     if (docId == null) {
@@ -100,91 +110,78 @@ class PageTranscriptionController extends ChangeNotifier {
       return const TranscriptionNotQueued();
     }
 
-    final cached = _cachedTranscriptions[docId];
+    // The job is done but the repo hasn't emitted the saved record (or its
+    // file hasn't been read) yet. Keep showing the streamed text until it does.
+    return _ready(docId) ??
+        TranscriptionInProgress(
+          jobId: job.id,
+          streamingMarkdown: job.partialOutput ?? "",
+          wordCount: countWords(job.partialOutput ?? ""),
+          elapsedMs: job.elapsedMs,
+        );
+  }
 
-    if (cached == null) {
-      _fetchTranscriptionRecord(docId);
+  TranscriptionReady? _ready(String docId) {
+    final record = _transcriptions[docId];
+    final markdown = _markdown[docId];
 
-      return TranscriptionInProgress(
-        streamingMarkdown: job.partialOutput ?? "",
-        wordCount: countWords(job.partialOutput ?? ""),
-        elapsedMs: job.elapsedMs,
-        jobId: job.id,
-      );
+    if (record == null || markdown == null) {
+      return null;
     }
-
-    final cachedMarkdown = _cachedMarkdown[docId];
-
-    if (cachedMarkdown != null) {
-      return TranscriptionReady(
-        markdown: cachedMarkdown,
-        wordCount: cached.wordCount,
-        timeMsToRead: cached.timeMsToRead,
-        timeMsToTranscribe: cached.timeMsToTranscribe,
-      );
-    }
-
-    unawaited(_loadMarkdownFromDisk(cached));
 
     return TranscriptionReady(
-      markdown: job.partialOutput ?? "",
-      wordCount: cached.wordCount,
-      timeMsToRead: cached.timeMsToRead,
-      timeMsToTranscribe: cached.timeMsToTranscribe,
+      markdown: markdown,
+      wordCount: record.wordCount,
+      timeMsToRead: record.timeMsToRead,
+      timeMsToTranscribe: record.timeMsToTranscribe,
     );
   }
 
-  Future<void> _fetchTranscriptionRecord(String docId) async {
-    if (_fetchingTranscriptionIds.contains(docId)) return;
-    _fetchingTranscriptionIds.add(docId);
-
-    try {
-      final transcription = await _transcriptionReadRepository.getByDocId(
-        docId,
-      );
-      if (transcription != null) {
-        _cachedTranscriptions[docId] = transcription;
-        notifyListeners(); // <-- Triggers rebuild to load markdown & show TranscriptionReady
-      }
-    } finally {
-      _fetchingTranscriptionIds.remove(docId);
-    }
-  }
-
-  Future<void> _loadMarkdownFromDisk(
-    ScannedDocumentTranscriptionModel transcription,
-  ) async {
-    if (_cachedMarkdown.containsKey(transcription.docId)) {
-      return;
-    }
-
-    try {
-      final absolutePath = _storageService.resolveAbsolutePath(
-        transcription.relativePath,
-      );
-      final file = File(absolutePath);
-      final raw = await file.exists() ? await file.readAsString() : "";
-
-      _cachedMarkdown[transcription.docId] = raw;
-
-      notifyListeners();
-    } catch (err) {
-      debugPrint(
-        'Failed to read transcription file ${transcription.relativePath}: $err',
-      );
-    } finally {}
-  }
-
   void _onJobGroupChange(List<JobModel> jobs) {
-    for (final job in jobs) {
-      if (job.itemKey != null) {
-        _partialOutputPerJob[job.itemKey!] = job.partialOutput ?? "";
-      }
-    }
-
     _jobs = List.unmodifiable(jobs);
 
     notifyListeners();
+  }
+
+  /// Fires whenever a transcription is saved, updated, or deleted. Reads the
+  /// files first so [stateFor] flips to ready in one step, never showing an
+  /// empty body.
+  Future<void> _onTranscriptionsChange(
+    List<ScannedDocumentTranscriptionModel> records,
+  ) async {
+    final markdown = <String, String>{};
+
+    for (final record in records) {
+      markdown[record.docId] = await _readMarkdown(record);
+    }
+
+    if (_disposed) {
+      return;
+    }
+
+    _transcriptions
+      ..clear()
+      ..addEntries(records.map((r) => MapEntry(r.docId, r)));
+    _markdown
+      ..clear()
+      ..addAll(markdown);
+
+    notifyListeners();
+  }
+
+  Future<String> _readMarkdown(ScannedDocumentTranscriptionModel record) async {
+    try {
+      final file = File(
+        _storageService.resolveAbsolutePath(record.relativePath),
+      );
+
+      return await file.exists() ? await file.readAsString() : "";
+    } catch (err) {
+      debugPrint(
+        'Failed to read transcription file ${record.relativePath}: $err',
+      );
+      return "";
+    }
   }
 
   Future<void> enqueue(ScannedDocumentModel doc) async {
@@ -211,9 +208,7 @@ class PageTranscriptionController extends ChangeNotifier {
   }
 
   Future<void> requeue(ScannedDocumentModel doc) async {
-    final existingJobIndex = _jobs.indexWhere(
-      (j) => j.itemKey != null && j.itemKey == doc.id,
-    );
+    final existingJobIndex = _jobs.indexWhere((j) => j.itemKey == doc.id);
 
     if (existingJobIndex != -1) {
       try {
@@ -236,8 +231,9 @@ class PageTranscriptionController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _jobSub.cancel();
-
+    _transcriptionSub.cancel();
     super.dispose();
   }
 }

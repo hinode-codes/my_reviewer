@@ -14,6 +14,7 @@ import 'package:my_reviewer/src/shared/utils/stack_layout.dart';
 HeroFlightShuttleBuilder stackCardShuttle({
   required CardPose pose,
   required Widget card,
+  required Size baseCardSize,
   FlightSounds? sounds,
 }) {
   return (flightContext, animation, direction, fromHeroContext, toHeroContext) {
@@ -23,9 +24,17 @@ HeroFlightShuttleBuilder stackCardShuttle({
       builder: (context, child) {
         final current = pose.lerpTo(CardPose.rest, animation.value);
 
-        return Transform.translate(
-          offset: current.offset,
-          child: Transform.rotate(angle: current.angle, child: child),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final scale = baseCardSize.width > 0
+                ? constraints.maxWidth / baseCardSize.width
+                : 1.0;
+
+            return Transform.translate(
+              offset: current.offset / scale,
+              child: Transform.rotate(angle: current.angle, child: child),
+            );
+          },
         );
       },
     );

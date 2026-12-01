@@ -1,23 +1,24 @@
+import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/scan_constants.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/pending_scan_page.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scan_session_snapshot.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scan_session_snapshot.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanned_page.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanner.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanned_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanner.dart';
 import 'package:my_reviewer/src/features/scanned_documents/services/i_document_scanner_service.dart';
+import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
 import 'package:path/path.dart' as p;
 
 class ScanPreviewController extends ChangeNotifier {
-  ScanPreviewController({
-    required this._scanner,
-    required this._storageService,
-  });
+  ScanPreviewController() : _scanner = getIt(), _storageService = getIt() {
+    logger.info("Initialized ScanPreviewController()");
+  }
 
   final IDocumentScannerService _scanner;
-  final IFileStorageService _storageService;
+  late final IFileStorageService _storageService;
 
   final Set<String> _capturedTmpPaths = {};
   Set<String> get capturedTmpPaths => Set.unmodifiable(_capturedTmpPaths);
@@ -66,34 +67,61 @@ class ScanPreviewController extends ChangeNotifier {
   void reset(ScanSessionSnapshot next) => _replace(next);
 
   void updateGroupName(String newName) {
-    if (newName == groupName) return;
+    logger.info("Called updateGroupName($newName) in ScanPreviewController");
+
+    if (newName == groupName) {
+      return;
+    }
+
     _apply(_snapshot.copyWith(groupName: newName));
   }
 
   void setCurrentIndex(int index) {
-    if (!_isValidIndex(index) || index == _currentIndex) return;
+    logger.info("Called setCurrentIndex($index) in ScanPreviewController");
+
+    if (!_isValidIndex(index) || index == _currentIndex) {
+      return;
+    }
+
     _currentIndex = index;
+
     notifyListeners();
   }
 
   void updateDocName(int index, String newName) {
-    if (!_isValidIndex(index)) return;
+    logger.info(
+      "Called updateDocName($index, $newName) in ScanPreviewController",
+    );
+
+    if (!_isValidIndex(index)) {
+      return;
+    }
+
     final updated = [..._snapshot.pages];
     updated[index] = updated[index].withName(newName);
+
     _apply(_snapshot.copyWith(pages: updated));
   }
 
   void removeDocAt(int index) {
-    if (!_isValidIndex(index)) return;
+    logger.info("Called removeDocAt($index) in ScanPreviewController");
+
+    if (!_isValidIndex(index)) {
+      return;
+    }
+
     _apply(_snapshot.copyWith(pages: [..._snapshot.pages]..removeAt(index)));
   }
 
   Future<ScanOutcome> scan() async {
+    logger.info("Called scan() in ScanPreviewController");
+
     if (_scannerStatus == ScannerStatus.scanning) {
       return ScanOutcome.skipped;
     }
 
     _scannerStatus = ScannerStatus.scanning;
+
     notifyListeners();
 
     try {
@@ -109,10 +137,12 @@ class ScanPreviewController extends ChangeNotifier {
 
       return ScanOutcome.captured;
     } catch (err) {
-      debugPrint('Error scanning documents: $err');
+      logger.error("Error in ScanPreviewController: \n\t${err.toString()}");
+
       return ScanOutcome.failed;
     } finally {
       _scannerStatus = ScannerStatus.idle;
+
       if (!_disposed) {
         notifyListeners();
       }
@@ -202,7 +232,10 @@ class ScanPreviewController extends ChangeNotifier {
 
   @override
   void dispose() {
+    logger.info("Called dispose() in ScanPreviewController");
+
     _disposed = true;
+
     _releaseTempFiles();
     super.dispose();
   }

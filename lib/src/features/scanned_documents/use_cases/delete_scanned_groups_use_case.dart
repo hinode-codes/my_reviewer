@@ -1,4 +1,4 @@
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/models/use_case.dart';
 
 import 'delete_scanned_group_use_case.dart';

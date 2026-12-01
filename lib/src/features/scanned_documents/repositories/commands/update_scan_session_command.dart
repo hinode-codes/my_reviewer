@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_groups_dao.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/scanned_document_layout.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/unique_name_allocator.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/services/storage/file_journal.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:path/path.dart' as p;

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/shared/models/confirmation.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
 
 /// A confirm / cancel dialog, with an optional third action in the middle.
 ///

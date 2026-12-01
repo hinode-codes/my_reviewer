@@ -1,4 +1,4 @@
-import 'package:my_reviewer/src/features/scanned_documents/models/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/unique_name_allocator.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';

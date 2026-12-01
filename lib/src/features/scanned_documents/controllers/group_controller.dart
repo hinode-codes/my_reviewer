@@ -4,10 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_documents_use_case.dart';
+import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/controllers/selection/selectable_items.dart';
 import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
-import 'package:my_reviewer/src/shared/models/deletion.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/selection/deletion.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 typedef GroupRouteArgs = ({
   String groupId,
@@ -16,12 +17,11 @@ typedef GroupRouteArgs = ({
 
 class GroupController extends ChangeNotifier {
   GroupController({
-    required this.readRepository,
-    required this._deleteDocumentsUseCase,
     required this.groupId,
     List<ScannedDocumentModel>? initialDocuments,
-  }) : documents = SelectableItems(
-         items: readRepository
+  }) : readRepository = getIt(),
+       documents = SelectableItems(
+         items: getIt<IScannedDocumentReadRepository>()
              .watchScannedDocumentsByGroupId(groupId)
              .distinct((previous, next) => listEquals(previous, next)),
          keyOf: (doc) => doc.id,
@@ -39,7 +39,6 @@ class GroupController extends ChangeNotifier {
   }
 
   final IScannedDocumentReadRepository readRepository;
-  final DeleteScannedDocumentsUseCase _deleteDocumentsUseCase;
   final String groupId;
   final SelectableItems<ScannedDocumentModel> documents;
 
@@ -63,7 +62,9 @@ class GroupController extends ChangeNotifier {
   Future<DeletionOutcome> _deleteSelected(
     MyReviewerTaskProgressCallback onProgress,
   ) async {
-    final outcome = await _deleteDocumentsUseCase((
+    final deleteDocumentsUseCase = getIt<DeleteScannedDocumentsUseCase>();
+
+    final outcome = await deleteDocumentsUseCase((
       groupId: groupId,
       documentIds: [for (final doc in documents.selectedItems) doc.id],
       emptyGroup: EmptyGroupPolicy.deleteGroup,

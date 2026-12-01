@@ -1,4 +1,4 @@
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 /// Shared contract for all multi-step application use cases that report progress
 /// and return a result [R].

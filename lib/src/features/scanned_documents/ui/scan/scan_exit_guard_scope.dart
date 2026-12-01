@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanner.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanner.dart';
 import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/confirmation.dart';
-import 'package:my_reviewer/src/shared/models/task.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/ui/dialogs/confirmation_dialog.dart';
 import 'package:my_reviewer/src/shared/ui/dialogs/task_dialog.dart';
 

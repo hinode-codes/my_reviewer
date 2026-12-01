@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:my_reviewer/src/shared/models/storage_root.dart';
+import 'package:my_reviewer/src/shared/models/storage/storage_root.dart';
 
 abstract interface class IFileStorageService {
   Directory get appDocumentsDirectory;

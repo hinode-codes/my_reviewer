@@ -197,6 +197,18 @@ class _TranscriptionPageBody extends StatelessWidget {
           queuePosition: queuePosition,
           partialMarkdown: partialMarkdown,
         ),
+      TranscriptionRetrying(
+        :final attempt,
+        :final maxAttempts,
+        :final errorMessage,
+        :final partialMarkdown,
+      ) =>
+        _RetryingView(
+          attempt: attempt,
+          maxAttempts: maxAttempts,
+          errorMessage: errorMessage,
+          partialMarkdown: partialMarkdown,
+        ),
       TranscriptionInProgress(
         :final streamingMarkdown,
         :final wordCount,
@@ -752,6 +764,85 @@ class _MarkdownContent extends StatelessWidget {
           border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
         ),
       ),
+    );
+  }
+}
+
+class _RetryingView extends StatelessWidget {
+  const _RetryingView({
+    required this.attempt,
+    required this.maxAttempts,
+    required this.errorMessage,
+    required this.partialMarkdown,
+  });
+
+  final int attempt;
+  final int maxAttempts;
+  final String errorMessage;
+  final String partialMarkdown;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Card.outlined(
+          color: colorScheme.tertiaryContainer.withValues(alpha: 0.35),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.sync_problem_rounded,
+                  size: 40,
+                  color: colorScheme.tertiary,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  t.docs.transcription.status.retrying,
+                  style: theme.textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  t.docs.transcription.status.retryAttempt(
+                    attempt: attempt,
+                    max: maxAttempts,
+                  ),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colorScheme.tertiary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  errorMessage,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (partialMarkdown.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Text(
+            t.docs.transcription.status.partialPreview,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _MarkdownContent(markdown: partialMarkdown),
+        ],
+      ],
     );
   }
 }
