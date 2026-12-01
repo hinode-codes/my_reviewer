@@ -32,6 +32,11 @@ class LocalScannedDocumentReadRepository
   ) async => _mapper.documents(await docsDao.getDocumentsForGroup(groupId));
 
   @override
+  Stream<List<ScannedDocumentModel>> watchNeighbors(String docId) {
+    return docsDao.watchNeighbors(docId).map(_mapper.documents);
+  }
+
+  @override
   Future<bool> hasDocuments(String groupId) => docsDao.hasDocuments(groupId);
 
   @override

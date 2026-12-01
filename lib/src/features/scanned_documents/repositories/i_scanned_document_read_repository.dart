@@ -18,5 +18,7 @@ abstract interface class IScannedDocumentReadRepository {
     String groupId,
   );
 
+  Stream<List<ScannedDocumentModel>> watchNeighbors(String docId);
+
   Stream<String?> watchScannedDocumentGroupName(String groupId);
 }
