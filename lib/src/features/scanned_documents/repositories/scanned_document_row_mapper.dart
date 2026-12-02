@@ -9,22 +9,46 @@ class ScannedDocumentRowMapper {
 
   final ScannedDocumentDao _docsDao;
 
+  /// How many of its newest documents a group card stacks as thumbnails.
+  /// The card draws this many; the full list loads on the group screen.
+  static const previewDocumentLimit = 3;
+
   Future<List<ScannedDocumentGroupModel>> groups(
     List<ScannedDocumentGroupsDbModelData> rows,
   ) async {
-    return [for (final row in rows) await group(row)];
+    final previews = await _docsDao.getPreviewsForGroups([
+      for (final row in rows) row.id,
+    ], limit: previewDocumentLimit);
+
+    final previewsByGroup =
+        <String, List<({ScannedDocumentsDbModelData doc, int total})>>{};
+
+    for (final preview in previews) {
+      previewsByGroup.putIfAbsent(preview.doc.groupId, () => []).add(preview);
+    }
+
+    return [
+      for (final row in rows)
+        _toGroup(row, previewsByGroup[row.id] ?? const []),
+    ];
   }
 
+  /// Single-group callers keep working; they just go through [groups].
   Future<ScannedDocumentGroupModel> group(
     ScannedDocumentGroupsDbModelData row,
-  ) async {
-    final docRows = await _docsDao.getDocumentsForGroup(row.id);
+  ) async => (await groups([row])).single;
 
+  ScannedDocumentGroupModel _toGroup(
+    ScannedDocumentGroupsDbModelData row,
+    List<({ScannedDocumentsDbModelData doc, int total})> previews,
+  ) {
     return ScannedDocumentGroupModel(
       id: row.id,
       name: row.name,
       relativePath: row.relativePath,
-      documents: documents(docRows),
+      previewDocuments: documents([for (final p in previews) p.doc]),
+      // Every row of a group carries the same total; no rows means empty.
+      documentCount: previews.isEmpty ? 0 : previews.first.total,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     );

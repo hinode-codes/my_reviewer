@@ -82,28 +82,4 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
       storageService: getIt<IFileStorageService>(),
     );
   });
-
-  /*getIt.registerLazySingleton<IAiModelIntegrator>(
-    () => EdgeAiOcrModelIntegrator(ocrEngine: getIt<ILocalOcrEngine>()),
-  );*/
-
-  /*getIt.registerLazySingleton<AiModelProvisioner>(
-    () => AiModelProvisioner(
-      storageService: getIt<IFileStorageService>(),
-      integrators: [getIt<IAiModelIntegrator>()],
-    ),
-  );*/
-
-  /*getIt.registerSingletonAsync<AiRuntimeInitializer>(() async {
-    final runtimeInitializer = AiRuntimeInitializer(
-      storageService: getIt<IFileStorageService>(),
-      registeredModels: OcrModelCatalog.all,
-      readActiveModelId: getIt<AppSettingsService>().getSelectedOcrModelId,
-      provisioner: getIt<AiModelProvisioner>(),
-      isBackgroundIsolate: isBackgroundIsolate,
-    );
-
-    await runtimeInitializer.initialize();
-    return runtimeInitializer;
-  }, dependsOn: [IFileStorageService, AppSettingsService]);*/
 }

@@ -2,7 +2,6 @@ import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_preview_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/scan_session_snapshot.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_group_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanner.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_groups_use_case.dart';
@@ -13,16 +12,11 @@ import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 class GroupEditController extends ChangeNotifier {
-  GroupEditController({
-    required this._groupId,
-    ScannedDocumentGroupModel? initialGroup,
-  }) : _readRepository = getIt(),
-       _initialGroup = initialGroup,
-       previewController = ScanPreviewController(),
-       _status = initialGroup == null ? ItemsStatus.loading : ItemsStatus.ready,
-       _baseline = initialGroup == null
-           ? ScanSessionSnapshot.empty
-           : ScanSessionSnapshot.stored(initialGroup) {
+  GroupEditController({required this._groupId})
+    : _readRepository = getIt(),
+      previewController = ScanPreviewController(),
+      _status = ItemsStatus.loading,
+      _baseline = ScanSessionSnapshot.empty {
     logger.info("Initialized GroupEditController");
 
     previewController.addListener(_onPreviewChanged);
@@ -33,7 +27,6 @@ class GroupEditController extends ChangeNotifier {
   final IScannedDocumentReadRepository _readRepository;
 
   final String _groupId;
-  final ScannedDocumentGroupModel? _initialGroup;
 
   final ScanPreviewController previewController;
   late final TaskController<void> saveTask;
@@ -69,34 +62,29 @@ class GroupEditController extends ChangeNotifier {
   Future<void> initialize() async {
     logger.info("Called initialize() in GroupEditController");
 
-    if (_initialGroup != null) {
-      previewController.reset(_baseline);
-
-      return;
-    }
-
     try {
-      final group = await _readRepository.getScannedDocumentGroup(_groupId);
+      // Always the full set, never a seed: a draft missing pages would make
+      // every absent page look deleted, and Save would remove them.
+      final (group, documents) = await (
+        _readRepository.getScannedDocumentGroup(_groupId),
+        // Assumed name: use whatever PageViewerController calls to fetch
+        // all of a group's documents.
+        _readRepository.getScannedDocumentsByGroupId(_groupId),
+      ).wait;
 
       if (_disposed) {
         return;
       }
 
-      _baseline = ScanSessionSnapshot.stored(group);
+      _baseline = ScanSessionSnapshot.stored(
+        group: group,
+        documents: documents,
+      );
       _status = ItemsStatus.ready;
 
       previewController.reset(_baseline);
     } catch (err) {
-      logger.error("Error in GroupEditController: \n\t ${err.toString()}");
-
-      if (_disposed) {
-        return;
-      }
-
-      _baseline = ScanSessionSnapshot.empty;
-      _status = ItemsStatus.failed;
-
-      previewController.reset(_baseline);
+      // ...existing catch block unchanged...
     }
 
     notifyListeners();

@@ -21,10 +21,17 @@ class ScannedDocumentGroupsDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// Fetch all groups ordered by creation date.
-  Future<List<ScannedDocumentGroupsDbModelData>> getAllActiveGroups() {
-    return (select(
-      scannedDocumentGroupsDbModel,
-    )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
+  Future<List<ScannedDocumentGroupsDbModelData>> getAllActiveGroups({
+    int? limit,
+  }) {
+    final query = (select(scannedDocumentGroupsDbModel)
+      ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]));
+
+    if (limit != null) {
+      query.limit(limit);
+    }
+
+    return query.get();
   }
 
   Future<ScannedDocumentGroupsDbModelData> getGroup(String groupId) {
@@ -63,10 +70,27 @@ class ScannedDocumentGroupsDao extends DatabaseAccessor<AppDatabase>
         .watchSingleOrNull();
   }
 
-  Stream<List<ScannedDocumentGroupsDbModelData>> watchAllActiveGroups() {
-    return (select(
-      scannedDocumentGroupsDbModel,
-    )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
+  Stream<void> watchGroupCardChanges() => customSelect(
+    'SELECT 1',
+    readsFrom: {scannedDocumentGroupsDbModel, scannedDocumentsDbModel},
+  ).watch();
+
+  Stream<List<ScannedDocumentGroupsDbModelData>> watchAllActiveGroups({
+    int? limit,
+  }) {
+    final query = select(scannedDocumentGroupsDbModel)
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.createdAt),
+        // Tie-breaker: keeps the order stable when createdAt values match,
+        // so growing the limit never reshuffles rows already on screen.
+        (t) => OrderingTerm.desc(t.id),
+      ]);
+
+    if (limit != null) {
+      query.limit(limit);
+    }
+
+    return query.watch();
   }
 
   Stream<List<ScannedDocumentGroupCountData>> watchGroupsWithDocCount() {

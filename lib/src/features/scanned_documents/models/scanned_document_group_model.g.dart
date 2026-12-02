@@ -12,11 +12,12 @@ ScannedDocumentGroupModel _$ScannedDocumentGroupModelFromJson(
   id: json['id'] as String,
   name: json['name'] as String,
   relativePath: json['relativePath'] as String,
-  documents:
-      (json['documents'] as List<dynamic>?)
+  previewDocuments:
+      (json['previewDocuments'] as List<dynamic>?)
           ?.map((e) => ScannedDocumentModel.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  documentCount: (json['documentCount'] as num?)?.toInt() ?? 0,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: json['updatedAt'] == null
       ? null
@@ -29,7 +30,8 @@ Map<String, dynamic> _$ScannedDocumentGroupModelToJson(
   'id': instance.id,
   'name': instance.name,
   'relativePath': instance.relativePath,
-  'documents': instance.documents.map((e) => e.toJson()).toList(),
+  'previewDocuments': instance.previewDocuments.map((e) => e.toJson()).toList(),
+  'documentCount': instance.documentCount,
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt?.toIso8601String(),
 };

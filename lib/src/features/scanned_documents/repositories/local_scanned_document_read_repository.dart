@@ -32,8 +32,22 @@ class LocalScannedDocumentReadRepository
   ) async => _mapper.documents(await docsDao.getDocumentsForGroup(groupId));
 
   @override
-  Stream<List<ScannedDocumentModel>> watchNeighbors(String docId) {
-    return docsDao.watchNeighbors(docId).map(_mapper.documents);
+  Stream<({List<ScannedDocumentModel> docs, int start, int total})>
+  watchPageWindow(
+    String groupId,
+    String anchorId, {
+    required int before,
+    required int after,
+  }) {
+    return docsDao
+        .watchPageWindow(groupId, anchorId, before: before, after: after)
+        .map(
+          (window) => (
+            docs: _mapper.documents(window.docs),
+            start: window.start,
+            total: window.total,
+          ),
+        );
   }
 
   @override
@@ -44,11 +58,18 @@ class LocalScannedDocumentReadRepository
       groupsDao.watchGroupName(groupId);
 
   @override
-  Stream<List<ScannedDocumentGroupModel>> watchScannedDocumentGroups() =>
-      groupsDao.watchAllActiveGroups().asyncMap(_mapper.groups);
+  Stream<List<ScannedDocumentGroupModel>> watchScannedDocumentGroups({
+    int? limit,
+  }) => groupsDao.watchGroupCardChanges().asyncMap(
+    (_) async =>
+        _mapper.groups(await groupsDao.getAllActiveGroups(limit: limit)),
+  );
 
   @override
   Stream<List<ScannedDocumentModel>> watchScannedDocumentsByGroupId(
-    String groupId,
-  ) => docsDao.watchDocumentsForGroup(groupId).map(_mapper.documents);
+    String groupId, {
+    int? limit,
+  }) => docsDao
+      .watchDocumentsForGroup(groupId, limit: limit)
+      .map(_mapper.documents);
 }

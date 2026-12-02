@@ -11,8 +11,10 @@ import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/models/use_case.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
+import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
+import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
 
 typedef UpdateScannedGroupParams = ({
@@ -91,9 +93,13 @@ class UpdateScannedGroupUseCase
             );
           }
 
-          unawaited(
-            getIt<ForegroundTaskCommander>().start(ForegroundTaskType.ocr),
-          );
+          if (await areAllModelsDownloaded(getIt<IFileStorageService>())) {
+            unawaited(
+              getIt<ForegroundTaskCommander>().startWithPermission(
+                ForegroundTaskType.ocr,
+              ),
+            );
+          }
         }
       } catch (err) {
         logger.error(

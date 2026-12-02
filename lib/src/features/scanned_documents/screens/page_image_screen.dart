@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/page_flight_shuttle.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/hero_tags.dart';
 import 'package:my_reviewer/src/routes.dart';
@@ -17,6 +16,9 @@ import 'package:provider/provider.dart';
 /// parent shell route so swiping pages in either view keeps `currentIndex`
 /// synchronized, and popping from either flies the active page back to its
 /// matching grid tile.
+///
+/// Only a window of pages around the current one is loaded. Pages outside it
+/// show a spinner until the window slides over them.
 class DocsPageImageScreen extends StatefulWidget {
   const DocsPageImageScreen({super.key});
 
@@ -61,19 +63,18 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final docs = context
-        .select<PageViewerController, List<ScannedDocumentModel>>(
-          (c) => c.docs,
-        );
-    final absolutePaths = context.select<PageViewerController, List<String>>(
-      (c) => c.absolutePaths,
+    final totalCount = context.select<PageViewerController, int>(
+      (c) => c.totalCount,
     );
     final currentIndex = context.select<PageViewerController, int>(
       (c) => c.currentIndex,
     );
     final zoom = context.select<PageViewerController, PageZoom>((c) => c.zoom);
+    // Rebuilds the pages when the window loads or slides. The value itself
+    // is unused; the loaded pages are read through docAt below.
+    context.select<PageViewerController, int>((c) => c.loadedRevision);
 
-    final currentDoc = docs[currentIndex];
+    final currentDoc = _viewerController.docAt(currentIndex);
 
     return Scaffold(
       backgroundColor: colorScheme.scrim,
@@ -86,9 +87,13 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(currentDoc.name, maxLines: 1, overflow: TextOverflow.ellipsis),
             Text(
-              '${currentIndex + 1} / ${docs.length}',
+              currentDoc?.name ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              '${currentIndex + 1} / $totalCount',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: colorScheme.onPrimary.withValues(alpha: 0.8),
               ),
@@ -99,26 +104,40 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
           IconButton(
             tooltip: t.docs.transcription.actions.view,
             icon: const Icon(Icons.text_fields_outlined),
-            onPressed: () {
-              DocsPageViewerTranscriptionRouteData(
-                groupId: currentDoc.groupId,
-                docId: currentDoc.id,
-              ).go(context);
-            },
+            // Disabled until the current page is loaded, since the route
+            // needs its id.
+            onPressed: currentDoc == null
+                ? null
+                : () {
+                    DocsPageViewerTranscriptionRouteData(
+                      groupId: currentDoc.groupId,
+                      docId: currentDoc.id,
+                    ).go(context);
+                  },
           ),
         ],
       ),
       body: ZoomablePageView(
         controller: _pageController,
-        itemCount: docs.length,
+        itemCount: totalCount,
         currentIndex: currentIndex,
         zoom: zoom,
         onPageChanged: _viewerController.showPage,
         pageAnnouncementBuilder: (index, total) =>
-            '${docs[index].name}, ${index + 1} / $total',
+            '${_viewerController.docAt(index)?.name ?? ''}, '
+            '${index + 1} / $total',
         itemBuilder: (context, index, zoomKey) {
-          final doc = docs[index];
-          final absolutePath = absolutePaths[index];
+          final doc = _viewerController.docAt(index);
+
+          if (doc == null) {
+            return Center(
+              child: CircularProgressIndicator.adaptive(
+                semanticsLabel: t.common.status.loading,
+              ),
+            );
+          }
+
+          final absolutePath = _viewerController.absolutePathFor(doc);
           final isCurrent = index == currentIndex;
 
           return HeroMode(
@@ -134,7 +153,7 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
                 onZoomChanged: _viewerController.setZoom,
                 maxScale: DocsUiConstants.viewerMaxScale,
                 doubleTapScale: DocsUiConstants.viewerDoubleTapScale,
-                semanticLabel: '${doc.name}, ${index + 1} / ${docs.length}',
+                semanticLabel: '${doc.name}, ${index + 1} / $totalCount',
                 child: SizedBox.expand(
                   child: FullPageImage(absolutePath: absolutePath),
                 ),

@@ -5,11 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
-import 'package:my_reviewer/main.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/ocr_job_payload.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/lazy_async_resource.dart';
 import 'package:my_reviewer/src/locators/background_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
+import 'package:my_reviewer/src/shared/constants/ai_model.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/models/job_cancelled_exception.dart';
 import 'package:my_reviewer/src/shared/models/job_model.dart';
@@ -370,8 +370,7 @@ class OcrForegroundTask extends TaskHandler {
     // One-shot: the status listener, onDestroy and the finally below share a
     // single stopGeneration() call. A variable (not a local function) so the
     // identity check in the finally compares the same closure object.
-    final Future<void> Function() stopOnce = () =>
-        stopping ??= Future.sync(session.stopGeneration);
+    Future<void> stopOnce() => stopping ??= Future.sync(session.stopGeneration);
 
     _stopNative = stopOnce;
 

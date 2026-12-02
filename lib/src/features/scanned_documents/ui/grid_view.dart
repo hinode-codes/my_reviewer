@@ -3,6 +3,7 @@ import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constant
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/controllers/selection/selectable_items.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
+import 'package:my_reviewer/src/shared/models/selection/load_more_status.dart';
 import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:provider/provider.dart';
 
@@ -36,6 +37,7 @@ class DocsGridView<T> extends StatelessWidget {
 /// identity, so this changes only when the list itself is replaced.
 typedef _GridView<T> = ({
   ItemsStatus status,
+  LoadMoreStatus loadMoreStatus,
   List<T> items,
   int totalCount,
   Object? error,
@@ -54,6 +56,7 @@ class _GridBody<T> extends StatelessWidget {
     final view = context.select<SelectableItems<T>, _GridView<T>>(
       (s) => (
         status: s.itemsStatus,
+        loadMoreStatus: s.loadMoreStatus,
         items: s.items,
         totalCount: s.totalCount,
         error: s.itemsError,
@@ -74,23 +77,81 @@ class _GridBody<T> extends StatelessWidget {
     };
   }
 
+  static const _prefetchThreshold = 4;
+
   Widget _grid(BuildContext context, _GridView<T> view) {
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
+    final selection = context.read<SelectableItems<T>>();
 
-    return GridView.builder(
-      padding: const EdgeInsets.all(AppPadding.all),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: isLandscape
-            ? DocsUiConstants.gridLandscapeCrossAxisCount
-            : DocsUiConstants.gridPortraitCrossAxisCount,
-        childAspectRatio: DocsUiConstants.gridChildAspectRatio,
-        crossAxisSpacing: DocsUiConstants.gridSpacing,
-        mainAxisSpacing: DocsUiConstants.gridSpacing,
-      ),
-      itemCount: view.totalCount,
-      itemBuilder: (context, index) => tileBuilder(context, view.items[index]),
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.all(AppPadding.all),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: isLandscape
+                  ? DocsUiConstants.gridLandscapeCrossAxisCount
+                  : DocsUiConstants.gridPortraitCrossAxisCount,
+              childAspectRatio: DocsUiConstants.gridChildAspectRatio,
+              crossAxisSpacing: DocsUiConstants.gridSpacing,
+              mainAxisSpacing: DocsUiConstants.gridSpacing,
+            ),
+            itemCount: view.totalCount,
+            itemBuilder: (context, index) {
+              if (view.loadMoreStatus == LoadMoreStatus.idle &&
+                  index >= view.totalCount - _prefetchThreshold) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  selection.loadMore();
+                });
+              }
+
+              return tileBuilder(context, view.items[index]);
+            },
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: _LoadMoreFooter(
+            status: view.loadMoreStatus,
+            onRetry: selection.retryLoadMore,
+          ),
+        ),
+      ],
     );
+  }
+}
+
+class _LoadMoreFooter extends StatelessWidget {
+  const _LoadMoreFooter({required this.status, required this.onRetry});
+
+  final LoadMoreStatus status;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (status) {
+      LoadMoreStatus.loading => Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Center(
+          child: CircularProgressIndicator.adaptive(
+            semanticsLabel: t.common.status.loading,
+          ),
+        ),
+      ),
+      LoadMoreStatus.failed => Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Center(
+          child: TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            // Replace with your localized retry string if available
+            label: Text(t.common.actions.retry),
+          ),
+        ),
+      ),
+      LoadMoreStatus.idle ||
+      LoadMoreStatus.exhausted => const SizedBox.shrink(),
+    };
   }
 }
 

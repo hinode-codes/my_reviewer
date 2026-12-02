@@ -12,13 +12,22 @@ abstract interface class IScannedDocumentReadRepository {
 
   Future<bool> hasDocuments(String groupId);
 
-  Stream<List<ScannedDocumentGroupModel>> watchScannedDocumentGroups();
+  Stream<List<ScannedDocumentGroupModel>> watchScannedDocumentGroups({
+    int? limit,
+  });
 
   Stream<List<ScannedDocumentModel>> watchScannedDocumentsByGroupId(
-    String groupId,
-  );
+    String groupId, {
+    int? limit,
+  });
 
-  Stream<List<ScannedDocumentModel>> watchNeighbors(String docId);
+  Stream<({List<ScannedDocumentModel> docs, int start, int total})>
+  watchPageWindow(
+    String groupId,
+    String anchorId, {
+    required int before,
+    required int after,
+  });
 
   Stream<String?> watchScannedDocumentGroupName(String groupId);
 }

@@ -8,12 +8,15 @@ import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 class DocsMainController extends ChangeNotifier {
+  static const _groupsPageSize = 10;
+
   DocsMainController()
     : readRepository = getIt(),
       groups = SelectableItems(
-        items: getIt<IScannedDocumentReadRepository>()
-            .watchScannedDocumentGroups()
+        itemsFor: (limit) => getIt<IScannedDocumentReadRepository>()
+            .watchScannedDocumentGroups(limit: limit)
             .distinct((previous, current) => listEquals(previous, current)),
+        pageSize: _groupsPageSize,
         keyOf: (group) => group.id,
       ) {
     deleteTask = TaskController<void>(_deleteSelected);

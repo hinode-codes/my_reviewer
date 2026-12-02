@@ -10,7 +10,15 @@ class ScannedDocumentGroupModel {
   final String id;
   final String name;
   final String relativePath;
-  final List<ScannedDocumentModel> documents;
+
+  /// The newest few documents, for the thumbnail stack on a group card.
+  /// Partial on purpose: use [documentCount] for the real total, and the
+  /// group screen's own paged list for the full set.
+  final List<ScannedDocumentModel> previewDocuments;
+
+  /// Every document in the group, not just the previewed ones.
+  final int documentCount;
+
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -18,7 +26,8 @@ class ScannedDocumentGroupModel {
     required this.id,
     required this.name,
     required this.relativePath,
-    this.documents = const [],
+    this.previewDocuments = const [],
+    this.documentCount = 0,
     required this.createdAt,
     this.updatedAt,
   });
@@ -32,7 +41,8 @@ class ScannedDocumentGroupModel {
     String? id,
     String? name,
     String? relativePath,
-    List<ScannedDocumentModel>? documents,
+    List<ScannedDocumentModel>? previewDocuments,
+    int? documentCount,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -40,7 +50,8 @@ class ScannedDocumentGroupModel {
       id: id ?? this.id,
       name: name ?? this.name,
       relativePath: relativePath ?? this.relativePath,
-      documents: documents ?? this.documents.map((d) => d.clone()).toList(),
+      previewDocuments: previewDocuments ?? this.previewDocuments,
+      documentCount: documentCount ?? this.documentCount,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -51,7 +62,8 @@ class ScannedDocumentGroupModel {
       id: id,
       name: name,
       relativePath: relativePath,
-      documents: documents.map((d) => d.clone()).toList(),
+      previewDocuments: previewDocuments.map((d) => d.clone()).toList(),
+      documentCount: documentCount,
       createdAt: createdAt,
     );
   }
@@ -61,7 +73,8 @@ class ScannedDocumentGroupModel {
     id,
     name,
     relativePath,
-    Object.hashAll(documents),
+    Object.hashAll(previewDocuments),
+    documentCount,
     createdAt,
     updatedAt,
   );
@@ -73,7 +86,8 @@ class ScannedDocumentGroupModel {
           other.id == id &&
           other.name == name &&
           other.relativePath == relativePath &&
-          listEquals(other.documents, documents) &&
+          listEquals(other.previewDocuments, previewDocuments) &&
+          other.documentCount == documentCount &&
           other.createdAt == createdAt &&
           other.updatedAt == updatedAt;
 }

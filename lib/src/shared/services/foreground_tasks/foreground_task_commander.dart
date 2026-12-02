@@ -18,10 +18,16 @@ class ForegroundTaskCommander {
     return _instance;
   }
 
-  Future<void> initSetup() async {
-    logger.info("Called initSetup() in ForegroundTaskCommander");
-
+  /// Fast, non-blocking startup initialization (no OS permission dialogs).
+  void initCommunication() {
+    logger.info("Called initCommunication() in ForegroundTaskCommander");
     FlutterForegroundTask.initCommunicationPort();
+    init();
+  }
+
+  /// Requests notification & battery optimization permissions if not yet granted.
+  Future<void> requestPermissions() async {
+    logger.info("Called requestPermissions() in ForegroundTaskCommander");
 
     final NotificationPermission notificationPermission =
         await FlutterForegroundTask.checkNotificationPermission();
@@ -31,14 +37,25 @@ class ForegroundTaskCommander {
     }
 
     if (Platform.isAndroid) {
-      // Android 12+, there are restrictions on starting a foreground service.
-      //
-      // To restart the service on device reboot or unexpected problem, you need to allow below permission.
       if (!await FlutterForegroundTask.isIgnoringBatteryOptimizations) {
-        // This function requires `android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission.
         await FlutterForegroundTask.requestIgnoreBatteryOptimization();
       }
     }
+  }
+
+  /// Requests permissions in context if the service isn't already running,
+  /// then starts the foreground service.
+  Future<ForegroundTaskStartOutcome> startWithPermission(
+    ForegroundTaskType type,
+  ) async {
+    logger.info("Called startWithPermission($type) in ForegroundTaskCommander");
+
+    if (await FlutterForegroundTask.isRunningService) {
+      return ForegroundTaskStartOutcome.alreadyRunning;
+    }
+
+    await requestPermissions();
+    return start(type);
   }
 
   void init() {

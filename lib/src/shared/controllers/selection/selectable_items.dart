@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:my_reviewer/src/shared/models/selection/load_more_status.dart';
 import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 
 import 'items_feed.dart';
@@ -12,10 +13,15 @@ import 'keyed_selection.dart';
 /// why it is final.
 final class SelectableItems<T> extends ChangeNotifier {
   SelectableItems({
-    required Stream<List<T>> items,
+    required ItemsStreamFactory<T> itemsFor,
+    required int pageSize,
     required String Function(T item) keyOf,
     List<T>? initialItems,
-  }) : _feed = ItemsFeed<T>(items, initialItems: initialItems),
+  }) : _feed = ItemsFeed<T>(
+         itemsFor,
+         pageSize: pageSize,
+         initialItems: initialItems,
+       ),
        _selection = KeyedSelection<T>(keyOf: keyOf) {
     _feed.addListener(_onFeedChanged);
     _selection.addListener(notifyListeners);
@@ -32,6 +38,12 @@ final class SelectableItems<T> extends ChangeNotifier {
   int get totalCount => _feed.items.length;
   int get selectedCount => _selection.selectedCount;
   SelectionCoverage get coverage => _selection.coverageOf(_feed.items);
+
+  LoadMoreStatus get loadMoreStatus => _feed.loadMoreStatus;
+
+  void loadMore() => _feed.loadMore();
+
+  void retryLoadMore() => _feed.retryLoadMore();
 
   /// The selected items, in list order.
   List<T> get selectedItems => _selection.selectedIn(_feed.items);

@@ -15,12 +15,14 @@ class ScanSessionSnapshot {
     required this.pages,
   });
 
-  ScanSessionSnapshot.stored(ScannedDocumentGroupModel group)
-    : groupId = group.id,
-      groupName = group.name,
-      pages = List.unmodifiable([
-        for (final doc in group.documents) StoredScannedPage(doc),
-      ]);
+  ScanSessionSnapshot.stored({
+    required ScannedDocumentGroupModel group,
+    required List<ScannedDocumentModel> documents,
+  }) : groupId = group.id,
+       groupName = group.name,
+       pages = List.unmodifiable([
+         for (final doc in documents) StoredScannedPage(doc),
+       ]);
 
   final String groupId;
   final String groupName;

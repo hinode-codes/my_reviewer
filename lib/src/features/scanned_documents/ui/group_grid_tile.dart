@@ -25,7 +25,9 @@ class DocsGroupGridTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final visibleDocs = _group.documents.take(StackConstants.maxVisibleCards);
+    final visibleDocs = _group.previewDocuments.take(
+      StackConstants.maxVisibleCards,
+    );
 
     return ListenableBuilder(
       listenable: _selection,
@@ -54,7 +56,7 @@ class DocsGroupGridTile extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            t.docs.main.status.documentCount(n: _group.documents.length),
+            t.docs.main.status.documentCount(n: _group.documentCount),
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -73,7 +75,7 @@ class DocsGroupGridTile extends StatelessWidget {
               case SelectionTap.openItem:
                 DocsGroupRouteData(
                   groupId: _group.id,
-                  $extra: _group.documents,
+                  $extra: _group.previewDocuments,
                 ).push(context);
               case SelectionTap.toggled:
                 break;

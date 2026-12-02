@@ -8,7 +8,6 @@ import 'package:my_reviewer/src/features/scanned_documents/controllers/group_edi
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_transcription.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_group_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/docs_main_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/group_edit_screen.dart';
@@ -136,19 +135,15 @@ class DocsGroupRouteData extends GoRouteData with $DocsGroupRouteData {
 }
 
 class DocsGroupEditRouteData extends GoRouteData with $DocsGroupEditRouteData {
-  const DocsGroupEditRouteData({required this.groupId, this.$extra});
+  const DocsGroupEditRouteData({required this.groupId});
 
   final String groupId;
-  final ScannedDocumentGroupModel? $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ChangeNotifierProvider<GroupEditController>(
       create: (_) {
-        final controller = getIt<GroupEditController>(
-          param1: groupId,
-          param2: $extra,
-        );
+        final controller = getIt<GroupEditController>(param1: groupId);
 
         unawaited(controller.initialize());
 
@@ -177,7 +172,7 @@ class PageViewerShellRouteData extends ShellRouteData {
           param1: (
             groupId: groupId,
             docId: docId,
-            initialDocuments: initialDocuments,
+            loadedDocuments: initialDocuments,
           ),
         );
 

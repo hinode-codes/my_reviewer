@@ -16,14 +16,19 @@ typedef GroupRouteArgs = ({
 });
 
 class GroupController extends ChangeNotifier {
+  /// How many documents the first window holds and each load-more adds.
+  /// Chosen so a couple of screens of thumbnails are prefetched.
+  static const _documentsPageSize = 30;
+
   GroupController({
     required this.groupId,
     List<ScannedDocumentModel>? initialDocuments,
   }) : readRepository = getIt(),
        documents = SelectableItems(
-         items: getIt<IScannedDocumentReadRepository>()
-             .watchScannedDocumentsByGroupId(groupId)
+         itemsFor: (limit) => getIt<IScannedDocumentReadRepository>()
+             .watchScannedDocumentsByGroupId(groupId, limit: limit)
              .distinct((previous, next) => listEquals(previous, next)),
+         pageSize: _documentsPageSize,
          keyOf: (doc) => doc.id,
          initialItems: initialDocuments,
        ) {
