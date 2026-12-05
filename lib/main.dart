@@ -54,13 +54,15 @@ class _MyAppState extends State<MyApp> {
     final jobReadRepo = getIt<IJobReadRepository>();
 
     if (await jobReadRepo.countQueued() == 0) {
-      return; // Fast exit: skips disk I/O when queue is empty
+      return;
     }
 
     final storageService = getIt<IFileStorageService>();
 
     if (await areAllModelsDownloaded(storageService)) {
-      await getIt<ForegroundTaskCommander>().start(ForegroundTaskType.ocr);
+      await getIt<ForegroundTaskCommander>().startWithPermission(
+        ForegroundTaskType.ocr,
+      );
     }
   }
 
@@ -79,6 +81,10 @@ class _MyAppState extends State<MyApp> {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
       routerConfig: _router,
+      builder: (context, child) {
+        // ignore: deprecated_member_use
+        return MaterialUiCompatibilityBridge(child: child!);
+      },
     );
   }
 }

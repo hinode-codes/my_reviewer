@@ -10,7 +10,10 @@ class LocalTranscriptionReadRepository implements ITranscriptionReadRepository {
 
   final ScannedDocumentTranscriptionDao dao;
   final TranscriptionRowMapper _mapper;
-
+  @override
+  Stream<List<ScannedDocumentTranscriptionModel>> watchByDocIds(
+    Iterable<String> docIds,
+  ) => dao.watchByDocIds(docIds).map(_mapper.models);
   @override
   Future<ScannedDocumentTranscriptionModel?> getByDocId(String docId) async =>
       _mapper.maybeModel(await dao.getByDocId(docId));

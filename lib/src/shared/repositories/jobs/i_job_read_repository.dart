@@ -1,19 +1,20 @@
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
-import 'package:my_reviewer/src/shared/models/job_model.dart';
+import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 
 abstract interface class IJobReadRepository {
   Future<JobModel?> getById(String id);
-  Future<JobModel?> getActiveByItemKey(String itemKey);
+  Future<JobModel?> getActiveByDocId(String docId);
 
   Future<List<JobModel>> getByStatus(JobStatus status);
   Stream<List<JobModel>> watchByStatus(JobStatus status);
 
-  Stream<JobModel?> watchLatestByItemKey(String itemKey);
-  Stream<List<JobModel>> watchActiveByGroupKey(String groupKey);
+  Stream<List<JobModel>> watchActiveByGroupId(String groupId);
   Stream<DateTime?> watchNextRunAfter();
   Stream<JobStatus?> watchJobStatus(String jobId);
 
-  Stream<List<JobModel>> watchByGroupKey(String groupKey);
+  Stream<List<JobModel>> watchByGroupId(String groupId);
+
+  Stream<List<JobModel>> watchJobsForDocs(Iterable<String> docIds);
 
   Stream<int> watchQueuedCount();
 

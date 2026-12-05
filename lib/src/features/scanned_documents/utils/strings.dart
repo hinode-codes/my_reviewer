@@ -11,6 +11,22 @@ final RegExp _chatTemplateLeakRegex = RegExp(
 final RegExp _leadingWhitespaceRegex = RegExp(r'^\s+');
 final RegExp _excessSpacesRegex = RegExp(r' {9,}');
 final RegExp _excessNewlinesRegex = RegExp(r'\n{4,}');
+final RegExp _fencedCodeBlockRegex = RegExp(r'```[\s\S]*?(?:```|$)');
+final RegExp _listHeadRegex = RegExp(r'^([ \t]*)(\d+|[a-zA-Z])(\.[ \t]+.*)$');
+final RegExp _arrowLineRegex = RegExp(r'^([ \t]*)>[ \t]+(.*)$');
+final RegExp _alphaRomanListRegex = RegExp(
+  r'^([ \t]*)((?:[a-zA-Z]|[ivxIVX]+)\.)[ \t]+(.*)$',
+);
+// Line-anchored twin of _alphaRomanListRegex, used only for the early-exit
+// guard in normalizeArrowBullets. Without multiLine, `^` matches only at the
+// start of the whole text, so "does any line look like `a.`?" is always false
+// unless line 1 is one, and lettered sub-lists silently skip normalization
+// (they then render as paragraph text inside the parent list item).
+final RegExp _alphaRomanListAnyLineRegex = RegExp(
+  r'^([ \t]*)((?:[a-zA-Z]|[ivxIVX]+)\.)[ \t]+(.*)$',
+  multiLine: true,
+);
+final RegExp _standardListRegex = RegExp(r'^([ \t]*)((?:[-*+]|\d+\.)[ \t]+)');
 
 // Degenerate Markdown patterns to catch during inference:
 final RegExp _degenerateMdCharFloodRegex = RegExp(r'([-=*_#|`~])\1{19,}');
@@ -32,7 +48,9 @@ final RegExp _repeatedLinesRegex = RegExp(
 );
 
 /// Strips accidental outer ```markdown ... ``` wrappers if the model emits them,
-/// truncates leaked chat-template tokens, and returns raw Markdown text.
+/// truncates leaked chat-template tokens, normalizes whitespace, repairs
+/// mistyped sequential list markers, normalizes lists/arrow bullets, and
+/// returns clean Markdown text.
 String cleanOcrMarkdown(String text) {
   var cleaned = text.trim();
 
@@ -49,17 +67,17 @@ String cleanOcrMarkdown(String text) {
   final fullMatch = _markdownFenceRegex.firstMatch(cleaned);
 
   if (fullMatch != null) {
-    return fullMatch.group(1)!.trim();
-  }
-
-  if (_leadingOpenFenceRegex.hasMatch(cleaned)) {
+    cleaned = fullMatch.group(1)!.trim();
+  } else if (_leadingOpenFenceRegex.hasMatch(cleaned)) {
     cleaned = cleaned
         .replaceFirst(_leadingOpenFenceRegex, '')
         .replaceFirst(_trailingCloseFenceRegex, '')
         .trim();
   }
 
-  return cleaned;
+  cleaned = clampMarkdownWhitespace(cleaned);
+  cleaned = repairListMarkerTypos(cleaned);
+  return normalizeArrowBullets(cleaned);
 }
 
 /// Clamps consecutive spaces to 8 (preserving Markdown indentation & 2-space
@@ -70,6 +88,205 @@ String clampMarkdownWhitespace(String text) {
   result = result.replaceAll(_excessNewlinesRegex, '\n\n\n');
 
   return result;
+}
+
+/// Repairs OCR marker misreads sandwiched between sequential sibling list items
+/// at the same indentation level:
+/// - `4.`, `b.`, `6.` -> `4.`, `5.`, `6.`
+/// - `a.`, `2.`, `c.` -> `a.`, `b.`, `c.`
+String repairListMarkerTypos(String text) {
+  final buffer = StringBuffer();
+  var lastIndex = 0;
+
+  for (final match in _fencedCodeBlockRegex.allMatches(text)) {
+    buffer.write(
+      _repairListMarkersInProse(text.substring(lastIndex, match.start)),
+    );
+    buffer.write(match.group(0));
+    lastIndex = match.end;
+  }
+  buffer.write(_repairListMarkersInProse(text.substring(lastIndex)));
+
+  return buffer.toString();
+}
+
+class _ListHead {
+  _ListHead({
+    required this.lineIndex,
+    required this.indent,
+    required this.rawMarker,
+    required this.rest,
+  });
+
+  final int lineIndex;
+  final int indent;
+  String rawMarker;
+  final String rest;
+
+  int? get asInt => int.tryParse(rawMarker);
+
+  int? get asAlphaCode {
+    if (rawMarker.length != 1) return null;
+    final code = rawMarker.codeUnitAt(0);
+    if (code >= 65 && code <= 90) return code; // A-Z
+    if (code >= 97 && code <= 122) return code; // a-z
+    return null;
+  }
+}
+
+String _repairListMarkersInProse(String prose) {
+  final lines = prose.split('\n');
+  final headsByIndent = <int, List<_ListHead>>{};
+
+  for (var i = 0; i < lines.length; i++) {
+    final m = _listHeadRegex.firstMatch(lines[i]);
+    if (m == null) continue;
+
+    final indent = m.group(1)!.replaceAll('\t', '  ').length;
+    headsByIndent
+        .putIfAbsent(indent, () => [])
+        .add(
+          _ListHead(
+            lineIndex: i,
+            indent: indent,
+            rawMarker: m.group(2)!,
+            rest: m.group(3)!,
+          ),
+        );
+  }
+
+  for (final siblings in headsByIndent.values) {
+    for (var i = 1; i + 1 < siblings.length; i++) {
+      final prev = siblings[i - 1];
+      final curr = siblings[i];
+      final next = siblings[i + 1];
+
+      // Sandwiched between two sequential numbers (e.g., 4, b, 6 -> 5)
+      final prevNum = prev.asInt;
+      final nextNum = next.asInt;
+      if (prevNum != null &&
+          nextNum != null &&
+          nextNum - prevNum == 2 &&
+          curr.asInt != prevNum + 1) {
+        curr.rawMarker = '${prevNum + 1}';
+        lines[curr.lineIndex] =
+            '${' ' * curr.indent}${curr.rawMarker}${curr.rest}';
+        continue;
+      }
+
+      // Sandwiched between two sequential letters (e.g., a, 2, c -> b)
+      final prevAlpha = prev.asAlphaCode;
+      final nextAlpha = next.asAlphaCode;
+      if (prevAlpha != null &&
+          nextAlpha != null &&
+          nextAlpha - prevAlpha == 2 &&
+          curr.asAlphaCode != prevAlpha + 1) {
+        curr.rawMarker = String.fromCharCode(prevAlpha + 1);
+        lines[curr.lineIndex] =
+            '${' ' * curr.indent}${curr.rawMarker}${curr.rest}';
+      }
+    }
+  }
+
+  return lines.join('\n');
+}
+
+/// Normalizes lettered/roman sub-lists (`a.`, `b.`, `i.`) and handwritten `>`
+/// bullets into nested Markdown lists (`- a. ...`, `- \> ...`) while preserving
+/// callout blockquotes (`> [!NOTE]`) and fenced code blocks.
+String normalizeArrowBullets(String text) {
+  if (!text.contains('>') && !_alphaRomanListAnyLineRegex.hasMatch(text)) {
+    return text;
+  }
+
+  final buffer = StringBuffer();
+  var lastIndex = 0;
+
+  for (final match in _fencedCodeBlockRegex.allMatches(text)) {
+    buffer.write(
+      _normalizeListsInProse(text.substring(lastIndex, match.start)),
+    );
+    buffer.write(match.group(0));
+    lastIndex = match.end;
+  }
+  buffer.write(_normalizeListsInProse(text.substring(lastIndex)));
+
+  return buffer.toString();
+}
+
+String _normalizeListsInProse(String prose) {
+  final lines = prose.split('\n');
+  final out = <String>[];
+  var i = 0;
+
+  while (i < lines.length) {
+    // 1. Convert `  a. Text` / `  b. Text` into real Markdown list items: `  - a. Text`
+    final alphaMatch = _alphaRomanListRegex.firstMatch(lines[i]);
+    if (alphaMatch != null) {
+      final rawLeading = alphaMatch.group(1)!.replaceAll('\t', '  ');
+      final indent = rawLeading.isEmpty ? '  ' : rawLeading;
+      final label = alphaMatch.group(2)!;
+      final content = alphaMatch.group(3)!;
+      out.add('$indent- $label$content');
+      i++;
+      continue;
+    }
+
+    // 2. Convert contiguous `> ...` blocks into nested `- \> ...` items
+    final firstArrow = _arrowLineRegex.firstMatch(lines[i]);
+    if (firstArrow == null) {
+      out.add(lines[i]);
+      i++;
+      continue;
+    }
+
+    final blockStart = i;
+    final matches = <RegExpMatch>[];
+    while (i < lines.length) {
+      final m = _arrowLineRegex.firstMatch(lines[i]);
+      if (m == null) break;
+      matches.add(m);
+      i++;
+    }
+
+    if (matches.first.group(2)!.startsWith('[!')) {
+      for (var j = blockStart; j < i; j++) {
+        out.add(lines[j]);
+      }
+      continue;
+    }
+
+    // Look back at already-emitted `out` lines so normalized `- a.` items are detected
+    var prevIdx = out.length - 1;
+    while (prevIdx >= 0 && out[prevIdx].trim().isEmpty) {
+      prevIdx--;
+    }
+    while (prevIdx > 0 &&
+        !_standardListRegex.hasMatch(out[prevIdx]) &&
+        out[prevIdx].startsWith('  ')) {
+      prevIdx--;
+    }
+
+    final parentLine = prevIdx >= 0 ? out[prevIdx] : '';
+    final parentMatch = _standardListRegex.firstMatch(parentLine);
+
+    final baseIndent = parentMatch != null
+        ? ' ' * (parentMatch.group(1)!.length + parentMatch.group(2)!.length)
+        : '';
+
+    final rawIndents = matches
+        .map((m) => m.group(1)!.replaceAll('\t', '  ').length)
+        .toList();
+    final minIndent = rawIndents.reduce((a, b) => a < b ? a : b);
+
+    for (var k = 0; k < matches.length; k++) {
+      final rel = rawIndents[k] - minIndent;
+      final nest = rel == 0 ? 0 : ((rel + 1) ~/ 2);
+      out.add('$baseIndent${'  ' * nest}- \\>${matches[k].group(2)!}');
+    }
+  }
+
+  return out.join('\n');
 }
 
 /// Returns `true` when the rolling Markdown tail is stuck in a degenerate loop:
@@ -260,5 +477,7 @@ String cleanStreamingOcrMarkdown(String rawBuffer) {
   // If a closing fence has already arrived at the end, strip it too.
   cleaned = cleaned.replaceFirst(_trailingCloseFenceRegex, '');
 
-  return clampMarkdownWhitespace(cleaned);
+  cleaned = clampMarkdownWhitespace(cleaned);
+  cleaned = repairListMarkerTypos(cleaned);
+  return normalizeArrowBullets(cleaned);
 }

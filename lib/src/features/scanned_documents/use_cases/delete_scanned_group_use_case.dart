@@ -22,16 +22,19 @@ class DeleteScannedGroupUseCase implements UseCase<String, void> {
   }) async {
     onProgress?.call(const TaskProgress.preparing());
 
-    final counter = TaskProgressCounter(total: 3, onProgress: onProgress);
+    final counter = TaskProgressCounter(total: 4, onProgress: onProgress);
 
     counter.next();
-    await _jobWriteRepository.cancelByGroupKey(groupId);
+    await _jobWriteRepository.cancelByGroupId(groupId);
 
     counter.next();
     await _transcriptionWriteRepo.deleteGroupFolder(groupId);
 
     counter.next();
     await _writeRepo.deleteScannedDocumentGroup(groupId);
+
+    counter.next();
+    await _jobWriteRepository.deleteByGroupId(groupId);
 
     onProgress?.call(const TaskProgress.finishing());
   }

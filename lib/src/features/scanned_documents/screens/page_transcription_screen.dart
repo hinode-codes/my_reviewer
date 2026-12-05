@@ -1,10 +1,12 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/page_flight_shuttle.dart';
-import 'package:my_reviewer/src/features/scanned_documents/utils/hero_tags.dart';
-import 'package:my_reviewer/src/routes.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_app_bar.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_page_item.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/view_image_fab.dart';
+import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
+import 'package:my_reviewer/src/shared/ui/full_screen_scope.dart';
 import 'package:provider/provider.dart';
 
 /// Child route of [PageViewerScreens] for viewing OCR transcriptions per
@@ -15,8 +17,7 @@ import 'package:provider/provider.dart';
 /// either screen flies the active page back to its matching grid tile.
 ///
 /// Only a window of pages around the current one is loaded. Pages outside it
-/// show a spinner until the window slides over them. The transcription
-/// content itself is a placeholder for now: [_PageBody] is where it goes.
+/// show a spinner until the window slides over them.
 class PageTranscriptionScreen extends StatefulWidget {
   const PageTranscriptionScreen({super.key});
 
@@ -26,12 +27,13 @@ class PageTranscriptionScreen extends StatefulWidget {
 }
 
 class _PageTranscriptionScreenState extends State<PageTranscriptionScreen> {
-  late final PageController _pageController;
   late final PageViewerController _viewerController;
+  late final PageController _pageController;
 
   @override
   void initState() {
     super.initState();
+
     _viewerController = context.read<PageViewerController>();
     _pageController = PageController(
       initialPage: _viewerController.currentIndex,
@@ -48,7 +50,7 @@ class _PageTranscriptionScreenState extends State<PageTranscriptionScreen> {
   }
 
   void _syncPageController() {
-    if (!_pageController.hasClients) {
+    if (!mounted || !_pageController.hasClients) {
       return;
     }
 
@@ -83,95 +85,46 @@ class _PageTranscriptionScreenState extends State<PageTranscriptionScreen> {
     final totalCount = context.select<PageViewerController, int>(
       (c) => c.totalCount,
     );
-    final currentIndex = context.select<PageViewerController, int>(
-      (c) => c.currentIndex,
+
+    final isFullScreen = context.select<FullScreenController, bool>(
+      (c) => c.isFullScreen,
     );
-    // Rebuilds the pages when the window loads or slides. The value itself
-    // is unused; the loaded pages are read through docAt below.
-    context.select<PageViewerController, int>((c) => c.loadedRevision);
 
-    final currentDoc = _viewerController.docAt(currentIndex);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              currentDoc?.name ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(
-              '${currentIndex + 1} / $totalCount',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return FullScreenScope(
+      child: Scaffold(
+        appBar: isFullScreen ? null : TranscriptionAppBar(),
+        floatingActionButton: isFullScreen ? null : const ViewImageFab(),
+        body: SafeArea(
+          // When AppBar is shown, Scaffold already accounts for the top notch/status bar.
+          // When full-screen hides the AppBar, SafeArea protects the top edge.
+          top: isFullScreen,
+          // Always protect the bottom edge when edgeToEdge brings the nav bar back.
+          bottom: true,
+          child: Stack(
+            children: [
+              PageView.builder(
+                controller: _pageController,
+                itemCount: totalCount,
+                onPageChanged: _handlePageChanged,
+                itemBuilder: (context, index) =>
+                    TranscriptionPageItem(index: index),
               ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: t.docs.transcription.actions.viewImage,
-            icon: const Icon(Icons.image_outlined),
-            // Disabled until the current page is loaded, since the route
-            // needs its id.
-            onPressed: currentDoc == null
-                ? null
-                : () {
-                    DocsPageViewerRouteData(
-                      groupId: currentDoc.groupId,
-                      docId: currentDoc.id,
-                    ).go(context);
-                  },
-          ),
-        ],
-      ),
-      body: PageView.builder(
-        controller: _pageController,
-        itemCount: totalCount,
-        onPageChanged: _handlePageChanged,
-        itemBuilder: (context, index) {
-          final doc = _viewerController.docAt(index);
-
-          if (doc == null) {
-            return Center(
-              child: CircularProgressIndicator.adaptive(
-                semanticsLabel: t.common.status.loading,
-              ),
-            );
-          }
-
-          final absolutePath = _viewerController.absolutePathFor(doc);
-          final isCurrent = index == currentIndex;
-
-          return ExcludeSemantics(
-            excluding: !isCurrent,
-            child: HeroMode(
-              enabled: isCurrent,
-              child: Hero(
-                tag: pageHeroTag(doc.groupId, doc.relativePath),
-                transitionOnUserGestures: true,
-                flightShuttleBuilder: buildPageFlightShuttle(absolutePath),
-                child: Material(
-                  color: Theme.of(context).colorScheme.surface,
-                  child: const _PageBody(),
+              if (isFullScreen)
+                Positioned(
+                  top: 8, // SafeArea already adds the top padding!
+                  right: 16,
+                  child: IconButton.filledTonal(
+                    icon: const Icon(Icons.fullscreen_exit),
+                    tooltip: t.docs.transcription.actions.exitReadingMode,
+                    onPressed: () {
+                      context.read<FullScreenController>().exit();
+                    },
+                  ),
                 ),
-              ),
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     );
   }
-}
-
-/// The transcription content of one page. Empty until the new
-/// transcription flow lands; it only keeps the hero a surface to land on.
-class _PageBody extends StatelessWidget {
-  const _PageBody();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.expand();
 }

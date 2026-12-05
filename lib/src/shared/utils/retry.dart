@@ -46,3 +46,30 @@ Future<T> retryAsync<T>(
 
   return lastResult;
 }
+
+Duration computeRetryDelay({
+  required int attempt,
+  Duration baseDelay = const Duration(seconds: 10),
+  Duration? maxDelay,
+  bool useJitter = true,
+  Random? random,
+}) {
+  final effectiveAttempt = attempt < 1 ? 1 : attempt;
+  final rng = random ?? Random();
+
+  // Exponential backoff: baseDelay * 2^(attempt - 1) -> 10s, 20s, 40s...
+  var delay = baseDelay * (1 << (effectiveAttempt - 1).clamp(0, 30));
+
+  if (maxDelay != null && delay > maxDelay) {
+    delay = maxDelay;
+  }
+
+  // Equal jitter: [delay / 2, delay]
+  if (useJitter && delay > Duration.zero) {
+    final halfMs = delay.inMilliseconds ~/ 2;
+    final jitteredMs = halfMs + rng.nextInt(halfMs + 1);
+    delay = Duration(milliseconds: jitteredMs);
+  }
+
+  return delay;
+}

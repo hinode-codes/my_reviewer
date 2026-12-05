@@ -15,7 +15,6 @@ import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
-import 'package:my_reviewer/src/shared/utils/strings.dart';
 
 typedef UpdateScannedGroupParams = ({
   String groupId,
@@ -53,7 +52,7 @@ class UpdateScannedGroupUseCase
     };
 
     if (removedIds.isNotEmpty) {
-      await _jobWriteRepo.cancelByItemKeys(removedIds);
+      await _jobWriteRepo.cancelByDocIds(removedIds);
     }
 
     final deletedIds = await _writeRepo.updateScannedDocumentGroup(
@@ -66,10 +65,12 @@ class UpdateScannedGroupUseCase
 
     for (final id in deletedIds) {
       await _transcriptionWriteRepo.deleteByDocId(id);
+      await _jobWriteRepo.deleteByDocId(id);
     }
 
-    if (newPages.isNotEmpty) {
-      try {
+    try {
+      if (newPages.isNotEmpty &&
+          await areAllModelsDownloaded(getIt<IFileStorageService>())) {
         final updatedDocs = await _readRepo.getScannedDocumentsByGroupId(
           groupId,
         );
@@ -80,33 +81,27 @@ class UpdateScannedGroupUseCase
         if (newlyCreatedDocs.isNotEmpty) {
           for (final doc in newlyCreatedDocs) {
             await _jobWriteRepo.enqueue(
-              id: generateId(),
               payload: OcrJobPayload(
                 docId: doc.id,
                 groupId: doc.groupId,
                 relativePath: doc.relativePath,
               ).toRawJson(),
-              groupKey: doc.groupId,
-              itemKey: doc.id,
               maxAttempts: 3,
-              deduplicateActiveByItemKey: true,
             );
           }
 
-          if (await areAllModelsDownloaded(getIt<IFileStorageService>())) {
-            unawaited(
-              getIt<ForegroundTaskCommander>().startWithPermission(
-                ForegroundTaskType.ocr,
-              ),
-            );
-          }
+          unawaited(
+            getIt<ForegroundTaskCommander>().startWithPermission(
+              ForegroundTaskType.ocr,
+            ),
+          );
         }
-      } catch (err) {
-        logger.error(
-          "Error in UpdateScannedGroupUseCase: \n\t ${err.toString()}",
-        );
-        //silently error because transcription is optional.
       }
+    } catch (err) {
+      logger.error(
+        "Error in UpdateScannedGroupUseCase: \n\t ${err.toString()}",
+      );
+      //silently error because transcription is optional.
     }
   }
 }

@@ -18,6 +18,16 @@
     "copied": "Copied to clipboard",
     "copy": "Copy"
   },
+  "export": {
+    "actions": {
+      "download": "Download",
+      "copy": "Copy text",
+      "share": "Share via..."
+    },
+    "saved": "Saved {fileName}",
+    "failedToSave": "Failed to save: {error}",
+    "failedToShare": "Failed to share: {error}"
+  },
   "status": {
     "success": "Successful operation",
     "failed": "Something went wrong",

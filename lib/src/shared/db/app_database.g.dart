@@ -1476,28 +1476,6 @@ class $JobsDbModelTable extends JobsDbModel
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _groupKeyMeta = const VerificationMeta(
-    'groupKey',
-  );
-  @override
-  late final GeneratedColumn<String> groupKey = GeneratedColumn<String>(
-    'group_key',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _itemKeyMeta = const VerificationMeta(
-    'itemKey',
-  );
-  @override
-  late final GeneratedColumn<String> itemKey = GeneratedColumn<String>(
-    'item_key',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _payloadMeta = const VerificationMeta(
     'payload',
   );
@@ -1604,8 +1582,6 @@ class $JobsDbModelTable extends JobsDbModel
     id,
     createdAt,
     updatedAt,
-    groupKey,
-    itemKey,
     payload,
     status,
     attempts,
@@ -1641,18 +1617,6 @@ class $JobsDbModelTable extends JobsDbModel
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    if (data.containsKey('group_key')) {
-      context.handle(
-        _groupKeyMeta,
-        groupKey.isAcceptableOrUnknown(data['group_key']!, _groupKeyMeta),
-      );
-    }
-    if (data.containsKey('item_key')) {
-      context.handle(
-        _itemKeyMeta,
-        itemKey.isAcceptableOrUnknown(data['item_key']!, _itemKeyMeta),
       );
     }
     if (data.containsKey('payload')) {
@@ -1737,14 +1701,6 @@ class $JobsDbModelTable extends JobsDbModel
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       ),
-      groupKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}group_key'],
-      ),
-      itemKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}item_key'],
-      ),
       payload: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}payload'],
@@ -1800,13 +1756,10 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
   final DateTime createdAt;
   final DateTime? updatedAt;
 
-  /// Optional logical bucket for batch cancellation (e.g., `groupId`).
-  final String? groupKey;
-
-  /// Optional deduplication / lookup key for the target item (e.g., `docId`).
-  final String? itemKey;
-
-  /// Serialized job input (e.g., JSON with `relativePath`, `docId`, `groupId`).
+  /// Serialized job input (`OcrJobPayload` JSON). `docId` (deduplication /
+  /// lookup key for the target document) and `groupId` (logical bucket for
+  /// batch cancellation) are read straight from here with `json_extract`, see
+  /// [JobPayloadPaths].
   final String payload;
   final JobStatus status;
 
@@ -1827,8 +1780,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     required this.id,
     required this.createdAt,
     this.updatedAt,
-    this.groupKey,
-    this.itemKey,
     required this.payload,
     required this.status,
     required this.attempts,
@@ -1846,12 +1797,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
-    }
-    if (!nullToAbsent || groupKey != null) {
-      map['group_key'] = Variable<String>(groupKey);
-    }
-    if (!nullToAbsent || itemKey != null) {
-      map['item_key'] = Variable<String>(itemKey);
     }
     map['payload'] = Variable<String>(payload);
     {
@@ -1882,12 +1827,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
-      groupKey: groupKey == null && nullToAbsent
-          ? const Value.absent()
-          : Value(groupKey),
-      itemKey: itemKey == null && nullToAbsent
-          ? const Value.absent()
-          : Value(itemKey),
       payload: Value(payload),
       status: Value(status),
       attempts: Value(attempts),
@@ -1915,8 +1854,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       id: serializer.fromJson<String>(json['id']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
-      groupKey: serializer.fromJson<String?>(json['groupKey']),
-      itemKey: serializer.fromJson<String?>(json['itemKey']),
       payload: serializer.fromJson<String>(json['payload']),
       status: $JobsDbModelTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
@@ -1937,8 +1874,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       'id': serializer.toJson<String>(id),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
-      'groupKey': serializer.toJson<String?>(groupKey),
-      'itemKey': serializer.toJson<String?>(itemKey),
       'payload': serializer.toJson<String>(payload),
       'status': serializer.toJson<String>(
         $JobsDbModelTable.$converterstatus.toJson(status),
@@ -1957,8 +1892,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     String? id,
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
-    Value<String?> groupKey = const Value.absent(),
-    Value<String?> itemKey = const Value.absent(),
     String? payload,
     JobStatus? status,
     int? attempts,
@@ -1972,8 +1905,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
-    groupKey: groupKey.present ? groupKey.value : this.groupKey,
-    itemKey: itemKey.present ? itemKey.value : this.itemKey,
     payload: payload ?? this.payload,
     status: status ?? this.status,
     attempts: attempts ?? this.attempts,
@@ -1991,8 +1922,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       id: data.id.present ? data.id.value : this.id,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      groupKey: data.groupKey.present ? data.groupKey.value : this.groupKey,
-      itemKey: data.itemKey.present ? data.itemKey.value : this.itemKey,
       payload: data.payload.present ? data.payload.value : this.payload,
       status: data.status.present ? data.status.value : this.status,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
@@ -2017,8 +1946,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
           ..write('id: $id, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('groupKey: $groupKey, ')
-          ..write('itemKey: $itemKey, ')
           ..write('payload: $payload, ')
           ..write('status: $status, ')
           ..write('attempts: $attempts, ')
@@ -2037,8 +1964,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     id,
     createdAt,
     updatedAt,
-    groupKey,
-    itemKey,
     payload,
     status,
     attempts,
@@ -2056,8 +1981,6 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
           other.id == this.id &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.groupKey == this.groupKey &&
-          other.itemKey == this.itemKey &&
           other.payload == this.payload &&
           other.status == this.status &&
           other.attempts == this.attempts &&
@@ -2073,8 +1996,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
   final Value<String> id;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
-  final Value<String?> groupKey;
-  final Value<String?> itemKey;
   final Value<String> payload;
   final Value<JobStatus> status;
   final Value<int> attempts;
@@ -2089,8 +2010,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.groupKey = const Value.absent(),
-    this.itemKey = const Value.absent(),
     this.payload = const Value.absent(),
     this.status = const Value.absent(),
     this.attempts = const Value.absent(),
@@ -2106,8 +2025,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.groupKey = const Value.absent(),
-    this.itemKey = const Value.absent(),
     required String payload,
     this.status = const Value.absent(),
     this.attempts = const Value.absent(),
@@ -2124,8 +2041,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     Expression<String>? id,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
-    Expression<String>? groupKey,
-    Expression<String>? itemKey,
     Expression<String>? payload,
     Expression<String>? status,
     Expression<int>? attempts,
@@ -2141,8 +2056,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
       if (id != null) 'id': id,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
-      if (groupKey != null) 'group_key': groupKey,
-      if (itemKey != null) 'item_key': itemKey,
       if (payload != null) 'payload': payload,
       if (status != null) 'status': status,
       if (attempts != null) 'attempts': attempts,
@@ -2160,8 +2073,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     Value<String>? id,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
-    Value<String?>? groupKey,
-    Value<String?>? itemKey,
     Value<String>? payload,
     Value<JobStatus>? status,
     Value<int>? attempts,
@@ -2177,8 +2088,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      groupKey: groupKey ?? this.groupKey,
-      itemKey: itemKey ?? this.itemKey,
       payload: payload ?? this.payload,
       status: status ?? this.status,
       attempts: attempts ?? this.attempts,
@@ -2203,12 +2112,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (groupKey.present) {
-      map['group_key'] = Variable<String>(groupKey.value);
-    }
-    if (itemKey.present) {
-      map['item_key'] = Variable<String>(itemKey.value);
     }
     if (payload.present) {
       map['payload'] = Variable<String>(payload.value);
@@ -2251,8 +2154,6 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
           ..write('id: $id, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('groupKey: $groupKey, ')
-          ..write('itemKey: $itemKey, ')
           ..write('payload: $payload, ')
           ..write('status: $status, ')
           ..write('attempts: $attempts, ')
@@ -2408,14 +2309,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'jobs_runnable_idx',
     'CREATE INDEX jobs_runnable_idx ON jobs_db_model (status, run_after, created_at)',
   );
-  late final Index jobsItemKeyStatusIdx = Index(
-    'jobs_item_key_status_idx',
-    'CREATE INDEX jobs_item_key_status_idx ON jobs_db_model (item_key, status)',
-  );
-  late final Index jobsGroupKeyStatusIdx = Index(
-    'jobs_group_key_status_idx',
-    'CREATE INDEX jobs_group_key_status_idx ON jobs_db_model (group_key, status)',
-  );
   late final ScannedDocumentGroupsDao scannedDocumentGroupsDao =
       ScannedDocumentGroupsDao(this as AppDatabase);
   late final ScannedDocumentDao scannedDocumentDao = ScannedDocumentDao(
@@ -2435,8 +2328,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     jobsDbModel,
     scannedDocumentGroupCount,
     jobsRunnableIdx,
-    jobsItemKeyStatusIdx,
-    jobsGroupKeyStatusIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3763,8 +3654,6 @@ typedef $$JobsDbModelTableCreateCompanionBuilder =
       Value<String> id,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      Value<String?> groupKey,
-      Value<String?> itemKey,
       required String payload,
       Value<JobStatus> status,
       Value<int> attempts,
@@ -3781,8 +3670,6 @@ typedef $$JobsDbModelTableUpdateCompanionBuilder =
       Value<String> id,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      Value<String?> groupKey,
-      Value<String?> itemKey,
       Value<String> payload,
       Value<JobStatus> status,
       Value<int> attempts,
@@ -3816,16 +3703,6 @@ class $$JobsDbModelTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get groupKey => $composableBuilder(
-    column: $table.groupKey,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get itemKey => $composableBuilder(
-    column: $table.itemKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3900,16 +3777,6 @@ class $$JobsDbModelTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get groupKey => $composableBuilder(
-    column: $table.groupKey,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get itemKey => $composableBuilder(
-    column: $table.itemKey,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get payload => $composableBuilder(
     column: $table.payload,
     builder: (column) => ColumnOrderings(column),
@@ -3973,12 +3840,6 @@ class $$JobsDbModelTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get groupKey =>
-      $composableBuilder(column: $table.groupKey, builder: (column) => column);
-
-  GeneratedColumn<String> get itemKey =>
-      $composableBuilder(column: $table.itemKey, builder: (column) => column);
 
   GeneratedColumn<String> get payload =>
       $composableBuilder(column: $table.payload, builder: (column) => column);
@@ -4048,8 +3909,6 @@ class $$JobsDbModelTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                Value<String?> groupKey = const Value.absent(),
-                Value<String?> itemKey = const Value.absent(),
                 Value<String> payload = const Value.absent(),
                 Value<JobStatus> status = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
@@ -4064,8 +3923,6 @@ class $$JobsDbModelTableTableManager
                 id: id,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                groupKey: groupKey,
-                itemKey: itemKey,
                 payload: payload,
                 status: status,
                 attempts: attempts,
@@ -4082,8 +3939,6 @@ class $$JobsDbModelTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                Value<String?> groupKey = const Value.absent(),
-                Value<String?> itemKey = const Value.absent(),
                 required String payload,
                 Value<JobStatus> status = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
@@ -4098,8 +3953,6 @@ class $$JobsDbModelTableTableManager
                 id: id,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                groupKey: groupKey,
-                itemKey: itemKey,
                 payload: payload,
                 status: status,
                 attempts: attempts,

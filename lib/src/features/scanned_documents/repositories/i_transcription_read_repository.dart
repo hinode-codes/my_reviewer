@@ -9,5 +9,8 @@ abstract interface class ITranscriptionReadRepository {
     String groupId,
   );
 
+  Stream<List<ScannedDocumentTranscriptionModel>> watchByDocIds(
+    Iterable<String> docIds,
+  );
   Future<bool> hasTranscription(String docId);
 }

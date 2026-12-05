@@ -79,6 +79,7 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
     return Scaffold(
       backgroundColor: colorScheme.scrim,
       extendBodyBehindAppBar: true,
+      floatingActionButton: const _ViewTranscriptionFab(),
       appBar: AppBar(
         backgroundColor: colorScheme.scrim.withValues(alpha: 0.35),
         foregroundColor: colorScheme.onPrimary,
@@ -100,22 +101,6 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: t.docs.transcription.actions.view,
-            icon: const Icon(Icons.text_fields_outlined),
-            // Disabled until the current page is loaded, since the route
-            // needs its id.
-            onPressed: currentDoc == null
-                ? null
-                : () {
-                    DocsPageViewerTranscriptionRouteData(
-                      groupId: currentDoc.groupId,
-                      docId: currentDoc.id,
-                    ).go(context);
-                  },
-          ),
-        ],
       ),
       body: ZoomablePageView(
         controller: _pageController,
@@ -143,7 +128,7 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
           return HeroMode(
             enabled: isCurrent,
             child: Hero(
-              tag: pageHeroTag(doc.groupId, doc.relativePath),
+              tag: pageHeroTag(doc.groupId, absolutePath),
               transitionOnUserGestures: true,
               flightShuttleBuilder: buildPageFlightShuttle(absolutePath),
               child: ZoomablePage(
@@ -162,6 +147,41 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _ViewTranscriptionFab extends StatelessWidget {
+  const _ViewTranscriptionFab();
+
+  @override
+  Widget build(BuildContext context) {
+    final routeTarget = context.select<PageViewerController, (String, String)?>(
+      (c) {
+        final doc = c.docAt(c.currentIndex);
+        return doc == null ? null : (doc.groupId, doc.id);
+      },
+    );
+
+    return FloatingActionButton.extended(
+      icon: const Icon(Icons.text_fields_outlined),
+      label: Text(t.docs.transcription.actions.view),
+      tooltip: t.docs.transcription.actions.view,
+      // Disabled until the current page is loaded, since the route needs
+      // its id.
+      onPressed: routeTarget == null
+          ? null
+          : () {
+              DocsPageViewerTranscriptionRouteData(
+                groupId: routeTarget.$1,
+                docId: routeTarget.$2,
+                $extra: context
+                    .read<PageViewerController>()
+                    .loaded
+                    .values
+                    .toList(),
+              ).go(context);
+            },
     );
   }
 }

@@ -59,10 +59,8 @@ class ModelDownloadState {
 Future<ModelDownloadState> getQwenModelStatus() async {
   int filesOnDisk = 0;
   for (final relPath in modelRelativePaths) {
-    final absPath = getIt<IFileStorageService>().resolveAbsolutePath(
-      relPath,
-      root: StorageRoot.support,
-    );
+    final absPath = (await getIt.getAsync<IFileStorageService>())
+        .resolveAbsolutePath(relPath, root: StorageRoot.support);
     final file = File(absPath);
     if (await file.exists() && await file.length() > 0) {
       filesOnDisk++;

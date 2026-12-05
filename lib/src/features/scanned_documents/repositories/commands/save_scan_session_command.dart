@@ -85,7 +85,9 @@ class SaveScanSessionCommand {
             fileNameWithoutExtension: page.fileNameWithoutExtension,
           );
 
-          journal.recordCreated(createdRelativePath);
+          journal.recordCreated(
+            storage.resolveAbsolutePath(createdRelativePath),
+          );
         }
       });
 
@@ -94,7 +96,7 @@ class SaveScanSessionCommand {
       storage.deleteQuietlyBatch(pages.map((p) => p.sourceAbsolutePath));
     } catch (_) {
       await journal.rollback();
-      storage.deleteQuietly(folder.relative, recursive: true);
+      storage.deleteQuietly(folder.absolute, recursive: true);
 
       rethrow;
     }

@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_group_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/hero_tags.dart';
+import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/constants/stack_constants.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/controllers/selection/selectable_items.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/models/selection/selection.dart';
+import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/ui/selection/selection_tile.dart';
 import 'package:my_reviewer/src/shared/ui/stacked_thumbnail_cards/stacked_thumbnail_card.dart';
 
@@ -41,7 +43,12 @@ class DocsGroupGridTile extends StatelessWidget {
               child: StackedThumbnailCard(
                 heroTags: [
                   for (final doc in visibleDocs)
-                    pageHeroTag(doc.groupId, doc.relativePath),
+                    pageHeroTag(
+                      doc.groupId,
+                      getIt<IFileStorageService>().resolveAbsolutePath(
+                        doc.relativePath,
+                      ),
+                    ),
                 ],
                 imagePaths: [for (final doc in visibleDocs) doc.relativePath],
               ),

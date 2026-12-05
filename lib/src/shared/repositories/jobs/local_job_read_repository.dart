@@ -1,6 +1,6 @@
 import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
-import 'package:my_reviewer/src/shared/models/job_model.dart';
+import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 
 import 'i_job_read_repository.dart';
 import 'job_row_mapper.dart';
@@ -17,15 +17,22 @@ class LocalJobReadRepository implements IJobReadRepository {
       _mapper.maybeModel(await dao.getById(id));
 
   @override
-  Stream<List<JobModel>> watchByGroupKey(String groupKey) {
-    return dao.watchByGroupKey(groupKey).map(_mapper.models);
+  Stream<List<JobModel>> watchByGroupId(String groupId) {
+    return dao.watchByGroupId(groupId).map(_mapper.models);
   }
 
   @override
-  Future<JobModel?> getActiveByItemKey(String itemKey) async =>
-      _mapper.maybeModel(await dao.getActiveByItemKey(itemKey));
+  Future<JobModel?> getActiveByDocId(String docId) async =>
+      _mapper.maybeModel(await dao.getActiveByDocId(docId));
   @override
   Stream<DateTime?> watchNextRunAfter() => dao.watchNextRunAfter().distinct();
+
+  @override
+  Stream<List<JobModel>> watchJobsForDocs(Iterable<String> docIds) {
+    return dao
+        .watchByDocIdsWithQueuePosition(docIds)
+        .map(_mapper.modelsWithQueuePosition);
+  }
 
   @override
   Stream<int> watchQueuedCount() => dao.watchQueuedCount();
@@ -43,12 +50,8 @@ class LocalJobReadRepository implements IJobReadRepository {
       dao.watchByStatus(status).map(_mapper.models);
 
   @override
-  Stream<JobModel?> watchLatestByItemKey(String itemKey) =>
-      dao.watchLatestByItemKey(itemKey).map(_mapper.maybeModel);
-
-  @override
-  Stream<List<JobModel>> watchActiveByGroupKey(String groupKey) =>
-      dao.watchActiveByGroupKey(groupKey).map(_mapper.models);
+  Stream<List<JobModel>> watchActiveByGroupId(String groupId) =>
+      dao.watchActiveByGroupId(groupId).map(_mapper.models);
 
   @override
   Stream<List<JobModel>> watchDeadJobs() => watchByStatus(JobStatus.dead);

@@ -178,13 +178,13 @@ class ScannedDocumentDao extends DatabaseAccessor<AppDatabase>
 
   Future<List<ScannedDocumentsDbModelData>> getDocumentsForGroup(
     String groupId,
-  ) => _documentsInGroup(groupId, mode: OrderingMode.desc).get();
+  ) => _documentsInGroup(groupId, mode: OrderingMode.asc).get();
 
   Stream<List<ScannedDocumentsDbModelData>> watchDocumentsForGroup(
     String groupId, {
     int? limit,
   }) =>
-      _documentsInGroup(groupId, mode: OrderingMode.desc, limit: limit).watch();
+      _documentsInGroup(groupId, mode: OrderingMode.asc, limit: limit).watch();
 
   /// The newest [limit] documents of each given group, with the group's
   /// total document count, in one query. Groups without documents are
@@ -203,7 +203,7 @@ class ScannedDocumentDao extends DatabaseAccessor<AppDatabase>
       SELECT d.*,
         ROW_NUMBER() OVER (
           PARTITION BY d.group_id
-          ORDER BY d.created_at DESC, d.id DESC
+          ORDER BY d.created_at ASC, d.id ASC
         ) AS rank,
         COUNT(*) OVER (PARTITION BY d.group_id) AS total
       FROM scanned_documents_db_model d

@@ -4,12 +4,11 @@ import 'package:get_it/get_it.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_edit_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/controllers/page_transcription.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
+import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_write_repository.dart';
-import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/services/i_document_scanner_service.dart';
 import 'package:my_reviewer/src/features/scanned_documents/services/ml_kit_document_scanner_service.dart';
@@ -18,11 +17,13 @@ import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scan
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_groups_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/save_and_transcribe_documents_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/update_scanned_group_use_case.dart';
+import 'package:my_reviewer/src/features/settings/controllers/model_download_controller.dart';
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
 import 'package:my_reviewer/src/locators/shared_locators.dart';
-import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
 import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
+import 'package:my_reviewer/src/shared/services/export/export_service.dart';
+import 'package:my_reviewer/src/shared/services/export/i_export_service.dart';
 import 'package:my_reviewer/src/shared/services/sound/i_sound_service.dart';
 import 'package:my_reviewer/src/shared/services/sound/so_loud_sound_service.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
@@ -34,18 +35,34 @@ Future<void> setupLocator() async {
   setupCoreLocators(getIt);
 
   final commander = ForegroundTaskCommander();
-  final settings = AppSettingsService();
-  final soLoudService = SoLoudSoundService();
 
-  unawaited(settings.initialize());
-  unawaited(soLoudService.initialize());
+  commander.initCommunication();
 
   getIt.registerSingleton<ForegroundTaskCommander>(commander);
-  getIt.registerSingleton<AppSettingsService>(settings);
-  getIt.registerSingleton<ISoundService>(
-    soLoudService,
-    dispose: (service) => service.dispose(),
-  );
+  getIt.registerSingletonAsync<AppSettingsService>(() async {
+    final settings = AppSettingsService();
+
+    await settings.initialize();
+
+    return settings;
+  });
+  getIt.registerLazySingleton<IExportService>(() {
+    return ExportService();
+  });
+  getIt.registerSingletonAsync<ISoundService>(() async {
+    final soLoudService = SoLoudSoundService();
+
+    await soLoudService.initialize();
+
+    return soLoudService;
+  }, dispose: (service) => service.dispose());
+  getIt.registerSingletonAsync<ModelDownloadController>(() async {
+    final modelDownloadController = ModelDownloadController();
+
+    await modelDownloadController.initialize();
+
+    return modelDownloadController;
+  }, dispose: (controller) => controller.dispose());
 
   // --- Synchronous Lazy Singletons ---
   getIt.registerLazySingleton<IDocumentScannerService>(
@@ -119,18 +136,10 @@ Future<void> setupLocator() async {
     );
   });
 
-  getIt.registerFactoryParam<PageTranscriptionController, String, void>((
-    groupId,
-    _,
-  ) {
-    return PageTranscriptionController(
-      groupId: groupId,
-      transcriptionReadRepository: getIt<ITranscriptionReadRepository>(),
-      jobReadRepository: getIt<IJobReadRepository>(),
-      jobWriteRepository: getIt<IJobWriteRepository>(),
-      storageService: getIt<IFileStorageService>(),
-    );
+  getIt.registerFactory(() {
+    return PageViewerTranscriptionController();
   });
+
   getIt.registerFactory<SettingsController>(() => SettingsController());
 
   await getIt.allReady();

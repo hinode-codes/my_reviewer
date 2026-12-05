@@ -25,7 +25,10 @@ class ScannedDocumentGroupsDao extends DatabaseAccessor<AppDatabase>
     int? limit,
   }) {
     final query = (select(scannedDocumentGroupsDbModel)
-      ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]));
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.createdAt),
+        (t) => OrderingTerm.asc(t.id),
+      ]));
 
     if (limit != null) {
       query.limit(limit);
@@ -80,10 +83,10 @@ class ScannedDocumentGroupsDao extends DatabaseAccessor<AppDatabase>
   }) {
     final query = select(scannedDocumentGroupsDbModel)
       ..orderBy([
-        (t) => OrderingTerm.desc(t.createdAt),
+        (t) => OrderingTerm.asc(t.createdAt),
         // Tie-breaker: keeps the order stable when createdAt values match,
         // so growing the limit never reshuffles rows already on screen.
-        (t) => OrderingTerm.desc(t.id),
+        (t) => OrderingTerm.asc(t.id),
       ]);
 
     if (limit != null) {

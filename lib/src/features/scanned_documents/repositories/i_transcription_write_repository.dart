@@ -9,6 +9,10 @@ abstract interface class ITranscriptionWriteRepository {
     required int timeMsToRead,
     required int wordCount,
     String ext = 'txt',
+
+    /// Runs inside the same transaction, after the row is written. If it
+    /// throws, the row is rolled back and the file journal deletes the file.
+    Future<void> Function()? alongside,
   });
 
   Future<void> updateTranscriptionContent({
@@ -17,7 +21,6 @@ abstract interface class ITranscriptionWriteRepository {
     required int timeMsToRead,
     required int wordCount,
   });
-
   Future<void> deleteByDocId(String docId);
   Future<void> deleteGroupFolder(String groupId);
 }

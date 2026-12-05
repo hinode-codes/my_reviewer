@@ -1,25 +1,28 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/ocr_job_payload.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/lazy_async_resource.dart';
+import 'package:my_reviewer/src/features/scanned_documents/utils/strings.dart';
 import 'package:my_reviewer/src/locators/background_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/constants/ai_model.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
-import 'package:my_reviewer/src/shared/models/job_cancelled_exception.dart';
-import 'package:my_reviewer/src/shared/models/job_model.dart';
+import 'package:my_reviewer/src/shared/models/job/job_cancelled_exception.dart';
+import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 import 'package:my_reviewer/src/shared/models/storage/storage_root.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
 
 import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_edge_ai_llama/flutter_edge_ai_llama.dart';
+import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
+import 'package:my_reviewer/src/shared/utils/retry.dart';
 
 @pragma("vm:entry-point")
 void startOcrForegroundTask() {
@@ -32,19 +35,14 @@ class OcrForegroundTask extends TaskHandler {
   int _total = 0;
   int _completed = 0;
   final String userPrompt = "Transcribe this handwritten page to Markdown.";
-  final Duration firstTokenTimeout = const Duration(minutes: 5);
+  final Duration firstTokenTimeout = const Duration(minutes: 10);
   final Duration _warmupTimeout = Duration(minutes: 5);
-  final int maxTokens = 4096;
-  final int maxImageDimension = 1560;
-  final int jpegQuality = 96;
+  final int maxImageDimension = 769;
+  final int jpegQuality = 89;
   final Duration retryBackoff = Duration(seconds: 10);
   late final LazyAsyncResource<InferenceModel> _model = LazyAsyncResource(
     load: () {
-      return FlutterEdgeAi.getActiveModel(
-        maxTokens: maxTokens,
-        preferredBackend: PreferredBackend.gpu,
-        supportImage: true,
-      );
+      return FlutterEdgeAi.getActiveModel(supportImage: true, maxTokens: 4096);
     },
     isOpen: (model) => !model.isClosed,
     close: (model) => model.close(),
@@ -65,9 +63,7 @@ class OcrForegroundTask extends TaskHandler {
 
   @override
   Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
-    if (kDebugMode) {
-      logger.info("Calling onStart() in OcrForegroundTask");
-    }
+    logger.info("Calling onStart() in OcrForegroundTask");
 
     await setupBackgroundLocator();
 
@@ -85,9 +81,7 @@ class OcrForegroundTask extends TaskHandler {
       root: StorageRoot.support,
     );
 
-    if (await File(modelPath).exists() &&
-        await File(adapterPath).exists() &&
-        await File(mmprojFilePath).exists()) {
+    if (await areAllModelsDownloaded(getItBackground<IFileStorageService>())) {
       logger.info("Starting OcrForegroundTask...");
       // integrate
       final llamaProvider = LlamaEngineProvider(
@@ -108,12 +102,22 @@ class OcrForegroundTask extends TaskHandler {
         staleThreshold: Duration(seconds: 30),
       );
 
-      _countSubscription = getItBackground<IJobReadRepository>()
+      final queuedCountStream = getItBackground<IJobReadRepository>()
           .watchQueuedCount()
-          .listen(_processCountChange);
+          .asBroadcastStream();
+
+      _countSubscription = queuedCountStream.listen(_processCountChange);
+      await _processCountChange(await queuedCountStream.first);
+
       _nextJobSubscription = getItBackground<IJobReadRepository>()
           .watchNextRunAfter()
-          .listen((_) => _processNext());
+          .listen((_) {
+            _wakeTimer?.cancel();
+            _wakeTimer = null;
+            unawaited(_processNext());
+          });
+
+      unawaited(_processNext());
     } else {
       logger.error(
         "Cannot start OcrForegroundTask because there's no model files yet. Wait for download",
@@ -132,6 +136,9 @@ class OcrForegroundTask extends TaskHandler {
     _nextJobSubscription = null;
     final subscription2 = _countSubscription;
     _countSubscription = null;
+
+    _wakeTimer?.cancel();
+    _wakeTimer = null;
 
     // Abort first, so the native stream ending can't read as success and
     // mark a half-finished job as succeeded.
@@ -152,7 +159,17 @@ class OcrForegroundTask extends TaskHandler {
 
   Future<void> _processCountChange(int count) async {
     _total = _current + count;
+
+    final updateStatus = await FlutterForegroundTask.updateService(
+      notificationText: "Transcribing $_current / $_total",
+    );
+
+    if (updateStatus is ServiceRequestFailure) {
+      logger.info(updateStatus.error.toString());
+    }
   }
+
+  Timer? _wakeTimer;
 
   Future<void> _processNext() async {
     // Null subscription means onDestroy ran: do not start new work.
@@ -175,15 +192,32 @@ class OcrForegroundTask extends TaskHandler {
     }
 
     if (maybeJob == null) {
-      _isProcessing = false;
+      try {
+        final next = await getItBackground<IJobReadRepository>()
+            .getNextRunAfter();
 
-      logger.info("No more jobs");
-      await FlutterForegroundTask.stopService();
+        if (next != null) {
+          final wait = next.difference(DateTime.now());
+          const minWait = Duration(milliseconds: 500);
+
+          _wakeTimer?.cancel();
+          _wakeTimer = Timer(wait < minWait ? minWait : wait, _processNext);
+
+          return;
+        }
+
+        logger.info("No more jobs");
+        await FlutterForegroundTask.stopService();
+      } finally {
+        _isProcessing = false;
+      }
 
       return;
     }
 
     final job = maybeJob;
+    _wakeTimer?.cancel();
+    _wakeTimer = null;
 
     final storageService = getItBackground<IFileStorageService>();
     StreamSubscription<String>? chunkSubscription;
@@ -221,17 +255,29 @@ class OcrForegroundTask extends TaskHandler {
     logger.info("Processing ${job.id.toString()}");
 
     _current = _completed + 1;
-
     final buffer = StringBuffer(job.partialOutput ?? "");
-    final now = DateTime.now();
+    final baseElapsedMs = job.elapsedMs;
+    final stopwatch = Stopwatch()..start();
+    int currentElapsedMs() => baseElapsedMs + stopwatch.elapsedMilliseconds;
+
+    Timer heartbeatTimer = Timer.periodic(const Duration(milliseconds: 1000), (
+      _,
+    ) {
+      unawaited(
+        getItBackground<IJobWriteRepository>()
+            .checkpoint(jobId: job.id, elapsedMs: currentElapsedMs())
+            .catchError((_) => true),
+      );
+    });
 
     try {
+      final payload = OcrJobPayload.fromRawJson(job.payload);
+
       final updateStatus = await FlutterForegroundTask.updateService(
         notificationText: "Transcribing $_current / $_total",
         notificationInitialRoute: DocsPageViewerTranscriptionRouteData(
-          // bad
-          groupId: job.groupKey ?? "",
-          docId: job.id,
+          groupId: payload.groupId,
+          docId: payload.docId,
         ).location,
       );
 
@@ -239,7 +285,6 @@ class OcrForegroundTask extends TaskHandler {
         logger.info(updateStatus.error.toString());
       }
 
-      final payload = OcrJobPayload.fromRawJson(job.payload);
       final absoluteImagePath = storageService.resolveAbsolutePath(
         payload.relativePath,
       );
@@ -261,6 +306,7 @@ class OcrForegroundTask extends TaskHandler {
 
       if (!await getItBackground<IJobWriteRepository>().checkpoint(
         jobId: job.id,
+        elapsedMs: currentElapsedMs(),
       )) {
         logger.info("Transcription has been cancelled");
 
@@ -277,15 +323,22 @@ class OcrForegroundTask extends TaskHandler {
         (chunk) async {
           try {
             chunkSubscription?.pause();
+            logger.info("PAUSED!");
             buffer.write(chunk);
+            logger.info("Received chunk! $chunk");
 
             final stillActive = await getItBackground<IJobWriteRepository>()
-                .checkpoint(jobId: job.id, partialOutput: buffer.toString());
+                .checkpoint(
+                  jobId: job.id,
+                  partialOutput: buffer.toString(),
+                  elapsedMs: currentElapsedMs(),
+                );
 
             if (!stillActive && !jobDone.isCompleted) {
               jobDone.completeError(JobCancelledException(job.id));
               await chunkSubscription?.cancel();
             } else {
+              logger.info("Resuming!");
               chunkSubscription?.resume();
             }
           } catch (e) {
@@ -308,26 +361,71 @@ class OcrForegroundTask extends TaskHandler {
       );
 
       await jobDone.future;
-      await getItBackground<IJobWriteRepository>().markSucceeded(job.id);
+
+      final finalOutput = buffer.toString();
+      final elapsedMs = currentElapsedMs();
+      final wordCount = countWords(finalOutput);
+
+      logger.info(payload);
+
+      // Must run before markSucceeded: the controller reads the transcription
+      // row as soon as the job flips to succeeded.
+      await getItBackground<ITranscriptionWriteRepository>().saveTranscription(
+        groupId: payload.groupId,
+        docId: payload.docId,
+        content: finalOutput,
+        timeMsToTranscribe: elapsedMs,
+        timeMsToRead: estimateReadTimeMs(wordCount),
+        wordCount: wordCount,
+        ext: payload.ext,
+        alongside: () async {
+          final marked = await getItBackground<IJobWriteRepository>()
+              .markSucceeded(
+                job.id,
+                // already succeeded :) remove
+                finalOutput: "",
+                elapsedMs: elapsedMs,
+              );
+
+          // markSucceeded only matches a running job. If it was cancelled while
+          // the last chunk was in flight, throwing rolls back the transcription
+          // row and its file instead of leaving them orphaned.
+          if (!marked) {
+            throw JobCancelledException(job.id);
+          }
+        },
+      );
 
       _completed += 1;
+
+      logger.info("SUCCESS!");
     } on JobCancelledException {
       logger.info("Transcription has been cancelled");
-      await getItBackground<IJobWriteRepository>().checkpoint(
+      await getItBackground<IJobWriteRepository>().savePartialOutput(
         jobId: job.id,
         partialOutput: buffer.toString(),
+        elapsedMs: currentElapsedMs(),
       );
     } catch (error) {
       final terminalError = error.toString();
 
       logger.error("Error transcribing $terminalError");
+      logger.info("ATTEMPTS BEFORE RETRY: ${job.attempts}");
+
+      final partialOuput = buffer.toString();
 
       await getItBackground<IJobWriteRepository>().recordFailure(
         jobId: job.id,
         errorMessage: terminalError,
-        retryDelay: retryBackoff * (job.attempts + 1),
-        partialOutput: buffer.toString(),
-        elapsedMs: DateTime.now().difference(now).inMilliseconds,
+        retryDelay: computeRetryDelay(
+          attempt: job.attempts,
+          baseDelay: retryBackoff,
+          maxDelay: const Duration(minutes: 2),
+        ),
+        partialOutput: partialOuput,
+        elapsedMs: partialOuput.isEmpty
+            ? 0 // reset if no value yet
+            : currentElapsedMs(),
       );
 
       final updateStatus = await FlutterForegroundTask.updateService(
@@ -339,6 +437,8 @@ class OcrForegroundTask extends TaskHandler {
         logger.error(updateStatus.error.toString());
       }
     } finally {
+      heartbeatTimer.cancel();
+      stopwatch.stop();
       await chunkSubscription?.cancel().timeout(
         const Duration(seconds: 5),
         onTimeout: () {
@@ -376,7 +476,6 @@ class OcrForegroundTask extends TaskHandler {
 
     var generating = false;
     var finished = false;
-
     try {
       {
         final imageBytes =
@@ -388,8 +487,11 @@ class OcrForegroundTask extends TaskHandler {
             )) ??
             await File(absoluteImagePath).readAsBytes();
 
-        logger.info('\n[OCR] Image prepared (${imageBytes.length ~/ 1024} KB)');
+        logger.info(
+          '\n[OCR] Image prepared (${imageBytes.length ~/ 1024} KB) compared to original: ${(await File(absoluteImagePath).readAsBytes()).length ~/ 1024}KB',
+        );
         logger.info("Adding query chunk...\n");
+        logger.info("Prefill text: $prefillText");
 
         await session.addQueryChunk(
           Message.withImage(
@@ -412,27 +514,50 @@ class OcrForegroundTask extends TaskHandler {
 
       logger.info("\nInit getResponseAsync() in session...");
 
-      final stream = session.getResponseAsync().timeout(
-        firstTokenTimeout,
-        onTimeout: (sink) {
-          if (!receivedFirstChunk) {
-            sink.addError(
-              TimeoutException(
-                "OCR engine produced no tokens within ${firstTokenTimeout.inMinutes}m",
-                firstTokenTimeout,
-              ),
-            );
-          }
-        },
-      );
+      final controller = StreamController<String>();
+      late final StreamSubscription<String> sub;
 
-      await for (final chunk in stream) {
-        if (chunk.isNotEmpty) {
-          receivedFirstChunk = true;
+      sub = session
+          .getResponseAsync()
+          .where((chunk) => chunk.isNotEmpty)
+          .timeout(
+            firstTokenTimeout,
+            onTimeout: (sink) {
+              logger.info("TIMED OUT!");
 
-          yield chunk;
-        }
-      }
+              if (!receivedFirstChunk) {
+                sink.addError(
+                  TimeoutException(
+                    "OCR engine produced no tokens within ${firstTokenTimeout.inMinutes}m",
+                    firstTokenTimeout,
+                  ),
+                );
+              }
+            },
+          )
+          .listen(
+            (chunk) {
+              receivedFirstChunk = true;
+              controller.add(chunk);
+            },
+            onError: (Object e, StackTrace st) {
+              unawaited(
+                sub.cancel(),
+              ); // fire-and-forget: don't block on native onCancel
+              if (!controller.isClosed) {
+                controller.addError(e, st);
+                unawaited(controller.close());
+              }
+            },
+            onDone: () {
+              if (!controller.isClosed) {
+                unawaited(controller.close());
+              }
+            },
+            cancelOnError: false,
+          );
+
+      yield* controller.stream;
 
       finished = true;
     } finally {
@@ -446,11 +571,25 @@ class OcrForegroundTask extends TaskHandler {
       // nothing native to stop.
       if (generating && !finished) {
         try {
-          await stopOnce();
+          logger.info("Stopping once...");
+          await stopOnce().timeout(
+            const Duration(seconds: 5),
+            onTimeout: () {
+              logger.info("stopOnce() timed out!");
+            },
+          );
+          logger.info("Stopped once");
         } catch (_) {}
       }
 
-      await session.close();
+      logger.info("Closing session...");
+      await session.close().timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {
+          logger.error("session.close() hung!");
+        },
+      );
+      logger.info("Session closed.");
     }
   }
 }

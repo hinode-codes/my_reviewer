@@ -1,11 +1,14 @@
 import 'package:my_reviewer/src/shared/models/storage/file_journal.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
+import 'package:path/path.dart' as p;
 
 /// Records every change one operation makes on disk, so the disk can be put
 /// back when the database write it belongs to rolls back.
 ///
 /// Create one per operation, make every disk change through it, and call
 /// [rollback] from the operation's `catch`.
+///
+/// ACCEPTS ABSOLUTE PATHS ONLY
 class FileJournal {
   FileJournal(this._storage);
 
@@ -18,7 +21,10 @@ class FileJournal {
     _moves.add((from: from, to: to));
   }
 
-  void recordCreated(String path) => _createdFiles.add(path);
+  void recordCreated(String path) {
+    assert(p.isAbsolute(path), 'FileJournal needs absolute paths: $path');
+    _createdFiles.add(path);
+  }
 
   /// Moves every file to its target without overwriting a file that another
   /// move in the same batch has not vacated yet.

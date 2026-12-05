@@ -1,18 +1,11 @@
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
-import 'package:my_reviewer/src/shared/models/job_model.dart';
+import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 
 abstract interface class IJobWriteRepository {
-  /// Enqueues a job. If [deduplicateActiveByItemKey] is `true` and an active
-  /// (`queued` or `running`) job already exists for [itemKey], returns the
-  /// existing active job ID instead of inserting a duplicate.
-  Future<String> enqueue({
-    required String id,
+  Future<void> enqueue({
     required String payload,
-    String? groupKey,
-    String? itemKey,
     DateTime? runAfter,
     int maxAttempts = 3,
-    bool deduplicateActiveByItemKey = true,
   });
 
   /// Reclaims `running` jobs whose [heartbeatAt] is older than [staleThreshold].
@@ -55,15 +48,29 @@ abstract interface class IJobWriteRepository {
     int? elapsedMs,
   });
 
-  /// Cancels all `queued` or `running` jobs for [groupKey].
-  Future<int> cancelByGroupKey(String groupKey);
+  /// Cancels all `queued` or `running` jobs for [groupId].
+  Future<int> cancelByGroupId(String groupId);
 
-  /// Cancels all `queued` or `running` jobs matching [itemKeys].
-  Future<int> cancelByItemKeys(Iterable<String> itemKeys);
+  /// Cancels all `queued` or `running` jobs matching [docIds].
+  Future<int> cancelByDocIds(Iterable<String> docIds);
 
   /// Re-queues a `dead` DLQ job with `attempts = 0`. Set [resetProgress] to
   /// `true` to discard [partialOutput] and restart from token 0.
-  Future<bool> requeueDeadJob(String jobId, {bool resetProgress = false});
+  Future<bool> requeueJob(String jobId, {bool resetProgress = false});
 
+  Future<bool> savePartialOutput({
+    required String jobId,
+    required String partialOutput,
+    int? elapsedMs,
+  });
+  Future<int> deleteByDocIds(Iterable<String> docIds);
   Future<void> deleteJob(String id);
+
+  /// Deletes all jobs matching [docId], regardless of status.
+  /// Returns the count of deleted rows.
+  Future<int> deleteByDocId(String docId);
+
+  /// Deletes all jobs matching [groupId], regardless of status.
+  /// Returns the count of deleted rows.
+  Future<int> deleteByGroupId(String groupId);
 }

@@ -14,18 +14,35 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
     )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
-  Stream<List<JobsDbModelData>> watchByGroupKey(String groupKey) {
+  Stream<List<JobsDbModelData>> watchByGroupId(String groupId) {
     return (select(jobsDbModel)
-          ..where((t) => t.groupKey.isNotNull() & t.groupKey.equals(groupKey))
+          ..where((t) => _groupId(t).isNotNull() & _groupId(t).equals(groupId))
           ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
         .watch();
   }
 
-  Future<JobsDbModelData?> getActiveByItemKey(String itemKey) {
+  Future<int> deleteByDocId(String docId) {
+    return (delete(jobsDbModel)..where((t) => _docId(t).equals(docId))).go();
+  }
+
+  Future<int> deleteByDocIds(Iterable<String> docIds) {
+    final ids = docIds.toSet();
+    if (ids.isEmpty) return Future.value(0);
+
+    return (delete(jobsDbModel)..where((t) => _docId(t).isIn(ids))).go();
+  }
+
+  Future<int> deleteByGroupId(String groupId) {
+    return (delete(
+      jobsDbModel,
+    )..where((t) => _groupId(t).equals(groupId))).go();
+  }
+
+  Future<JobsDbModelData?> getActiveByDocId(String docId) {
     return (select(jobsDbModel)
           ..where(
             (t) =>
-                t.itemKey.equals(itemKey) &
+                _docId(t).equals(docId) &
                 t.status.isInValues([JobStatus.queued, JobStatus.running]),
           )
           ..limit(1))
@@ -48,6 +65,7 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
           ..orderBy([
             (t) => OrderingTerm.asc(t.runAfter),
             (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.id),
           ])
           ..limit(1))
         .getSingleOrNull();
@@ -79,8 +97,69 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
     final total = countAll();
     final query = selectOnly(jobsDbModel)
       ..addColumns([total])
-      ..where(jobsDbModel.status.equalsValue(JobStatus.queued));
+      ..where(
+        jobsDbModel.status.isInValues([JobStatus.queued, JobStatus.running]),
+      );
     return query.map((row) => row.read(total)!).getSingle();
+  }
+
+  /// Jobs for any of [docIds], oldest first, so when a page has several jobs
+  /// (retried or re-queued) the last one per doc is the latest.
+  Stream<List<JobsDbModelData>> watchByDocIds(Iterable<String> docIds) {
+    final ids = docIds.toSet();
+    if (ids.isEmpty) return Stream.value(const []);
+
+    return (select(jobsDbModel)
+          ..where((t) => _docId(t).isIn(ids))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.runAfter),
+          ]))
+        .watch();
+  }
+
+  /// Returns each job matching [docIds] paired with its 1-based queue position
+  /// (null when the job is not currently queued).
+  Stream<List<({JobsDbModelData job, int? queueNumber})>>
+  watchByDocIdsWithQueuePosition(Iterable<String> docIds) {
+    final ids = docIds.toSet();
+    if (ids.isEmpty) return Stream.value(const []);
+
+    final ahead = alias(jobsDbModel, 'ahead');
+
+    final queuePosExpr = subqueryExpression<int>(
+      selectOnly(ahead)
+        ..addColumns([ahead.id.count() + const Constant(1)])
+        ..where(
+          ahead.status.equalsValue(JobStatus.queued) &
+              (ahead.runAfter.isSmallerThan(jobsDbModel.runAfter) |
+                  (ahead.runAfter.equalsExp(jobsDbModel.runAfter) &
+                      (ahead.createdAt.isSmallerThan(jobsDbModel.createdAt) |
+                          (ahead.createdAt.equalsExp(jobsDbModel.createdAt) &
+                              ahead.id.isSmallerThan(jobsDbModel.id))))),
+        ),
+    );
+
+    final query = select(jobsDbModel).addColumns([queuePosExpr])
+      ..where(_docId(jobsDbModel).isIn(ids))
+      ..orderBy([
+        OrderingTerm.asc(jobsDbModel.createdAt),
+        OrderingTerm.asc(jobsDbModel.runAfter),
+        OrderingTerm.asc(jobsDbModel.id),
+      ]);
+
+    return query.watch().map((rows) {
+      return [
+        for (final row in rows)
+          () {
+            final job = row.readTable(jobsDbModel);
+            final pos = job.status == JobStatus.queued
+                ? row.read(queuePosExpr)
+                : null;
+            return (job: job, queueNumber: pos);
+          }(),
+      ];
+    });
   }
 
   Future<List<JobsDbModelData>> getStaleRunning(DateTime heartbeatCutoff) {
@@ -110,25 +189,17 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
         .watch();
   }
 
-  Stream<JobsDbModelData?> watchLatestByItemKey(String itemKey) {
-    return (select(jobsDbModel)
-          ..where((t) => t.itemKey.equals(itemKey))
-          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)])
-          ..limit(1))
-        .watchSingleOrNull();
-  }
-
   Stream<int> watchQueuedCount() {
     return jobsDbModel
         .count(where: (t) => t.status.equalsValue(JobStatus.queued))
         .watchSingle();
   }
 
-  Stream<List<JobsDbModelData>> watchActiveByGroupKey(String groupKey) {
+  Stream<List<JobsDbModelData>> watchActiveByGroupId(String groupId) {
     return (select(jobsDbModel)
           ..where(
             (t) =>
-                t.groupKey.equals(groupKey) &
+                _groupId(t).equals(groupId) &
                 t.status.isInValues([JobStatus.queued, JobStatus.running]),
           )
           ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
@@ -186,28 +257,28 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
         .write(changes);
   }
 
-  Future<int> updateActiveByGroupKey(
-    String groupKey,
+  Future<int> updateActiveByGroupId(
+    String groupId,
     JobsDbModelCompanion changes,
   ) {
     return (update(jobsDbModel)..where(
           (t) =>
-              t.groupKey.equals(groupKey) &
+              _groupId(t).equals(groupId) &
               t.status.isInValues([JobStatus.queued, JobStatus.running]),
         ))
         .write(changes);
   }
 
-  Future<int> updateActiveByItemKeys(
-    Iterable<String> itemKeys,
+  Future<int> updateActiveByDocIds(
+    Iterable<String> docIds,
     JobsDbModelCompanion changes,
   ) {
-    final keys = itemKeys.toSet();
-    if (keys.isEmpty) return Future.value(0);
+    final ids = docIds.toSet();
+    if (ids.isEmpty) return Future.value(0);
 
     return (update(jobsDbModel)..where(
           (t) =>
-              t.itemKey.isIn(keys) &
+              _docId(t).isIn(ids) &
               t.status.isInValues([JobStatus.queued, JobStatus.running]),
         ))
         .write(changes);
@@ -216,4 +287,25 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
   Future<int> deleteJob(String id) {
     return (delete(jobsDbModel)..where((t) => t.id.equals(id))).go();
   }
+
+  /// `docId` from the payload JSON, or SQL NULL when the payload has none.
+  ///
+  /// The path is written as a literal ([Constant]), not a bound [Variable], on
+  /// purpose: SQLite only picks the expression index
+  /// ([JobIndexNames.docIdStatus]) when the expression text matches exactly,
+  /// and a bound `?` would not match.
+  Expression<String> _docId(JobsDbModel t) =>
+      _payloadField(t, JobPayloadPaths.docId);
+
+  /// `groupId` from the payload JSON, or SQL NULL when the payload has none.
+  /// Literal path for the same index reason as [_docId]
+  /// ([JobIndexNames.groupIdStatus]).
+  Expression<String> _groupId(JobsDbModel t) =>
+      _payloadField(t, JobPayloadPaths.groupId);
+
+  Expression<String> _payloadField(JobsDbModel t, String path) =>
+      FunctionCallExpression<String>('json_extract', [
+        t.payload,
+        Constant<String>(path),
+      ]);
 }

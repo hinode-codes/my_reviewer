@@ -67,10 +67,7 @@ class ForegroundTaskCommander {
         channelName: 'MyReviewer Background Worker',
         channelDescription: 'MyReviewer is performing some long tasks',
       ),
-      iosNotificationOptions: const IOSNotificationOptions(
-        showNotification: false,
-        playSound: false,
-      ),
+      iosNotificationOptions: const IOSNotificationOptions(playSound: false),
       foregroundTaskOptions: ForegroundTaskOptions(
         eventAction: ForegroundTaskEventAction.nothing(),
         autoRunOnBoot: true,
@@ -84,6 +81,8 @@ class ForegroundTaskCommander {
     logger.info("Called start($type) in ForegroundTaskCommander");
 
     final bool isRunning = await FlutterForegroundTask.isRunningService;
+
+    logger.info("Is ForegroundTask already running: $isRunning");
 
     if (isRunning) {
       return ForegroundTaskStartOutcome.alreadyRunning;

@@ -4,20 +4,36 @@ import 'package:my_reviewer/src/shared/db/models/id_metadata_mixin.dart';
 
 enum JobStatus { queued, running, succeeded, dead, cancelled }
 
+/// JSON paths into [JobsDbModel.payload] (the serialized `OcrJobPayload`).
+///
+/// These must match the keys `OcrJobPayload.toJson` writes. They are shared by
+/// the DAO's `json_extract` calls and by the expression indexes created in
+/// the database migration. SQLite only uses an expression index when the
+/// query's expression is textually identical to the indexed one, so keep both
+/// sides on these constants.
+abstract final class JobPayloadPaths {
+  static const docId = r'$.docId';
+  static const groupId = r'$.groupId';
+}
+
+/// Index names for the expression indexes over [JobPayloadPaths].
+///
+/// Drift's `@TableIndex` only supports plain columns, so these are created by
+/// hand with `customStatement` in `AppDatabase`'s migration.
+abstract final class JobIndexNames {
+  static const docIdStatus = 'jobs_doc_id_status_idx';
+  static const groupIdStatus = 'jobs_group_id_status_idx';
+}
+
 @TableIndex(
   name: 'jobs_runnable_idx',
   columns: {#status, #runAfter, #createdAt},
 )
-@TableIndex(name: 'jobs_item_key_status_idx', columns: {#itemKey, #status})
-@TableIndex(name: 'jobs_group_key_status_idx', columns: {#groupKey, #status})
 class JobsDbModel extends Table with IdMetadataMixin, DateMetadataMixin {
-  /// Optional logical bucket for batch cancellation (e.g., `groupId`).
-  TextColumn get groupKey => text().nullable()();
-
-  /// Optional deduplication / lookup key for the target item (e.g., `docId`).
-  TextColumn get itemKey => text().nullable()();
-
-  /// Serialized job input (e.g., JSON with `relativePath`, `docId`, `groupId`).
+  /// Serialized job input (`OcrJobPayload` JSON). `docId` (deduplication /
+  /// lookup key for the target document) and `groupId` (logical bucket for
+  /// batch cancellation) are read straight from here with `json_extract`, see
+  /// [JobPayloadPaths].
   TextColumn get payload => text()();
 
   TextColumn get status =>

@@ -51,13 +51,15 @@ class DeleteScannedDocumentsUseCase
 
     counter.next();
     // A running job notices the cancellation at its next checkpoint.
-    await _jobWriteRepo.cancelByItemKeys(documentIds.toSet());
+    await _jobWriteRepo.cancelByDocIds(documentIds);
 
     for (final id in documentIds) {
       counter.next();
       await _transcriptionWriteRepo.deleteByDocId(id);
       await _writeRepo.deleteScannedDocument(id);
     }
+
+    await _jobWriteRepo.deleteByDocIds(documentIds);
 
     final outcome = switch (emptyGroup) {
       EmptyGroupPolicy.keepGroup => DeletionOutcome.itemsDeleted,

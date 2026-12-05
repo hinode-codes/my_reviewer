@@ -1,8 +1,9 @@
 import 'package:drift/drift.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/ocr_job_payload.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
-import 'package:my_reviewer/src/shared/models/job_model.dart';
+import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 
 import 'i_job_write_repository.dart';
 import 'job_row_mapper.dart';
@@ -16,46 +17,55 @@ class LocalJobWriteRepository implements IJobWriteRepository {
   final JobRowMapper _mapper;
 
   @override
-  Future<String> enqueue({
-    required String id,
+  Future<void> enqueue({
     required String payload,
-    String? groupKey,
-    String? itemKey,
     DateTime? runAfter,
     int maxAttempts = 3,
-    bool deduplicateActiveByItemKey = true,
   }) {
+    //delete for now (existing ones)
+    // so, by practice, shouldnt call enqueue
+    // except in save() or start()
+    //
+    // ...for now
     return db.transaction(() async {
-      if (deduplicateActiveByItemKey && itemKey != null) {
-        final existing = await dao.getActiveByItemKey(itemKey);
-
-        if (existing != null) {
-          return existing.id;
-        }
-      }
-
       final now = DateTime.now();
+      final docId = OcrJobPayload.fromRawJson(payload).docId;
+
+      if (docId.isNotEmpty) {
+        await dao.deleteByDocId(docId);
+      }
 
       await dao.insertJob(
         JobsDbModelCompanion.insert(
-          id: Value(id),
-          groupKey: Value(groupKey),
-          itemKey: Value(itemKey),
           payload: payload,
           maxAttempts: Value(maxAttempts),
           runAfter: runAfter ?? now,
           createdAt: Value(now),
         ),
       );
-
-      return id;
     });
+  }
+
+  @override
+  Future<int> deleteByDocId(String docId) {
+    return dao.deleteByDocId(docId);
+  }
+
+  @override
+  Future<int> deleteByDocIds(Iterable<String> docIds) {
+    return dao.deleteByDocIds(docIds);
+  }
+
+  @override
+  Future<int> deleteByGroupId(String groupId) {
+    return dao.deleteByGroupId(groupId);
   }
 
   @override
   Future<int> recoverStaleJobs({
     required Duration staleThreshold,
-    String crashReason = 'Worker lease expired before completion',
+    String crashReason =
+        'The transcription job has gone on for too long. Please retry.',
   }) {
     return db.transaction(() async {
       final now = DateTime.now();
@@ -69,7 +79,9 @@ class LocalJobWriteRepository implements IJobWriteRepository {
         return JobsDbModelCompanion(
           status: Value(status),
           heartbeatAt: const Value(null),
-          runAfter: Value(now),
+          runAfter: Value(now.add(Duration(seconds: 1))),
+          attempts: Value(0),
+          elapsedMs: Value(0),
           lastError: Value(crashReason),
           updatedAt: Value(now),
         );
@@ -166,6 +178,27 @@ class LocalJobWriteRepository implements IJobWriteRepository {
     return updated > 0;
   }
 
+  /// Saves progress even if the job was cancelled while the last chunk was
+  /// in flight. Never changes status or heartbeat.
+  @override
+  Future<bool> savePartialOutput({
+    required String jobId,
+    required String partialOutput,
+    int? elapsedMs,
+  }) async {
+    final updated = await dao.updateJobWhereStatus(
+      jobId,
+      currentStatuses: const [JobStatus.running, JobStatus.cancelled],
+      changes: JobsDbModelCompanion(
+        partialOutput: Value(partialOutput),
+        elapsedMs: elapsedMs != null ? Value(elapsedMs) : const Value.absent(),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    return updated > 0;
+  }
+
   @override
   Future<JobStatus> recordFailure({
     required String jobId,
@@ -190,12 +223,12 @@ class LocalJobWriteRepository implements IJobWriteRepository {
         jobId,
         currentStatuses: const [JobStatus.running],
         changes: JobsDbModelCompanion(
-          attempts: Value(row.attempts + 1),
+          attempts: Value(row.attempts),
           status: Value(nextStatus),
           heartbeatAt: const Value(null),
-          runAfter: Value(
-            nextStatus == JobStatus.queued ? now.add(retryDelay) : now,
-          ),
+          runAfter: nextStatus == JobStatus.queued
+              ? Value(now.add(retryDelay))
+              : Value.absent(),
           partialOutput: partialOutput != null
               ? Value(partialOutput)
               : const Value.absent(),
@@ -212,9 +245,9 @@ class LocalJobWriteRepository implements IJobWriteRepository {
   }
 
   @override
-  Future<int> cancelByGroupKey(String groupKey) {
-    return dao.updateActiveByGroupKey(
-      groupKey,
+  Future<int> cancelByGroupId(String groupId) {
+    return dao.updateActiveByGroupId(
+      groupId,
       JobsDbModelCompanion(
         status: const Value(JobStatus.cancelled),
         heartbeatAt: const Value(null),
@@ -224,9 +257,9 @@ class LocalJobWriteRepository implements IJobWriteRepository {
   }
 
   @override
-  Future<int> cancelByItemKeys(Iterable<String> itemKeys) {
-    return dao.updateActiveByItemKeys(
-      itemKeys,
+  Future<int> cancelByDocIds(Iterable<String> docIds) {
+    return dao.updateActiveByDocIds(
+      docIds,
       JobsDbModelCompanion(
         status: const Value(JobStatus.cancelled),
         heartbeatAt: const Value(null),
@@ -236,19 +269,20 @@ class LocalJobWriteRepository implements IJobWriteRepository {
   }
 
   @override
-  Future<bool> requeueDeadJob(
-    String jobId, {
-    bool resetProgress = false,
-  }) async {
+  Future<bool> requeueJob(String jobId, {bool resetProgress = false}) async {
     final now = DateTime.now();
 
     final updated = await dao.updateJobWhereStatus(
       jobId,
-      currentStatuses: const [JobStatus.dead],
+      currentStatuses: const [
+        JobStatus.dead,
+        JobStatus.cancelled,
+        JobStatus.succeeded,
+      ],
       changes: JobsDbModelCompanion(
         status: const Value(JobStatus.queued),
         attempts: const Value(0),
-        runAfter: Value(now),
+        runAfter: Value(now.add(Duration(seconds: 1))),
         heartbeatAt: const Value(null),
         lastError: const Value(null),
         partialOutput: resetProgress ? const Value(null) : const Value.absent(),

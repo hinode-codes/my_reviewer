@@ -2,74 +2,118 @@ sealed class PageTranscriptionState {
   const PageTranscriptionState();
 }
 
-final class TranscriptionNotQueued extends PageTranscriptionState {
-  const TranscriptionNotQueued();
+// No job data yet for this page (window just reached it).
+final class PageTranscriptionLoading extends PageTranscriptionState {
+  const PageTranscriptionLoading();
 }
 
-final class TranscriptionQueued extends PageTranscriptionState {
-  const TranscriptionQueued({
+// The job lookup itself failed (not the transcription).
+final class PageTranscriptionLoadFailed extends PageTranscriptionState {
+  const PageTranscriptionLoadFailed({required this.error});
+
+  final Object error;
+}
+
+// Loaded fine, but no job exists yet, so the UI can offer "Transcribe".
+final class PageTranscriptionNone extends PageTranscriptionState {
+  const PageTranscriptionNone();
+}
+
+// cancelled state but with values too
+final class PageTranscriptionCancelled extends PageTranscriptionState {
+  const PageTranscriptionCancelled({
     required this.jobId,
-    this.queuePosition,
-    this.partialMarkdown,
+    required this.partialOutput,
+    required this.elapsedMs,
   });
 
   final String jobId;
-  final int? queuePosition;
-  final String? partialMarkdown;
+  final String partialOutput;
+  final int elapsedMs;
 }
 
-final class TranscriptionRetrying extends PageTranscriptionState {
-  const TranscriptionRetrying({
+// no failure yet, initial queue
+final class PageTranscriptionQueued extends PageTranscriptionState {
+  const PageTranscriptionQueued({
     required this.jobId,
-    required this.attempt,
+    required this.queueNumber,
+  });
+
+  final String jobId;
+  final int queueNumber;
+}
+
+// if cancelled but then resumed, known by checking partialOutput
+final class PageTranscriptionResumed extends PageTranscriptionState {
+  const PageTranscriptionResumed({
+    required this.jobId,
+    required this.partialOutput,
+    required this.elapsedMs,
+  });
+
+  final String jobId;
+  final String partialOutput;
+  final int elapsedMs;
+}
+
+// final failure, end state
+final class PageTranscriptionDead extends PageTranscriptionState {
+  const PageTranscriptionDead({
+    required this.jobId,
+    required this.errorMessage,
+    required this.partialOutput,
+  });
+
+  final String jobId;
+  final String errorMessage;
+  final String partialOutput;
+}
+
+// the 'queued' when fail but can be retried (queued w/ lastError)
+final class PageTranscriptionRetrying extends PageTranscriptionState {
+  const PageTranscriptionRetrying({
+    required this.jobId,
+    required this.attempts,
     required this.maxAttempts,
     required this.errorMessage,
-    required this.partialMarkdown,
+    required this.retryDelay,
+    required this.queueNumber,
   });
 
   final String jobId;
-  final int attempt;
+  final int attempts;
   final int maxAttempts;
   final String errorMessage;
-  final String partialMarkdown;
+  final int retryDelay;
+  final int queueNumber;
 }
 
-final class TranscriptionInProgress extends PageTranscriptionState {
-  const TranscriptionInProgress({
+final class PageTranscriptionRunning extends PageTranscriptionState {
+  const PageTranscriptionRunning({
     required this.jobId,
-    required this.streamingMarkdown,
+    required this.partialOutput,
     required this.wordCount,
     required this.elapsedMs,
   });
 
   final String jobId;
-  final String streamingMarkdown;
+  final String partialOutput;
   final int wordCount;
   final int elapsedMs;
 }
 
-final class TranscriptionReady extends PageTranscriptionState {
-  const TranscriptionReady({
+final class PageTranscriptionSucceeded extends PageTranscriptionState {
+  const PageTranscriptionSucceeded({
+    required this.jobId,
     required this.markdown,
     required this.wordCount,
-    required this.timeMsToRead,
     required this.timeMsToTranscribe,
+    required this.readingTimeMs,
   });
 
+  final String jobId;
   final String markdown;
   final int wordCount;
-  final int timeMsToRead;
+  final int readingTimeMs;
   final int timeMsToTranscribe;
-}
-
-final class TranscriptionFailed extends PageTranscriptionState {
-  const TranscriptionFailed({
-    this.jobId,
-    this.partialMarkdown,
-    this.errorMessage,
-  });
-
-  final String? jobId;
-  final String? partialMarkdown;
-  final String? errorMessage;
 }

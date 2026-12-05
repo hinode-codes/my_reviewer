@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_edit_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/controllers/page_transcription.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
+import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/docs_main_screen.dart';
@@ -19,6 +19,7 @@ import 'package:my_reviewer/src/features/scanned_documents/screens/scan_preview_
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
 import 'package:my_reviewer/src/features/settings/screens/settings_screen.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
+import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
 import 'package:provider/provider.dart';
 
 import 'main_page_screen.dart';
@@ -80,7 +81,10 @@ class MainShellRouteData extends StatefulShellRouteData {
     GoRouterState state,
     StatefulNavigationShell navigationShell,
   ) {
-    return MainPageScreen(navigationShell: navigationShell);
+    return ChangeNotifierProvider<FullScreenController>(
+      create: (_) => FullScreenController(),
+      child: MainPageScreen(navigationShell: navigationShell),
+    );
   }
 }
 
@@ -187,21 +191,15 @@ class PageViewerShellRouteData extends ShellRouteData {
 
 class DocsPageViewerRouteData extends GoRouteData
     with $DocsPageViewerRouteData {
-  const DocsPageViewerRouteData({
+  DocsPageViewerRouteData({
     required this.groupId,
     required this.docId,
     this.$extra,
   });
 
   final String groupId;
-
-  /// The page the viewer opens at. Swiping moves the viewer on without
-  /// changing this, so the page on screen comes from the controller.
   final String docId;
-
-  /// The group's pages, when opened from the grid. Null on a deep link,
-  /// in which case the controller fetches them.
-  final List<ScannedDocumentModel>? $extra;
+  List<ScannedDocumentModel>? $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -211,7 +209,7 @@ class DocsPageViewerRouteData extends GoRouteData
 
 class DocsPageViewerTranscriptionRouteData extends GoRouteData
     with $DocsPageViewerTranscriptionRouteData {
-  const DocsPageViewerTranscriptionRouteData({
+  DocsPageViewerTranscriptionRouteData({
     required this.groupId,
     required this.docId,
     this.$extra,
@@ -219,12 +217,20 @@ class DocsPageViewerTranscriptionRouteData extends GoRouteData
 
   final String groupId;
   final String docId;
-  final List<ScannedDocumentModel>? $extra;
+  List<ScannedDocumentModel>? $extra;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return ChangeNotifierProvider<PageTranscriptionController>(
-      create: (_) => getIt<PageTranscriptionController>(param1: groupId),
+    return ChangeNotifierProxyProvider<
+      PageViewerController,
+      PageViewerTranscriptionController
+    >(
+      create: (_) =>
+          getIt<PageViewerTranscriptionController>()
+            ..updateViewer(context.read<PageViewerController>()),
+      update: (context, viewer, transcription) {
+        return transcription!..updateViewer(viewer);
+      },
       child: const PageTranscriptionScreen(),
     );
   }

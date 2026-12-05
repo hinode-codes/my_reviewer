@@ -13,6 +13,12 @@ class DiskFileStorageService implements IFileStorageService {
     required this.appSupportDirectory,
   });
 
+  void _requireAbsolute(String path) {
+    if (!p.isAbsolute(path)) {
+      throw ArgumentError.value(path, 'path', 'Expected an absolute path');
+    }
+  }
+
   static Future<DiskFileStorageService> create() async {
     final (docsDir, supportDir) = await (
       getApplicationDocumentsDirectory(),
@@ -47,6 +53,7 @@ class DiskFileStorageService implements IFileStorageService {
 
   @override
   Future<void> delete(String path, {bool recursive = true}) async {
+    _requireAbsolute(path);
     final entity = await _entityAt(path);
 
     if (entity is Directory) {
@@ -58,6 +65,10 @@ class DiskFileStorageService implements IFileStorageService {
 
   @override
   void deleteQuietly(String path, {bool recursive = true}) {
+    // An assert, not a throw: this runs in catch blocks, where throwing would
+    // replace the original error. Debug builds still fail loudly; release
+    // builds keep the never-throws guarantee.
+    assert(p.isAbsolute(path), 'deleteQuietly needs an absolute path: $path');
     // Cleanup and rollback paths must never throw, whatever the disk says.
     try {
       final entity = _entityAtSync(path);
@@ -152,6 +163,8 @@ class DiskFileStorageService implements IFileStorageService {
 
   @override
   Future<void> rename(String from, String to) async {
+    _requireAbsolute(from);
+    _requireAbsolute(to);
     final entity = await _entityAt(from);
 
     logger.info("Renaming $from to $to, entity: $entity");

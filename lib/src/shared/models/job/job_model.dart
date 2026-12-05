@@ -9,18 +9,15 @@ class JobModel {
     required this.maxAttempts,
     required this.runAfter,
     required this.createdAt,
-    this.groupKey,
-    this.itemKey,
     this.heartbeatAt,
     this.partialOutput,
     this.elapsedMs = 0,
     this.lastError,
     this.updatedAt,
+    this.queueNumber,
   });
 
   final String id;
-  final String? groupKey;
-  final String? itemKey;
   final String payload;
   final JobStatus status;
   final int attempts;
@@ -32,6 +29,7 @@ class JobModel {
   final String? lastError;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final int? queueNumber;
 
   bool get isActive =>
       status == JobStatus.queued || status == JobStatus.running;

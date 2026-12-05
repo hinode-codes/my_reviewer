@@ -61,6 +61,7 @@ class Translations$common$en {
 
 	late final Translations$common$navigation$en navigation = Translations$common$navigation$en._(_root);
 	late final Translations$common$actions$en actions = Translations$common$actions$en._(_root);
+	late final Translations$common$export$en export = Translations$common$export$en._(_root);
 	late final Translations$common$status$en status = Translations$common$status$en._(_root);
 	late final Translations$common$selection$en selection = Translations$common$selection$en._(_root);
 }
@@ -168,6 +169,25 @@ class Translations$common$actions$en {
 	String get copy => 'Copy';
 }
 
+// Path: common.export
+class Translations$common$export$en {
+	Translations$common$export$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$common$export$actions$en actions = Translations$common$export$actions$en._(_root);
+
+	/// en: 'Saved {fileName}'
+	String saved({required Object fileName}) => 'Saved ${fileName}';
+
+	/// en: 'Failed to save: {error}'
+	String failedToSave({required Object error}) => 'Failed to save: ${error}';
+
+	/// en: 'Failed to share: {error}'
+	String failedToShare({required Object error}) => 'Failed to share: ${error}';
+}
+
 // Path: common.status
 class Translations$common$status$en {
 	Translations$common$status$en._(this._root);
@@ -261,8 +281,13 @@ class Translations$docs$transcription$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Transcription'
+	String get exportFallbackTitle => 'Transcription';
+
 	late final Translations$docs$transcription$actions$en actions = Translations$docs$transcription$actions$en._(_root);
 	late final Translations$docs$transcription$status$en status = Translations$docs$transcription$status$en._(_root);
+	late final Translations$docs$transcription$dialogs$en dialogs = Translations$docs$transcription$dialogs$en._(_root);
 	late final Translations$docs$transcription$empty$en empty = Translations$docs$transcription$empty$en._(_root);
 	late final Translations$docs$transcription$errors$en errors = Translations$docs$transcription$errors$en._(_root);
 	late final Translations$docs$transcription$stats$en stats = Translations$docs$transcription$stats$en._(_root);
@@ -305,6 +330,24 @@ class Translations$settings$main$en {
 
 	/// en: 'Settings'
 	String get title => _root.common.navigation.settings;
+}
+
+// Path: common.export.actions
+class Translations$common$export$actions$en {
+	Translations$common$export$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Download'
+	String get download => 'Download';
+
+	/// en: 'Copy text'
+	String get copy => 'Copy text';
+
+	/// en: 'Share via...'
+	String get share => 'Share via...';
 }
 
 // Path: common.selection.tooltips
@@ -524,8 +567,8 @@ class Translations$docs$transcription$actions$en {
 	/// en: 'View transcription'
 	String get view => 'View transcription';
 
-	/// en: 'View scanned image'
-	String get viewImage => 'View scanned image';
+	/// en: 'View image'
+	String get viewImage => 'View image';
 
 	/// en: 'Re-transcribe page'
 	String get retranscribe => 'Re-transcribe page';
@@ -538,6 +581,18 @@ class Translations$docs$transcription$actions$en {
 
 	/// en: 'Retry Transcription'
 	String get retry => 'Retry Transcription';
+
+	/// en: 'Export or share'
+	String get export => 'Export or share';
+
+	/// en: 'Reading mode'
+	String get readingMode => 'Reading mode';
+
+	/// en: 'Exit reading mode'
+	String get exitReadingMode => 'Exit reading mode';
+
+	/// en: 'Transcribe again'
+	String get transcribeAgain => 'Transcribe again';
 }
 
 // Path: docs.transcription.status
@@ -569,8 +624,24 @@ class Translations$docs$transcription$status$en {
 	/// en: 'Retrying the transcription...'
 	String get retrying => 'Retrying the transcription...';
 
-	/// en: 'Retry {attempt} over {max}'
-	String retryAttempt({required Object attempt, required Object max}) => 'Retry ${attempt} over ${max}';
+	/// en: 'Retry {attempt} of {max}'
+	String retryAttempt({required Object attempt, required Object max}) => 'Retry ${attempt} of ${max}';
+
+	/// en: 'Will retry as soon as possible after the timer. Retry {attempt} of {max}'
+	String retryAttemptBody({required Object attempt, required Object max}) => 'Will retry as soon as possible after the timer. Retry ${attempt} of ${max}';
+
+	/// en: 'Transcription cancelled'
+	String get cancelled => 'Transcription cancelled';
+}
+
+// Path: docs.transcription.dialogs
+class Translations$docs$transcription$dialogs$en {
+	Translations$docs$transcription$dialogs$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$docs$transcription$dialogs$transcribeAgain$en transcribeAgain = Translations$docs$transcription$dialogs$transcribeAgain$en._(_root);
 }
 
 // Path: docs.transcription.empty
@@ -598,6 +669,9 @@ class Translations$docs$transcription$errors$en {
 
 	/// en: 'Transcription Failed'
 	String get failedTitle => 'Transcription Failed';
+
+	/// en: 'Failed to load this transcription.'
+	String get failedToLoadView => 'Failed to load this transcription.';
 }
 
 // Path: docs.transcription.stats
@@ -779,6 +853,23 @@ class Translations$docs$scan$save$status$en {
 	);
 }
 
+// Path: docs.transcription.dialogs.transcribeAgain
+class Translations$docs$transcription$dialogs$transcribeAgain$en {
+	Translations$docs$transcription$dialogs$transcribeAgain$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Transcribe Again'
+	String get title => 'Transcribe Again';
+
+	/// en: 'Are you sure you'd like to reset this transcription and try again?'
+	String get message => 'Are you sure you\'d like to reset this transcription and try again?';
+
+	late final Translations$docs$transcription$dialogs$transcribeAgain$actions$en actions = Translations$docs$transcription$dialogs$transcribeAgain$actions$en._(_root);
+}
+
 // Path: docs.scan.dialogs.discard.actions
 class Translations$docs$scan$dialogs$discard$actions$en {
 	Translations$docs$scan$dialogs$discard$actions$en._(this._root);
@@ -819,6 +910,21 @@ class Translations$docs$scan$preview$bottomSheet$fields$en {
 
 	// Translations
 	late final Translations$docs$scan$preview$bottomSheet$fields$groupName$en groupName = Translations$docs$scan$preview$bottomSheet$fields$groupName$en._(_root);
+}
+
+// Path: docs.transcription.dialogs.transcribeAgain.actions
+class Translations$docs$transcription$dialogs$transcribeAgain$actions$en {
+	Translations$docs$transcription$dialogs$transcribeAgain$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '@common.actions.confirm'
+	String get confirm => '@common.actions.confirm';
+
+	/// en: '@common.actions.cancel'
+	String get cancel => '@common.actions.cancel';
 }
 
 // Path: docs.scan.preview.fields.docName.errors
@@ -885,6 +991,12 @@ extension on Translations {
 			'common.actions.delete' => 'Delete',
 			'common.actions.copied' => 'Copied to clipboard',
 			'common.actions.copy' => 'Copy',
+			'common.export.actions.download' => 'Download',
+			'common.export.actions.copy' => 'Copy text',
+			'common.export.actions.share' => 'Share via...',
+			'common.export.saved' => ({required Object fileName}) => 'Saved ${fileName}',
+			'common.export.failedToSave' => ({required Object error}) => 'Failed to save: ${error}',
+			'common.export.failedToShare' => ({required Object error}) => 'Failed to share: ${error}',
 			'common.status.success' => 'Successful operation',
 			'common.status.failed' => 'Something went wrong',
 			'common.status.preparing' => 'Preparing... please wait',
@@ -939,12 +1051,17 @@ extension on Translations {
 			'docs.scan.save.status.saving' => ({required int total, required int current}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(total, one: 'Saving document... ${current} / ${total}', other: 'Saving documents... ${current} / ${total}', ), 
 			'docs.scan.save.status.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Document saved successfully.', other: 'Documents saved successfully.', ), 
 			'docs.scan.save.status.failed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Failed to save document.', other: 'Failed to save documents.', ), 
+			'docs.transcription.exportFallbackTitle' => 'Transcription',
 			'docs.transcription.actions.view' => 'View transcription',
-			'docs.transcription.actions.viewImage' => 'View scanned image',
+			'docs.transcription.actions.viewImage' => 'View image',
 			'docs.transcription.actions.retranscribe' => 'Re-transcribe page',
 			'docs.transcription.actions.start' => 'Add to Queue',
 			'docs.transcription.actions.goToQueue' => 'Go to Queue',
 			'docs.transcription.actions.retry' => 'Retry Transcription',
+			'docs.transcription.actions.export' => 'Export or share',
+			'docs.transcription.actions.readingMode' => 'Reading mode',
+			'docs.transcription.actions.exitReadingMode' => 'Exit reading mode',
+			'docs.transcription.actions.transcribeAgain' => 'Transcribe again',
 			'docs.transcription.status.queued' => 'Waiting in transcription queue...',
 			'docs.transcription.status.queuedAtPosition' => ({required int position}) => 'Waiting in queue (#${position})',
 			'docs.transcription.status.queuedDescription' => 'This page will be transcribed automatically when it reaches the front of the queue.',
@@ -952,10 +1069,17 @@ extension on Translations {
 			'docs.transcription.status.warmingUp' => 'Preparing on-device OCR model...',
 			'docs.transcription.status.partialPreview' => 'Partial transcription so far',
 			'docs.transcription.status.retrying' => 'Retrying the transcription...',
-			'docs.transcription.status.retryAttempt' => ({required Object attempt, required Object max}) => 'Retry ${attempt} over ${max}',
+			'docs.transcription.status.retryAttempt' => ({required Object attempt, required Object max}) => 'Retry ${attempt} of ${max}',
+			'docs.transcription.status.retryAttemptBody' => ({required Object attempt, required Object max}) => 'Will retry as soon as possible after the timer. Retry ${attempt} of ${max}',
+			'docs.transcription.status.cancelled' => 'Transcription cancelled',
+			'docs.transcription.dialogs.transcribeAgain.title' => 'Transcribe Again',
+			'docs.transcription.dialogs.transcribeAgain.message' => 'Are you sure you\'d like to reset this transcription and try again?',
+			'docs.transcription.dialogs.transcribeAgain.actions.confirm' => '@common.actions.confirm',
+			'docs.transcription.dialogs.transcribeAgain.actions.cancel' => '@common.actions.cancel',
 			'docs.transcription.empty.title' => 'No Transcription Yet',
 			'docs.transcription.empty.message' => 'Transcribe this scanned page offline into editable Markdown.',
 			'docs.transcription.errors.failedTitle' => 'Transcription Failed',
+			'docs.transcription.errors.failedToLoadView' => 'Failed to load this transcription.',
 			'docs.transcription.stats.wordCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} word', other: '${n} words', ), 
 			'docs.transcription.stats.readTime' => ({required int seconds}) => '~${seconds}s read',
 			'docs.transcription.stats.transcribeTime' => ({required int seconds}) => 'Transcribed in ${seconds}s',

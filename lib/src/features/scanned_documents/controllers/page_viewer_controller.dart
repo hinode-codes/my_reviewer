@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
@@ -58,6 +59,7 @@ class PageViewerController extends ChangeNotifier {
 
   /// Index in the whole group -> its document, for the pages in the window.
   final Map<int, ScannedDocumentModel> _loaded = {};
+  Map<int, ScannedDocumentModel> get loaded => Map.unmodifiable(_loaded);
 
   /// Bumped whenever the loaded pages change, so a screen can rebuild its
   /// page list without selecting a collection that is mutated in place.
@@ -116,6 +118,10 @@ class PageViewerController extends ChangeNotifier {
       case ItemsStatus.ready || ItemsStatus.loading:
         _watchAround(_docId);
     }
+  }
+
+  ScannedDocumentModel? getById(String docId) {
+    return loaded.values.where((d) => d.id == docId).firstOrNull;
   }
 
   void showPage(int index) {
@@ -208,6 +214,11 @@ class PageViewerController extends ChangeNotifier {
       return;
     }
 
+    // The page on screen, by id. A seeded viewer holds the grid's order,
+    // which need not match the window's, so the index alone can point at a
+    // different page once the window replaces the seed.
+    final shownId = _loaded[_currentIndex]?.id;
+
     if (_status == ItemsStatus.loading) {
       // Deep link: the window must contain the page that was asked for.
       final index = window.docs.indexWhere((doc) => doc.id == _docId);
@@ -230,6 +241,14 @@ class PageViewerController extends ChangeNotifier {
       });
     _total = window.total;
 
+    if (shownId != null) {
+      final shownIndex = window.docs.indexWhere((doc) => doc.id == shownId);
+
+      if (shownIndex >= 0) {
+        _currentIndex = window.start + shownIndex;
+      }
+    }
+
     // Pages deleted elsewhere can leave the index past the end.
     if (_total > 0 && _currentIndex >= _total) {
       _currentIndex = _total - 1;
@@ -240,7 +259,7 @@ class PageViewerController extends ChangeNotifier {
   }
 
   void _onWindowError(Object err, int generation) {
-    debugPrint('Failed to watch pages of group $_groupId: $err');
+    logger.error('Failed to watch pages of group $_groupId: $err');
 
     if (_disposed || generation != _windowGeneration) {
       return;

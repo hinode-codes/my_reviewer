@@ -50,7 +50,7 @@ dependencies:
   drift_flutter: ^0.3.1
   sqlite3: ^3.9.2
   get_it: ^9.3.0
-  flutter_soloud: ^5.4.2
+  flutter_soloud: ^5.5.0
   audio_session: ^0.2.4
   background_downloader: ^9.6.7
   crypto: ^3.0.8
@@ -64,12 +64,17 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   flutter_logger_plus: ^5.0.0
   flutter_image_compress: ^2.5.1
-  rxdart: ^0.28.0
+  share_plus: ^13.3.1
+  flutter_file_dialog: ^3.3.6
+  markdown: ^7.3.1
 
 hooks:
   user_defines:
     llamadart:
       llamadart_native_runtimes: [llama_cpp]
+      llamadart_native_backends:
+        platforms:
+          android-arm64: [cpu, vulkan, opencl]
 
 dev_dependencies:
   flutter_test:

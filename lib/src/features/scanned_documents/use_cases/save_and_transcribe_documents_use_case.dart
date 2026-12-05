@@ -13,7 +13,6 @@ import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
-import 'package:my_reviewer/src/shared/utils/strings.dart';
 
 typedef SaveScannedGroupParams = ({
   String groupId,
@@ -55,29 +54,24 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
     try {
       final savedDocs = await _readRepo.getScannedDocumentsByGroupId(groupId);
 
-      if (savedDocs.isNotEmpty) {
+      if (savedDocs.isNotEmpty &&
+          await areAllModelsDownloaded(getIt<IFileStorageService>())) {
         for (final doc in savedDocs) {
           await _jobWriteRepo.enqueue(
-            id: generateId(),
             payload: OcrJobPayload(
               docId: doc.id,
               groupId: doc.groupId,
               relativePath: doc.relativePath,
             ).toRawJson(),
-            groupKey: doc.groupId,
-            itemKey: doc.id,
             maxAttempts: 3,
-            deduplicateActiveByItemKey: true,
           );
         }
 
-        if (await areAllModelsDownloaded(getIt<IFileStorageService>())) {
-          unawaited(
-            getIt<ForegroundTaskCommander>().startWithPermission(
-              ForegroundTaskType.ocr,
-            ),
-          );
-        }
+        unawaited(
+          getIt<ForegroundTaskCommander>().startWithPermission(
+            ForegroundTaskType.ocr,
+          ),
+        );
       }
     } catch (err) {
       logger.error(

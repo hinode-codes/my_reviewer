@@ -192,8 +192,6 @@ class UpdateScanSessionCommand {
 
       onProgress?.call(const TaskProgress.finishing());
 
-      // Staged removed files live in storage root (relative paths),
-      // while temp scan captures live outside storage root (absolute paths).
       storage.deleteQuietlyBatch([
         for (final file in removedFiles) file.staging,
         ...newPages.map((p) => p.sourceAbsolutePath),

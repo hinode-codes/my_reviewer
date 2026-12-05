@@ -14,6 +14,8 @@ import 'package:path_provider/path_provider.dart';
 
 part "app_database.g.dart";
 
+/// Actual SQL table name of [JobsDbModel] (drift's snake_case of the class).
+
 @DriftDatabase(
   tables: [
     ScannedDocumentGroupsDbModel,
@@ -33,7 +35,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {},
+  );
 
   static QueryExecutor _openConnection() {
     return driftDatabase(

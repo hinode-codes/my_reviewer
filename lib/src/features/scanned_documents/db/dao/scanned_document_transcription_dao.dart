@@ -24,6 +24,17 @@ class ScannedDocumentTranscriptionDao extends DatabaseAccessor<AppDatabase>
     )..where((t) => t.docId.equals(docId))).watchSingleOrNull();
   }
 
+  Stream<List<ScannedDocumentTranscriptionsDbModelData>> watchByDocIds(
+    Iterable<String> docIds,
+  ) {
+    final ids = docIds.toSet();
+    if (ids.isEmpty) return Stream.value(const []);
+
+    return (select(
+      scannedDocumentTranscriptionsDbModel,
+    )..where((t) => t.docId.isIn(ids))).watch();
+  }
+
   Future<List<ScannedDocumentTranscriptionsDbModelData>> getByGroupId(
     String groupId,
   ) {

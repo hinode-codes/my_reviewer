@@ -109,13 +109,18 @@
     }
   },
   "transcription": {
+    "exportFallbackTitle": "Transcription",
     "actions": {
       "view": "View transcription",
-      "viewImage": "View scanned image",
+      "viewImage": "View image",
       "retranscribe": "Re-transcribe page",
       "start": "Add to Queue",
       "goToQueue": "Go to Queue",
-      "retry": "Retry Transcription"
+      "retry": "Retry Transcription",
+      "export": "Export or share",
+      "readingMode": "Reading mode",
+      "exitReadingMode": "Exit reading mode",
+      "transcribeAgain": "Transcribe again"
     },
     "status": {
       "queued": "Waiting in transcription queue...",
@@ -125,14 +130,27 @@
       "warmingUp": "Preparing on-device OCR model...",
       "partialPreview": "Partial transcription so far",
       "retrying": "Retrying the transcription...",
-      "retryAttempt": "Retry {attempt} over {max}"
+      "retryAttempt": "Retry {attempt} of {max}",
+      "retryAttemptBody": "Will retry as soon as possible after the timer. Retry {attempt} of {max}",
+      "cancelled": "Transcription cancelled"
+    },
+    "dialogs": {
+      "transcribeAgain": {
+        "title": "Transcribe Again",
+        "message": "Are you sure you'd like to reset this transcription and try again?",
+        "actions": {
+          "confirm": "@:common.actions.confirm",
+          "cancel": "@:common.actions.cancel"
+        }
+      }
     },
     "empty": {
       "title": "No Transcription Yet",
       "message": "Transcribe this scanned page offline into editable Markdown."
     },
     "errors": {
-      "failedTitle": "Transcription Failed"
+      "failedTitle": "Transcription Failed",
+      "failedToLoadView": "Failed to load this transcription."
     },
     "stats": {
       "wordCount": {
