@@ -12,10 +12,12 @@ import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
+import 'package:my_reviewer/src/shared/utils/log.dart';
 
 Future<void> main() async {
   await setupLocator();
 
+  debugWatchFrames();
   runApp(TranslationProvider(child: const MyApp()));
 }
 

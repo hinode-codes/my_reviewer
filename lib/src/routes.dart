@@ -16,6 +16,7 @@ import 'package:my_reviewer/src/features/scanned_documents/screens/page_image_sc
 import 'package:my_reviewer/src/features/scanned_documents/screens/page_transcription_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/page_viewer_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/scan_preview_screen.dart';
+import 'package:my_reviewer/src/features/settings/controllers/model_download_controller.dart';
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
 import 'package:my_reviewer/src/features/settings/screens/settings_screen.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
@@ -258,8 +259,27 @@ class SettingsRouteData extends GoRouteData with $SettingsRouteData {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return ChangeNotifierProvider<SettingsController>(
-      create: (_) => getIt(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<SettingsController>(
+          create: (_) {
+            final settings = getIt<SettingsController>();
+
+            unawaited(settings.initialize());
+
+            return settings;
+          },
+        ),
+        ChangeNotifierProvider<ModelDownloadController>(
+          create: (_) {
+            final settings = getIt<ModelDownloadController>();
+
+            unawaited(settings.initialize());
+
+            return settings;
+          },
+        ),
+      ],
       child: const SettingsScreen(),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
+import 'package:my_reviewer/src/shared/utils/log.dart';
 
 enum ForegroundTaskStartOutcome { started, alreadyRunning, failed }
 
@@ -54,7 +55,7 @@ class ForegroundTaskCommander {
       return ForegroundTaskStartOutcome.alreadyRunning;
     }
 
-    await requestPermissions();
+    await debugTimed('fg/requestPermissions', requestPermissions);
     return start(type);
   }
 
@@ -80,7 +81,10 @@ class ForegroundTaskCommander {
   Future<ForegroundTaskStartOutcome> start(ForegroundTaskType type) async {
     logger.info("Called start($type) in ForegroundTaskCommander");
 
-    final bool isRunning = await FlutterForegroundTask.isRunningService;
+    final bool isRunning = await debugTimed(
+      'fg/isRunningService (start)',
+      () => FlutterForegroundTask.isRunningService,
+    );
 
     logger.info("Is ForegroundTask already running: $isRunning");
 
@@ -88,14 +92,16 @@ class ForegroundTaskCommander {
       return ForegroundTaskStartOutcome.alreadyRunning;
     }
 
-    final ServiceRequestResult result =
-        await FlutterForegroundTask.startService(
-          serviceId: type.serviceId,
-          notificationTitle: type.notificationTitle,
-          notificationText: type.notificationText,
-          callback: type.callback,
-          serviceTypes: [ForegroundServiceTypes.dataSync],
-        );
+    final ServiceRequestResult result = await debugTimed(
+      'fg/startService',
+      () => FlutterForegroundTask.startService(
+        serviceId: type.serviceId,
+        notificationTitle: type.notificationTitle,
+        notificationText: type.notificationText,
+        callback: type.callback,
+        serviceTypes: [ForegroundServiceTypes.dataSync],
+      ),
+    );
 
     if (result is ServiceRequestSuccess) {
       return ForegroundTaskStartOutcome.started;

@@ -28,7 +28,6 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
   getIt.registerSingletonAsync<IFileStorageService>(
     () => DiskFileStorageService.create(),
   );
-
   // --- Database & DAOs ---
   getIt.registerLazySingleton<AppDatabase>(
     () => AppDatabase(),

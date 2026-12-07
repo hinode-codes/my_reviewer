@@ -37,7 +37,7 @@ class OcrForegroundTask extends TaskHandler {
   final String userPrompt = "Transcribe this handwritten page to Markdown.";
   final Duration firstTokenTimeout = const Duration(minutes: 10);
   final Duration _warmupTimeout = Duration(minutes: 5);
-  final int maxImageDimension = 769;
+  final int maxImageDimension = 876;
   final int jpegQuality = 89;
   final Duration retryBackoff = Duration(seconds: 10);
   late final LazyAsyncResource<InferenceModel> _model = LazyAsyncResource(

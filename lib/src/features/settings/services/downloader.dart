@@ -4,7 +4,9 @@ import 'package:my_reviewer/src/shared/constants/ai_model.dart';
 
 const String modelGroup = 'qwen_models';
 
-List<DownloadTask> buildQwenModelTasks() {
+/// [requiresWiFi] defaults to true, the previous hardcoded behaviour, so
+/// callers that only inspect the tasks (ids, filenames) are unaffected.
+List<DownloadTask> buildQwenModelTasks({bool requiresWiFi = true}) {
   final headers = hfToken.isNotEmpty
       ? {'Authorization': 'Bearer $hfToken'}
       : <String, String>{};
@@ -21,7 +23,7 @@ List<DownloadTask> buildQwenModelTasks() {
       allowPause: true,
       transferHints: {TransferHint.largeFile},
       updates: Updates.statusAndProgress,
-      requiresWiFi: true,
+      requiresWiFi: requiresWiFi,
     ),
     DownloadTask(
       taskId: 'qwen3_vl_adapter_$adapterCommitHash',
@@ -34,7 +36,7 @@ List<DownloadTask> buildQwenModelTasks() {
       allowPause: true,
       transferHints: {TransferHint.largeFile},
       updates: Updates.statusAndProgress,
-      requiresWiFi: true,
+      requiresWiFi: requiresWiFi,
     ),
     DownloadTask(
       taskId: 'qwen3_vl_2b_mmproj_$qwenCommitHash',
@@ -47,12 +49,13 @@ List<DownloadTask> buildQwenModelTasks() {
       allowPause: true,
       transferHints: {TransferHint.largeFile},
       updates: Updates.statusAndProgress,
-      requiresWiFi: true,
+      requiresWiFi: requiresWiFi,
     ),
   ];
 }
 
-Future<void> startOrResumeModelDownloads() async {
+/// Required on purpose: every caller must pass the user's Wi-Fi-only setting.
+Future<void> startOrResumeModelDownloads({required bool requiresWiFi}) async {
   // 1. Request notification permission in context when user taps Download/Resume
   final status = await FileDownloader().permissions.status(
     PermissionType.notifications,
@@ -88,7 +91,7 @@ Future<void> startOrResumeModelDownloads() async {
   );
   await FileDownloader().transfers.rehydrateFromDatabase(group: modelGroup);
 
-  final tasks = buildQwenModelTasks();
+  final tasks = buildQwenModelTasks(requiresWiFi: requiresWiFi);
 
   // 4. Start missing tasks OR re-attach to existing ones (re-enqueuing any failed tasks)
   final transfers = await FileDownloader().transfers.startOrGetAll(

@@ -20,6 +20,7 @@ import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/utils/debounce.dart';
+import 'package:my_reviewer/src/shared/utils/log.dart';
 import 'package:my_reviewer/src/shared/utils/stamped_future_cache.dart';
 import 'package:my_reviewer/src/shared/utils/throttle.dart';
 
@@ -94,18 +95,29 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   }
 
   Future<void> requeue(String jobId, {bool? resetProgress}) async {
-    if (!await areAllModelsDownloaded(getIt<IFileStorageService>())) {
+    debugMark('requeue: called');
+
+    if (!await debugTimed(
+      'requeue/areAllModelsDownloaded',
+      () => areAllModelsDownloaded(getIt<IFileStorageService>()),
+    )) {
       return;
     }
 
     try {
-      await getIt<IJobWriteRepository>().requeueJob(
-        jobId,
-        resetProgress: resetProgress ?? false,
+      await debugTimed(
+        'requeue/requeueJob',
+        () => getIt<IJobWriteRepository>().requeueJob(
+          jobId,
+          resetProgress: resetProgress ?? false,
+        ),
       );
 
-      await getIt<ForegroundTaskCommander>().startWithPermission(
-        ForegroundTaskType.ocr,
+      await debugTimed(
+        'requeue/startWithPermission',
+        () => getIt<ForegroundTaskCommander>().startWithPermission(
+          ForegroundTaskType.ocr,
+        ),
       );
     } catch (err) {
       logger.error(err);
@@ -125,24 +137,35 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   }
 
   Future<void> enqueue(ScannedDocumentModel doc) async {
-    if (!await areAllModelsDownloaded(getIt<IFileStorageService>())) {
+    debugMark('enqueue: called');
+
+    if (!await debugTimed(
+      'enqueue/areAllModelsDownloaded',
+      () => areAllModelsDownloaded(getIt<IFileStorageService>()),
+    )) {
       return;
     }
 
     try {
-      await getIt<IJobWriteRepository>().enqueue(
-        payload: OcrJobPayload(
-          docId: doc.id,
-          groupId: doc.groupId,
-          relativePath: doc.relativePath,
-          ext: "md",
-        ).toRawJson(),
-        maxAttempts: 3,
-        runAfter: DateTime.now().add(Duration(seconds: 1)),
+      await debugTimed(
+        'enqueue/repo.enqueue',
+        () => getIt<IJobWriteRepository>().enqueue(
+          payload: OcrJobPayload(
+            docId: doc.id,
+            groupId: doc.groupId,
+            relativePath: doc.relativePath,
+            ext: "md",
+          ).toRawJson(),
+          maxAttempts: 3,
+          runAfter: DateTime.now().add(Duration(seconds: 1)),
+        ),
       );
 
-      await getIt<ForegroundTaskCommander>().startWithPermission(
-        ForegroundTaskType.ocr,
+      await debugTimed(
+        'enqueue/startWithPermission',
+        () => getIt<ForegroundTaskCommander>().startWithPermission(
+          ForegroundTaskType.ocr,
+        ),
       );
     } catch (err) {
       logger.error(err);
@@ -215,7 +238,12 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     // asyncMap runs one refresh at a time and reads the latest values when it
     // starts, so results can't land out of order.
     _sub = refresh.stream
-        .asyncMap((_) => _toStates(ids, jobs!, transcriptions!))
+        .asyncMap(
+          (_) => debugTimed(
+            'toStates',
+            () => _toStates(ids, jobs!, transcriptions!),
+          ),
+        )
         .listen(
           (states) {
             if (_disposed || generation != _generation) {
@@ -223,17 +251,32 @@ class PageViewerTranscriptionController extends ChangeNotifier {
             }
 
             var stageChanged = false;
+            var anyChanged = false;
 
             for (final entry in states.entries) {
-              if (_states[entry.key].runtimeType != entry.value.runtimeType) {
-                stageChanged = true;
+              final previous = _states[entry.key];
+
+              // Unchanged: keep the old instance so select() stays quiet.
+              if (previous == entry.value) {
+                continue;
               }
+
+              if (previous.runtimeType != entry.value.runtimeType) {
+                stageChanged = true;
+                debugMark(
+                  'stage ${entry.key}: ${previous.runtimeType} -> '
+                  '${entry.value.runtimeType}',
+                );
+              }
+
+              _states[entry.key] = entry.value; // always keep the latest data
+              anyChanged = true;
             }
 
-            _states.addAll(states); // always keep the latest data
+            if (!anyChanged) {
+              return;
+            }
 
-            // Every throttled action is the same notify, so a trailing run
-            // already reads the newest _states.
             _throttle(notifyListeners, force: stageChanged);
           },
           onError: (Object err) {

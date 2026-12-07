@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:my_reviewer/src/features/settings/models/downloader.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/features/settings/services/downloader.dart';
+import 'package:my_reviewer/src/locators/main_locator.dart';
 
 class ModelDownloadController extends ChangeNotifier {
   ModelDownloadState? _state;
@@ -45,7 +47,11 @@ class ModelDownloadController extends ChangeNotifier {
   }
 
   Future<void> startOrResume() async {
-    await startOrResumeModelDownloads();
+    final settings = await getIt.getAsync<AppSettingsService>();
+
+    await startOrResumeModelDownloads(
+      requiresWiFi: await settings.isWifiOnlyDownloads(),
+    );
     await refreshStatus();
   }
 

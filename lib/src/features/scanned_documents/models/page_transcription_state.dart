@@ -5,6 +5,11 @@ sealed class PageTranscriptionState {
 // No job data yet for this page (window just reached it).
 final class PageTranscriptionLoading extends PageTranscriptionState {
   const PageTranscriptionLoading();
+  @override
+  bool operator ==(Object other) => other is PageTranscriptionLoading;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
 }
 
 // The job lookup itself failed (not the transcription).
@@ -12,6 +17,11 @@ final class PageTranscriptionLoadFailed extends PageTranscriptionState {
   const PageTranscriptionLoadFailed({required this.error});
 
   final Object error;
+  @override
+  bool operator ==(Object other) => other is PageTranscriptionLoading;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
 }
 
 // Loaded fine, but no job exists yet, so the UI can offer "Transcribe".
@@ -30,6 +40,15 @@ final class PageTranscriptionCancelled extends PageTranscriptionState {
   final String jobId;
   final String partialOutput;
   final int elapsedMs;
+  @override
+  bool operator ==(Object other) =>
+      other is PageTranscriptionCancelled &&
+      other.jobId == jobId &&
+      other.partialOutput == partialOutput &&
+      other.elapsedMs == elapsedMs;
+
+  @override
+  int get hashCode => Object.hash(jobId, partialOutput, elapsedMs);
 }
 
 // no failure yet, initial queue
@@ -41,6 +60,15 @@ final class PageTranscriptionQueued extends PageTranscriptionState {
 
   final String jobId;
   final int queueNumber;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PageTranscriptionQueued &&
+      other.jobId == jobId &&
+      other.queueNumber == queueNumber;
+
+  @override
+  int get hashCode => Object.hash(jobId, queueNumber);
 }
 
 // if cancelled but then resumed, known by checking partialOutput
@@ -54,6 +82,15 @@ final class PageTranscriptionResumed extends PageTranscriptionState {
   final String jobId;
   final String partialOutput;
   final int elapsedMs;
+  @override
+  bool operator ==(Object other) =>
+      other is PageTranscriptionResumed &&
+      other.jobId == jobId &&
+      other.partialOutput == partialOutput &&
+      other.elapsedMs == elapsedMs;
+
+  @override
+  int get hashCode => Object.hash(jobId, partialOutput, elapsedMs);
 }
 
 // final failure, end state
@@ -67,6 +104,15 @@ final class PageTranscriptionDead extends PageTranscriptionState {
   final String jobId;
   final String errorMessage;
   final String partialOutput;
+  @override
+  bool operator ==(Object other) =>
+      other is PageTranscriptionDead &&
+      other.jobId == jobId &&
+      other.errorMessage == errorMessage &&
+      other.partialOutput == partialOutput;
+
+  @override
+  int get hashCode => Object.hash(jobId, errorMessage, partialOutput);
 }
 
 // the 'queued' when fail but can be retried (queued w/ lastError)
@@ -86,6 +132,22 @@ final class PageTranscriptionRetrying extends PageTranscriptionState {
   final String errorMessage;
   final int retryDelay;
   final int queueNumber;
+  // retryDelay is left out on purpose: the controller recomputes it from
+  // DateTime.now() on every emission, so it would make every emission look
+  // changed. The view only reads it when the countdown restarts, and that
+  // restart is keyed on (jobId, attempts), which are compared here.
+  @override
+  bool operator ==(Object other) =>
+      other is PageTranscriptionRetrying &&
+      other.jobId == jobId &&
+      other.attempts == attempts &&
+      other.maxAttempts == maxAttempts &&
+      other.errorMessage == errorMessage &&
+      other.queueNumber == queueNumber;
+
+  @override
+  int get hashCode =>
+      Object.hash(jobId, attempts, maxAttempts, errorMessage, queueNumber);
 }
 
 final class PageTranscriptionRunning extends PageTranscriptionState {
@@ -100,6 +162,16 @@ final class PageTranscriptionRunning extends PageTranscriptionState {
   final String partialOutput;
   final int wordCount;
   final int elapsedMs;
+  @override
+  bool operator ==(Object other) =>
+      other is PageTranscriptionRunning &&
+      other.jobId == jobId &&
+      other.partialOutput == partialOutput &&
+      other.wordCount == wordCount &&
+      other.elapsedMs == elapsedMs;
+
+  @override
+  int get hashCode => Object.hash(jobId, partialOutput, wordCount, elapsedMs);
 }
 
 final class PageTranscriptionSucceeded extends PageTranscriptionState {
@@ -116,4 +188,21 @@ final class PageTranscriptionSucceeded extends PageTranscriptionState {
   final int wordCount;
   final int readingTimeMs;
   final int timeMsToTranscribe;
+  @override
+  bool operator ==(Object other) =>
+      other is PageTranscriptionSucceeded &&
+      other.jobId == jobId &&
+      other.markdown == markdown &&
+      other.wordCount == wordCount &&
+      other.readingTimeMs == readingTimeMs &&
+      other.timeMsToTranscribe == timeMsToTranscribe;
+
+  @override
+  int get hashCode => Object.hash(
+    jobId,
+    markdown,
+    wordCount,
+    readingTimeMs,
+    timeMsToTranscribe,
+  );
 }

@@ -4,6 +4,7 @@ import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/models/job/job_model.dart';
+import 'package:my_reviewer/src/shared/utils/log.dart';
 
 import 'i_job_write_repository.dart';
 import 'job_row_mapper.dart';
@@ -27,23 +28,26 @@ class LocalJobWriteRepository implements IJobWriteRepository {
     // except in save() or start()
     //
     // ...for now
-    return db.transaction(() async {
-      final now = DateTime.now();
-      final docId = OcrJobPayload.fromRawJson(payload).docId;
+    return debugTimed(
+      'jobs/enqueue transaction',
+      () => db.transaction(() async {
+        final now = DateTime.now();
+        final docId = OcrJobPayload.fromRawJson(payload).docId;
 
-      if (docId.isNotEmpty) {
-        await dao.deleteByDocId(docId);
-      }
+        if (docId.isNotEmpty) {
+          await dao.deleteByDocId(docId);
+        }
 
-      await dao.insertJob(
-        JobsDbModelCompanion.insert(
-          payload: payload,
-          maxAttempts: Value(maxAttempts),
-          runAfter: runAfter ?? now,
-          createdAt: Value(now),
-        ),
-      );
-    });
+        await dao.insertJob(
+          JobsDbModelCompanion.insert(
+            payload: payload,
+            maxAttempts: Value(maxAttempts),
+            runAfter: runAfter ?? now,
+            createdAt: Value(now),
+          ),
+        );
+      }),
+    );
   }
 
   @override
@@ -258,12 +262,16 @@ class LocalJobWriteRepository implements IJobWriteRepository {
 
   @override
   Future<int> cancelByDocIds(Iterable<String> docIds) {
-    return dao.updateActiveByDocIds(
-      docIds,
-      JobsDbModelCompanion(
-        status: const Value(JobStatus.cancelled),
-        heartbeatAt: const Value(null),
-        updatedAt: Value(DateTime.now()),
+    // cancelByDocIds
+    return debugTimed(
+      'jobs/cancelByDocIds',
+      () => dao.updateActiveByDocIds(
+        docIds,
+        JobsDbModelCompanion(
+          status: const Value(JobStatus.cancelled),
+          heartbeatAt: const Value(null),
+          updatedAt: Value(DateTime.now()),
+        ),
       ),
     );
   }
@@ -272,22 +280,27 @@ class LocalJobWriteRepository implements IJobWriteRepository {
   Future<bool> requeueJob(String jobId, {bool resetProgress = false}) async {
     final now = DateTime.now();
 
-    final updated = await dao.updateJobWhereStatus(
-      jobId,
-      currentStatuses: const [
-        JobStatus.dead,
-        JobStatus.cancelled,
-        JobStatus.succeeded,
-      ],
-      changes: JobsDbModelCompanion(
-        status: const Value(JobStatus.queued),
-        attempts: const Value(0),
-        runAfter: Value(now.add(Duration(seconds: 1))),
-        heartbeatAt: const Value(null),
-        lastError: const Value(null),
-        partialOutput: resetProgress ? const Value(null) : const Value.absent(),
-        elapsedMs: resetProgress ? const Value(0) : const Value.absent(),
-        updatedAt: Value(now),
+    final updated = await debugTimed(
+      'jobs/requeueJob',
+      () => dao.updateJobWhereStatus(
+        jobId,
+        currentStatuses: const [
+          JobStatus.dead,
+          JobStatus.cancelled,
+          JobStatus.succeeded,
+        ],
+        changes: JobsDbModelCompanion(
+          status: const Value(JobStatus.queued),
+          attempts: const Value(0),
+          runAfter: Value(now.add(Duration(seconds: 1))),
+          heartbeatAt: const Value(null),
+          lastError: const Value(null),
+          partialOutput: resetProgress
+              ? const Value(null)
+              : const Value.absent(),
+          elapsedMs: resetProgress ? const Value(0) : const Value.absent(),
+          updatedAt: Value(now),
+        ),
       ),
     );
 

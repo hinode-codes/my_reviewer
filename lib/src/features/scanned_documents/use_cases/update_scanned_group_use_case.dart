@@ -7,6 +7,8 @@ import 'package:my_reviewer/src/features/scanned_documents/models/scanned_docume
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
+import 'package:my_reviewer/src/features/settings/models/auto_transcribe_policy.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/models/use_case.dart';
@@ -69,6 +71,15 @@ class UpdateScannedGroupUseCase
     }
 
     try {
+      final settings = await getIt.getAsync<AppSettingsService>();
+
+      switch (await settings.getAutoTranscribePolicy()) {
+        case AutoTranscribePolicy.disabled:
+          return;
+        case AutoTranscribePolicy.enabled:
+          break;
+      }
+
       if (newPages.isNotEmpty &&
           await areAllModelsDownloaded(getIt<IFileStorageService>())) {
         final updatedDocs = await _readRepo.getScannedDocumentsByGroupId(

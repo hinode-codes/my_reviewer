@@ -1,5 +1,29 @@
 {
   "main": {
-    "title": "@:common.navigation.settings"
+    "title": "@:common.navigation.settings",
+    "model": {
+      "section": "Offline AI Model",
+      "name": "Qwen3-VL Handwriting Model",
+      "actions": {
+        "resume": "Resume",
+        "download": "Download"
+      },
+      "wifiOnly": {
+        "title": "Download over Wi-Fi only",
+        "description": "Avoid using mobile data for the large model files"
+      },
+      "status": {
+        "checking": "Checking status...",
+        "complete": "Downloaded ({completed}/{total} files)",
+        "inProgress": "Downloading... {percent}% ({completed}/{total})",
+        "partialOrPaused": "Partially downloaded ({percent}% — {completed}/{total} files)",
+        "notStarted": "Required for offline handwriting recognition"
+      }
+    },
+    "autoTranscribe": {
+      "section": "Transcription",
+      "title": "Auto-transcribe new documents",
+      "description": "Start transcribing as soon as a scan is saved"
+    }
   }
 }

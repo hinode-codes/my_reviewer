@@ -5,6 +5,8 @@ import 'package:my_reviewer/src/features/scanned_documents/models/ocr_job_payloa
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_write_repository.dart';
+import 'package:my_reviewer/src/features/settings/models/auto_transcribe_policy.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/models/use_case.dart';
@@ -52,6 +54,15 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
     );
 
     try {
+      final settings = await getIt.getAsync<AppSettingsService>();
+
+      switch (await settings.getAutoTranscribePolicy()) {
+        case AutoTranscribePolicy.disabled:
+          return;
+        case AutoTranscribePolicy.enabled:
+          break;
+      }
+
       final savedDocs = await _readRepo.getScannedDocumentsByGroupId(groupId);
 
       if (savedDocs.isNotEmpty &&

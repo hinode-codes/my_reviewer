@@ -56,13 +56,9 @@ Future<void> setupLocator() async {
 
     return soLoudService;
   }, dispose: (service) => service.dispose());
-  getIt.registerSingletonAsync<ModelDownloadController>(() async {
-    final modelDownloadController = ModelDownloadController();
-
-    await modelDownloadController.initialize();
-
-    return modelDownloadController;
-  }, dispose: (controller) => controller.dispose());
+  getIt.registerFactory<ModelDownloadController>(
+    () => ModelDownloadController(),
+  );
 
   // --- Synchronous Lazy Singletons ---
   getIt.registerLazySingleton<IDocumentScannerService>(

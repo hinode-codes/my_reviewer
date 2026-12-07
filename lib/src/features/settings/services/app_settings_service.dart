@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:my_reviewer/src/features/settings/models/auto_transcribe_policy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Centralized singleton service managing user preferences and credentials.
@@ -25,6 +26,7 @@ class AppSettingsService {
   // SharedPreferences keys
   static const _selectedOcrModelIdKey = 'selected_ocr_model_id';
   static const _wifiOnlyDownloadsKey = 'wifi_only_downloads';
+  static const _autoTranscribePolicyKey = 'auto_transcribe_policy';
 
   // FlutterSecureStorage keys
   static const _huggingFaceTokenKey = 'hugging_face_token';
@@ -55,10 +57,23 @@ class AppSettingsService {
 
   // --- Download Preferences ---
   Future<bool> isWifiOnlyDownloads() async =>
-      await _prefs.getBool(_wifiOnlyDownloadsKey) ?? true;
+      await _prefs.getBool(_wifiOnlyDownloadsKey) ?? false;
 
   Future<void> setWifiOnlyDownloads(bool value) =>
       _prefs.setBool(_wifiOnlyDownloadsKey, value);
+
+  // --- Transcription Preferences ---
+  Future<AutoTranscribePolicy> getAutoTranscribePolicy() async {
+    final stored = await _prefs.getString(_autoTranscribePolicyKey);
+
+    return AutoTranscribePolicy.values.firstWhere(
+      (policy) => policy.name == stored,
+      orElse: () => AutoTranscribePolicy.fallback,
+    );
+  }
+
+  Future<void> setAutoTranscribePolicy(AutoTranscribePolicy policy) =>
+      _prefs.setString(_autoTranscribePolicyKey, policy.name);
 
   // --- Credentials (Encrypted) ---
   Future<String?> getHuggingFaceToken() async {

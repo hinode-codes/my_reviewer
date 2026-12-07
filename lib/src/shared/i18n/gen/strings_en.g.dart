@@ -330,6 +330,9 @@ class Translations$settings$main$en {
 
 	/// en: 'Settings'
 	String get title => _root.common.navigation.settings;
+
+	late final Translations$settings$main$model$en model = Translations$settings$main$model$en._(_root);
+	late final Translations$settings$main$autoTranscribe$en autoTranscribe = Translations$settings$main$autoTranscribe$en._(_root);
 }
 
 // Path: common.export.actions
@@ -695,6 +698,43 @@ class Translations$docs$transcription$stats$en {
 	String transcribeTime({required int seconds}) => 'Transcribed in ${seconds}s';
 }
 
+// Path: settings.main.model
+class Translations$settings$main$model$en {
+	Translations$settings$main$model$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Offline AI Model'
+	String get section => 'Offline AI Model';
+
+	/// en: 'Qwen3-VL Handwriting Model'
+	String get name => 'Qwen3-VL Handwriting Model';
+
+	late final Translations$settings$main$model$actions$en actions = Translations$settings$main$model$actions$en._(_root);
+	late final Translations$settings$main$model$wifiOnly$en wifiOnly = Translations$settings$main$model$wifiOnly$en._(_root);
+	late final Translations$settings$main$model$status$en status = Translations$settings$main$model$status$en._(_root);
+}
+
+// Path: settings.main.autoTranscribe
+class Translations$settings$main$autoTranscribe$en {
+	Translations$settings$main$autoTranscribe$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Transcription'
+	String get section => 'Transcription';
+
+	/// en: 'Auto-transcribe new documents'
+	String get title => 'Auto-transcribe new documents';
+
+	/// en: 'Start transcribing as soon as a scan is saved'
+	String get description => 'Start transcribing as soon as a scan is saved';
+}
+
 // Path: common.selection.dialogs.delete
 class Translations$common$selection$dialogs$delete$en {
 	Translations$common$selection$dialogs$delete$en._(this._root);
@@ -870,6 +910,60 @@ class Translations$docs$transcription$dialogs$transcribeAgain$en {
 	late final Translations$docs$transcription$dialogs$transcribeAgain$actions$en actions = Translations$docs$transcription$dialogs$transcribeAgain$actions$en._(_root);
 }
 
+// Path: settings.main.model.actions
+class Translations$settings$main$model$actions$en {
+	Translations$settings$main$model$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Resume'
+	String get resume => 'Resume';
+
+	/// en: 'Download'
+	String get download => 'Download';
+}
+
+// Path: settings.main.model.wifiOnly
+class Translations$settings$main$model$wifiOnly$en {
+	Translations$settings$main$model$wifiOnly$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Download over Wi-Fi only'
+	String get title => 'Download over Wi-Fi only';
+
+	/// en: 'Avoid using mobile data for the large model files'
+	String get description => 'Avoid using mobile data for the large model files';
+}
+
+// Path: settings.main.model.status
+class Translations$settings$main$model$status$en {
+	Translations$settings$main$model$status$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Checking status...'
+	String get checking => 'Checking status...';
+
+	/// en: 'Downloaded ({completed}/{total} files)'
+	String complete({required Object completed, required Object total}) => 'Downloaded (${completed}/${total} files)';
+
+	/// en: 'Downloading... {percent}% ({completed}/{total})'
+	String inProgress({required Object percent, required Object completed, required Object total}) => 'Downloading... ${percent}% (${completed}/${total})';
+
+	/// en: 'Partially downloaded ({percent}% — {completed}/{total} files)'
+	String partialOrPaused({required Object percent, required Object completed, required Object total}) => 'Partially downloaded (${percent}% — ${completed}/${total} files)';
+
+	/// en: 'Required for offline handwriting recognition'
+	String get notStarted => 'Required for offline handwriting recognition';
+}
+
 // Path: docs.scan.dialogs.discard.actions
 class Translations$docs$scan$dialogs$discard$actions$en {
 	Translations$docs$scan$dialogs$discard$actions$en._(this._root);
@@ -920,11 +1014,11 @@ class Translations$docs$transcription$dialogs$transcribeAgain$actions$en {
 
 	// Translations
 
-	/// en: '@common.actions.confirm'
-	String get confirm => '@common.actions.confirm';
+	/// en: 'Confirm'
+	String get confirm => _root.common.actions.confirm;
 
-	/// en: '@common.actions.cancel'
-	String get cancel => '@common.actions.cancel';
+	/// en: 'Cancel'
+	String get cancel => _root.common.actions.cancel;
 }
 
 // Path: docs.scan.preview.fields.docName.errors
@@ -1074,8 +1168,8 @@ extension on Translations {
 			'docs.transcription.status.cancelled' => 'Transcription cancelled',
 			'docs.transcription.dialogs.transcribeAgain.title' => 'Transcribe Again',
 			'docs.transcription.dialogs.transcribeAgain.message' => 'Are you sure you\'d like to reset this transcription and try again?',
-			'docs.transcription.dialogs.transcribeAgain.actions.confirm' => '@common.actions.confirm',
-			'docs.transcription.dialogs.transcribeAgain.actions.cancel' => '@common.actions.cancel',
+			'docs.transcription.dialogs.transcribeAgain.actions.confirm' => _root.common.actions.confirm,
+			'docs.transcription.dialogs.transcribeAgain.actions.cancel' => _root.common.actions.cancel,
 			'docs.transcription.empty.title' => 'No Transcription Yet',
 			'docs.transcription.empty.message' => 'Transcribe this scanned page offline into editable Markdown.',
 			'docs.transcription.errors.failedTitle' => 'Transcription Failed',
@@ -1087,6 +1181,20 @@ extension on Translations {
 			'jobs.transcription.message' => 'Turning scanned documents into readable text.',
 			'learn.main.title' => _root.common.navigation.learn,
 			'settings.main.title' => _root.common.navigation.settings,
+			'settings.main.model.section' => 'Offline AI Model',
+			'settings.main.model.name' => 'Qwen3-VL Handwriting Model',
+			'settings.main.model.actions.resume' => 'Resume',
+			'settings.main.model.actions.download' => 'Download',
+			'settings.main.model.wifiOnly.title' => 'Download over Wi-Fi only',
+			'settings.main.model.wifiOnly.description' => 'Avoid using mobile data for the large model files',
+			'settings.main.model.status.checking' => 'Checking status...',
+			'settings.main.model.status.complete' => ({required Object completed, required Object total}) => 'Downloaded (${completed}/${total} files)',
+			'settings.main.model.status.inProgress' => ({required Object percent, required Object completed, required Object total}) => 'Downloading... ${percent}% (${completed}/${total})',
+			'settings.main.model.status.partialOrPaused' => ({required Object percent, required Object completed, required Object total}) => 'Partially downloaded (${percent}% — ${completed}/${total} files)',
+			'settings.main.model.status.notStarted' => 'Required for offline handwriting recognition',
+			'settings.main.autoTranscribe.section' => 'Transcription',
+			'settings.main.autoTranscribe.title' => 'Auto-transcribe new documents',
+			'settings.main.autoTranscribe.description' => 'Start transcribing as soon as a scan is saved',
 			_ => null,
 		};
 	}
