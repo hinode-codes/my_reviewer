@@ -11,7 +11,6 @@ ScannedDocumentTranscriptionModel _$ScannedDocumentTranscriptionModelFromJson(
 ) => ScannedDocumentTranscriptionModel(
   id: json['id'] as String,
   docId: json['docId'] as String,
-  relativePath: json['relativePath'] as String,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: json['updatedAt'] == null
       ? null
@@ -27,7 +26,6 @@ Map<String, dynamic> _$ScannedDocumentTranscriptionModelToJson(
 ) => <String, dynamic>{
   'id': instance.id,
   'docId': instance.docId,
-  'relativePath': instance.relativePath,
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt?.toIso8601String(),
   'ext': instance.ext,

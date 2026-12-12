@@ -196,7 +196,6 @@ class ScannedDocumentDao extends DatabaseAccessor<AppDatabase>
     }
 
     final placeholders = List.filled(groupIds.length, '?').join(', ');
-
     final rows = await customSelect(
       '''
     SELECT * FROM (

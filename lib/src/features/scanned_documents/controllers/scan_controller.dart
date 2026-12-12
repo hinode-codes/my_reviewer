@@ -1,3 +1,4 @@
+// scan_controller.dart
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_preview_controller.dart';
@@ -10,7 +11,7 @@ import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 class ScanController extends ChangeNotifier {
   ScanController() : previewController = ScanPreviewController() {
-    logger.info("Initialized ScanController");
+    logger.info('Initialized ScanController');
 
     previewController.addListener(_onPreviewChanged);
 
@@ -25,7 +26,6 @@ class ScanController extends ChangeNotifier {
 
   bool _disposed = false;
 
-  // NewScanController: nothing is stored yet, so any page is unsaved work.
   SaveAvailability get saveAvailability => switch (_session) {
     ScanSessionPhase.saved => SaveAvailability.nothingToSave,
     ScanSessionPhase.editing =>
@@ -43,7 +43,6 @@ class ScanController extends ChangeNotifier {
   };
 
   void _onPreviewChanged() {
-    // If the user scans/edits again after a save, mark the session dirty again.
     if (_session == ScanSessionPhase.saved &&
         previewController.pendingPages.isNotEmpty) {
       _session = ScanSessionPhase.editing;
@@ -66,6 +65,7 @@ class ScanController extends ChangeNotifier {
       groupId: snapshot.groupId,
       groupName: snapshot.groupName,
       pages: pendingPages,
+      folderId: null,
     ), onProgress: onProgress);
 
     if (_disposed) {
@@ -78,7 +78,7 @@ class ScanController extends ChangeNotifier {
 
   @override
   void dispose() {
-    logger.info("Called dispose() in ScanController");
+    logger.info('Called dispose() in ScanController');
 
     _disposed = true;
 

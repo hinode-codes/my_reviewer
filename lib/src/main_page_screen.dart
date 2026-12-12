@@ -21,6 +21,7 @@ class MainPageScreen extends StatelessWidget {
       bottomNavigationBar: hideBottomNav
           ? null
           : NavigationBar(
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
               selectedIndex: navigationShell.currentIndex,
               destinations: [
                 NavigationDestination(

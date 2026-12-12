@@ -1,3 +1,4 @@
+// update_scanned_group_use_case.dart
 import 'dart:async';
 
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
@@ -13,10 +14,8 @@ import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/models/use_case.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
-import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
-import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 
 typedef UpdateScannedGroupParams = ({
   String groupId,
@@ -55,6 +54,9 @@ class UpdateScannedGroupUseCase
 
     if (removedIds.isNotEmpty) {
       await _jobWriteRepo.cancelByDocIds(removedIds);
+      for (final id in removedIds) {
+        await _transcriptionWriteRepo.deleteByDocId(id);
+      }
     }
 
     final deletedIds = await _writeRepo.updateScannedDocumentGroup(
@@ -65,9 +67,8 @@ class UpdateScannedGroupUseCase
       onProgress: onProgress,
     );
 
-    for (final id in deletedIds) {
-      await _transcriptionWriteRepo.deleteByDocId(id);
-      await _jobWriteRepo.deleteByDocId(id);
+    if (deletedIds.isNotEmpty) {
+      await _jobWriteRepo.deleteByDocIds(deletedIds);
     }
 
     try {
@@ -80,8 +81,7 @@ class UpdateScannedGroupUseCase
           break;
       }
 
-      if (newPages.isNotEmpty &&
-          await areAllModelsDownloaded(getIt<IFileStorageService>())) {
+      if (newPages.isNotEmpty) {
         final updatedDocs = await _readRepo.getScannedDocumentsByGroupId(
           groupId,
         );
@@ -95,7 +95,6 @@ class UpdateScannedGroupUseCase
               payload: OcrJobPayload(
                 docId: doc.id,
                 groupId: doc.groupId,
-                relativePath: doc.relativePath,
               ).toRawJson(),
               maxAttempts: 3,
             );
@@ -110,9 +109,8 @@ class UpdateScannedGroupUseCase
       }
     } catch (err) {
       logger.error(
-        "Error in UpdateScannedGroupUseCase: \n\t ${err.toString()}",
+        'Error in UpdateScannedGroupUseCase: \n\t ${err.toString()}',
       );
-      //silently error because transcription is optional.
     }
   }
 }

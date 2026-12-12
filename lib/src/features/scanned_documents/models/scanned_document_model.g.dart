@@ -12,7 +12,6 @@ ScannedDocumentModel _$ScannedDocumentModelFromJson(
   id: json['id'] as String,
   groupId: json['groupId'] as String,
   name: json['name'] as String,
-  relativePath: json['relativePath'] as String,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: json['updatedAt'] == null
       ? null
@@ -26,7 +25,6 @@ Map<String, dynamic> _$ScannedDocumentModelToJson(
   'id': instance.id,
   'groupId': instance.groupId,
   'name': instance.name,
-  'relativePath': instance.relativePath,
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt?.toIso8601String(),
   'ext': instance.ext,

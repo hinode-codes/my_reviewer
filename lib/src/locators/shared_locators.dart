@@ -11,6 +11,7 @@ import 'package:my_reviewer/src/features/scanned_documents/repositories/local_sc
 import 'package:my_reviewer/src/features/scanned_documents/repositories/local_scanned_document_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/local_transcription_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/local_transcription_write_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
@@ -28,6 +29,10 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
   getIt.registerSingletonAsync<IFileStorageService>(
     () => DiskFileStorageService.create(),
   );
+  getIt.registerLazySingleton<GroupStorageLayout>(
+    () => GroupStorageLayout(getIt<IFileStorageService>()),
+  );
+
   // --- Database & DAOs ---
   getIt.registerLazySingleton<AppDatabase>(
     () => AppDatabase(),
@@ -62,6 +67,7 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
     return LocalTranscriptionWriteRepository(
       db: getIt<AppDatabase>(),
       dao: getIt<ScannedDocumentTranscriptionDao>(),
+      docsDao: getIt<ScannedDocumentDao>(),
       storageService: getIt<IFileStorageService>(),
     );
   });
@@ -78,6 +84,7 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
       db: getIt<AppDatabase>(),
       groupsDao: getIt<ScannedDocumentGroupsDao>(),
       docsDao: getIt<ScannedDocumentDao>(),
+      transcriptionDao: getIt<ScannedDocumentTranscriptionDao>(),
       storageService: getIt<IFileStorageService>(),
     );
   });

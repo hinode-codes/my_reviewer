@@ -1,17 +1,12 @@
 import 'dart:async';
 
-import 'package:background_downloader/background_downloader.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/features/settings/services/downloader.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
-import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
-import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/utils/log.dart';
 
 Future<void> main() async {
@@ -46,26 +41,9 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _postStartupTasks() async {
-    // 1. Silently reattach any previously started model downloads
-    await FileDownloader().start(
-      doRescheduleKilledTasks: true,
-      autoCleanDatabase: false,
+    await getIt<ForegroundTaskCommander>().startWithPermission(
+      ForegroundTaskType.ocr,
     );
-    await FileDownloader().transfers.rehydrateFromDatabase(group: modelGroup);
-
-    final jobReadRepo = getIt<IJobReadRepository>();
-
-    if (await jobReadRepo.countQueued() == 0) {
-      return;
-    }
-
-    final storageService = getIt<IFileStorageService>();
-
-    if (await areAllModelsDownloaded(storageService)) {
-      await getIt<ForegroundTaskCommander>().startWithPermission(
-        ForegroundTaskType.ocr,
-      );
-    }
   }
 
   @override

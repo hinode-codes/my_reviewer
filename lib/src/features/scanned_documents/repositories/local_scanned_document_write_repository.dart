@@ -1,17 +1,18 @@
-import "package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart";
-import "package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_groups_dao.dart";
-import "package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart";
+// local_scanned_document_write_repository.dart
+import 'package:drift/drift.dart';
+import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
+import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_groups_dao.dart';
+import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_transcription_dao.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/commands/save_scan_session_command.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/commands/update_scan_session_command.dart';
+import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
+import 'package:my_reviewer/src/shared/db/app_database.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
+import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 
-import "package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart";
-import "package:my_reviewer/src/features/scanned_documents/repositories/commands/save_scan_session_command.dart";
-import "package:my_reviewer/src/features/scanned_documents/repositories/commands/update_scan_session_command.dart";
-import "package:my_reviewer/src/shared/db/app_database.dart";
-
-import "package:my_reviewer/src/shared/models/dialogs/task.dart";
-import "package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart";
-
-import "i_scanned_document_write_repository.dart";
-import "scanned_document_layout.dart";
+import 'i_scanned_document_write_repository.dart';
 
 class LocalScannedDocumentWriteRepository
     implements IScannedDocumentWriteRepository {
@@ -19,41 +20,63 @@ class LocalScannedDocumentWriteRepository
     required this.db,
     required this.groupsDao,
     required this.docsDao,
+    required this.transcriptionDao,
     required this.storageService,
-  }) : _layout = ScannedDocumentLayout(storageService);
+  }) : _layout = GroupStorageLayout(storageService);
 
   final AppDatabase db;
   final ScannedDocumentGroupsDao groupsDao;
   final ScannedDocumentDao docsDao;
+  final ScannedDocumentTranscriptionDao transcriptionDao;
   final IFileStorageService storageService;
-  final ScannedDocumentLayout _layout;
+  final GroupStorageLayout _layout;
 
   @override
   Future<void> deleteScannedDocument(String documentId) async {
     await db.transaction(() async {
       final doc = await docsDao.getDocument(documentId);
+      final transcription = await transcriptionDao.getByDocId(documentId);
 
       await docsDao.deleteDocument(documentId);
 
-      final absolutePath = storageService.resolveAbsolutePath(doc.relativePath);
+      await storageService.delete(
+        _layout.pageAbsolutePath(doc.groupId, doc.id, doc.ext),
+      );
 
-      await storageService.delete(absolutePath);
+      if (transcription != null) {
+        await storageService.delete(
+          _layout.transcriptionAbsolutePath(
+            doc.groupId,
+            doc.id,
+            transcription.ext,
+          ),
+        );
+      }
     });
   }
 
   @override
   Future<void> deleteScannedDocumentGroup(String groupId) async {
     await db.transaction(() async {
-      final group = await groupsDao.getGroup(groupId);
-
       await groupsDao.deleteGroup(groupId);
-
-      final absolutePath = storageService.resolveAbsolutePath(
-        group.relativePath,
+      await storageService.delete(
+        _layout.groupAbsolutePath(groupId),
+        recursive: true,
       );
-
-      await storageService.delete(absolutePath, recursive: true);
     });
+  }
+
+  Future<void> moveGroupToFolder({
+    required String groupId,
+    required String? folderId,
+  }) {
+    return groupsDao.updateGroup(
+      groupId,
+      ScannedDocumentGroupsDbModelCompanion(
+        folderId: Value(folderId),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   @override
@@ -61,7 +84,7 @@ class LocalScannedDocumentWriteRepository
     required String groupId,
     required String groupName,
     required List<PendingScanPage> pages,
-    String? customFolderName,
+    String? folderId,
     MyReviewerTaskProgressCallback? onProgress,
   }) {
     return SaveScanSessionCommand(
@@ -74,7 +97,7 @@ class LocalScannedDocumentWriteRepository
       groupId: groupId,
       groupName: groupName,
       pages: pages,
-      customFolderName: customFolderName,
+      folderId: folderId,
       onProgress: onProgress,
     );
   }

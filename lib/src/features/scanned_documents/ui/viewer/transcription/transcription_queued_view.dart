@@ -1,9 +1,8 @@
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/transcription_ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_cancel_button.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_body.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/ui/countdown_builder.dart';
@@ -71,57 +70,40 @@ class TranscriptionResumedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final theme = Theme.of(context);
 
-    return SingleChildScrollView(
-      padding: TranscriptionUiConstants.contentPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  t.docs.transcription.status.partialPreview,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: scheme.onSurfaceVariant),
+    return SelectionArea(
+      child: SingleChildScrollView(
+        padding: TranscriptionUiConstants.contentPadding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TranscriptionCancelButton(docId: docId),
-          if (state.partialOutput.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
-            MarkdownBody(
-              data: state.partialOutput,
-              extensionSet: md.ExtensionSet.gitHubWeb,
-              // Keep false: callers wrap this in a SelectionArea (or nothing), and
-              // selectable here would nest selectables.
-              styleSheet: MarkdownStyleSheet(
-                p: theme.textTheme.bodyLarge?.copyWith(
-                  height: TranscriptionUiConstants.transcriptionLineHeight,
-                ),
-                blockquoteDecoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                  border: Border(
-                    left: BorderSide(color: scheme.primary, width: 3),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    t.docs.transcription.status.partialPreview,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),
-                codeblockDecoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+              ],
             ),
+            const SizedBox(height: AppSpacing.sm),
+            SelectionContainer.disabled(
+              child: TranscriptionCancelButton(docId: docId),
+            ),
+            if (state.partialOutput.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.lg),
+              TranscriptionMarkdownBody(data: state.partialOutput),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

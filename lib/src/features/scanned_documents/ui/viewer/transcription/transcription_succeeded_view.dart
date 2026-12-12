@@ -1,11 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/transcription_ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_correction_sheet.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_markdown_extension.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_text.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_body.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
@@ -13,8 +15,13 @@ import 'package:my_reviewer/src/shared/ui/dialogs/confirmation_dialog.dart';
 import 'package:provider/provider.dart';
 
 class TranscriptionSucceededView extends StatefulWidget {
-  const TranscriptionSucceededView({super.key, required this.state});
+  const TranscriptionSucceededView({
+    super.key,
+    required this.docId,
+    required this.state,
+  });
 
+  final String docId;
   final PageTranscriptionSucceeded state;
 
   @override
@@ -54,6 +61,33 @@ class _TranscriptionSucceededViewState
     }
   }
 
+  // State tear-off on purpose: MarkdownBody only re-parses when data or
+  // style changes, so the callback handed to its builders stays valid.
+  Future<void> _onIllegibleTap(BuildContext _, int index) async {
+    final around = IllegibleText.contextAround(widget.state.markdown, index);
+
+    if (around == null) {
+      return;
+    }
+
+    final controller = context.read<PageViewerTranscriptionController>();
+    final replacement = await IllegibleCorrectionSheet.show(
+      context,
+      before: around.before,
+      after: around.after,
+    );
+
+    if (replacement == null) {
+      return;
+    }
+
+    await controller.replaceIllegible(
+      jobId: widget.state.jobId,
+      index: index,
+      replacement: replacement,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -72,31 +106,17 @@ class _TranscriptionSucceededViewState
 
     return SelectionArea(
       child: SingleChildScrollView(
+        key: PageStorageKey('transcription_succeeded_${widget.docId}'),
         controller: _scrollController,
         padding: TranscriptionUiConstants.contentPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            MarkdownBody(
+            TranscriptionMarkdownBody(
               data: widget.state.markdown,
-              extensionSet: md.ExtensionSet.gitHubWeb,
-              // Keep false when wrapped in SelectionArea to avoid nested selectables
-              selectable: false,
-              styleSheet: MarkdownStyleSheet(
-                p: theme.textTheme.bodyLarge?.copyWith(
-                  height: TranscriptionUiConstants.transcriptionLineHeight,
-                ),
-                blockquoteDecoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                  border: Border(
-                    left: BorderSide(color: scheme.primary, width: 3),
-                  ),
-                ),
-                codeblockDecoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+              extraExtensions: [
+                IllegibleMarkdownExtension(onTap: _onIllegibleTap),
+              ],
             ),
             const SizedBox(height: AppSpacing.lg),
             SelectionContainer.disabled(

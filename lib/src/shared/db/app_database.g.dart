@@ -3,6 +3,372 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $FoldersDbModelTable extends FoldersDbModel
+    with TableInfo<$FoldersDbModelTable, FoldersDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FoldersDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => generateId(),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 255,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES folders_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    id,
+    name,
+    parentId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'folders_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FoldersDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FoldersDbModelData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FoldersDbModelData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_id'],
+      ),
+    );
+  }
+
+  @override
+  $FoldersDbModelTable createAlias(String alias) {
+    return $FoldersDbModelTable(attachedDatabase, alias);
+  }
+}
+
+class FoldersDbModelData extends DataClass
+    implements Insertable<FoldersDbModelData> {
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final String id;
+  final String name;
+  final String? parentId;
+  const FoldersDbModelData({
+    required this.createdAt,
+    this.updatedAt,
+    required this.id,
+    required this.name,
+    this.parentId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
+    return map;
+  }
+
+  FoldersDbModelCompanion toCompanion(bool nullToAbsent) {
+    return FoldersDbModelCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      id: Value(id),
+      name: Value(name),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+    );
+  }
+
+  factory FoldersDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FoldersDbModelData(
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'parentId': serializer.toJson<String?>(parentId),
+    };
+  }
+
+  FoldersDbModelData copyWith({
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    String? id,
+    String? name,
+    Value<String?> parentId = const Value.absent(),
+  }) => FoldersDbModelData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    parentId: parentId.present ? parentId.value : this.parentId,
+  );
+  FoldersDbModelData copyWithCompanion(FoldersDbModelCompanion data) {
+    return FoldersDbModelData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FoldersDbModelData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('parentId: $parentId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(createdAt, updatedAt, id, name, parentId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FoldersDbModelData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.parentId == this.parentId);
+}
+
+class FoldersDbModelCompanion extends UpdateCompanion<FoldersDbModelData> {
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> parentId;
+  final Value<int> rowid;
+  const FoldersDbModelCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FoldersDbModelCompanion.insert({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    required String name,
+    this.parentId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<FoldersDbModelData> custom({
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? parentId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (parentId != null) 'parent_id': parentId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FoldersDbModelCompanion copyWith({
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? parentId,
+    Value<int>? rowid,
+  }) {
+    return FoldersDbModelCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      parentId: parentId ?? this.parentId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FoldersDbModelCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('parentId: $parentId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ScannedDocumentGroupsDbModelTable extends ScannedDocumentGroupsDbModel
     with
         TableInfo<
@@ -46,17 +412,6 @@ class $ScannedDocumentGroupsDbModelTable extends ScannedDocumentGroupsDbModel
     requiredDuringInsert: false,
     clientDefault: () => generateId(),
   );
-  static const VerificationMeta _relativePathMeta = const VerificationMeta(
-    'relativePath',
-  );
-  @override
-  late final GeneratedColumn<String> relativePath = GeneratedColumn<String>(
-    'relative_path',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -70,13 +425,27 @@ class $ScannedDocumentGroupsDbModelTable extends ScannedDocumentGroupsDbModel
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<String> folderId = GeneratedColumn<String>(
+    'folder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES folders_db_model (id) ON DELETE SET NULL',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     createdAt,
     updatedAt,
     id,
-    relativePath,
     name,
+    folderId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -105,17 +474,6 @@ class $ScannedDocumentGroupsDbModelTable extends ScannedDocumentGroupsDbModel
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('relative_path')) {
-      context.handle(
-        _relativePathMeta,
-        relativePath.isAcceptableOrUnknown(
-          data['relative_path']!,
-          _relativePathMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_relativePathMeta);
-    }
     if (data.containsKey('name')) {
       context.handle(
         _nameMeta,
@@ -123,6 +481,12 @@ class $ScannedDocumentGroupsDbModelTable extends ScannedDocumentGroupsDbModel
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
     }
     return context;
   }
@@ -148,14 +512,14 @@ class $ScannedDocumentGroupsDbModelTable extends ScannedDocumentGroupsDbModel
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      relativePath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}relative_path'],
-      )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folder_id'],
+      ),
     );
   }
 
@@ -170,14 +534,14 @@ class ScannedDocumentGroupsDbModelData extends DataClass
   final DateTime createdAt;
   final DateTime? updatedAt;
   final String id;
-  final String relativePath;
   final String name;
+  final String? folderId;
   const ScannedDocumentGroupsDbModelData({
     required this.createdAt,
     this.updatedAt,
     required this.id,
-    required this.relativePath,
     required this.name,
+    this.folderId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -187,8 +551,10 @@ class ScannedDocumentGroupsDbModelData extends DataClass
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
     map['id'] = Variable<String>(id);
-    map['relative_path'] = Variable<String>(relativePath);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || folderId != null) {
+      map['folder_id'] = Variable<String>(folderId);
+    }
     return map;
   }
 
@@ -199,8 +565,10 @@ class ScannedDocumentGroupsDbModelData extends DataClass
           ? const Value.absent()
           : Value(updatedAt),
       id: Value(id),
-      relativePath: Value(relativePath),
       name: Value(name),
+      folderId: folderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folderId),
     );
   }
 
@@ -213,8 +581,8 @@ class ScannedDocumentGroupsDbModelData extends DataClass
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       id: serializer.fromJson<String>(json['id']),
-      relativePath: serializer.fromJson<String>(json['relativePath']),
       name: serializer.fromJson<String>(json['name']),
+      folderId: serializer.fromJson<String?>(json['folderId']),
     );
   }
   @override
@@ -224,8 +592,8 @@ class ScannedDocumentGroupsDbModelData extends DataClass
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'id': serializer.toJson<String>(id),
-      'relativePath': serializer.toJson<String>(relativePath),
       'name': serializer.toJson<String>(name),
+      'folderId': serializer.toJson<String?>(folderId),
     };
   }
 
@@ -233,14 +601,14 @@ class ScannedDocumentGroupsDbModelData extends DataClass
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
     String? id,
-    String? relativePath,
     String? name,
+    Value<String?> folderId = const Value.absent(),
   }) => ScannedDocumentGroupsDbModelData(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
     id: id ?? this.id,
-    relativePath: relativePath ?? this.relativePath,
     name: name ?? this.name,
+    folderId: folderId.present ? folderId.value : this.folderId,
   );
   ScannedDocumentGroupsDbModelData copyWithCompanion(
     ScannedDocumentGroupsDbModelCompanion data,
@@ -249,10 +617,8 @@ class ScannedDocumentGroupsDbModelData extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       id: data.id.present ? data.id.value : this.id,
-      relativePath: data.relativePath.present
-          ? data.relativePath.value
-          : this.relativePath,
       name: data.name.present ? data.name.value : this.name,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
     );
   }
 
@@ -262,14 +628,14 @@ class ScannedDocumentGroupsDbModelData extends DataClass
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('id: $id, ')
-          ..write('relativePath: $relativePath, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('folderId: $folderId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(createdAt, updatedAt, id, relativePath, name);
+  int get hashCode => Object.hash(createdAt, updatedAt, id, name, folderId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -277,8 +643,8 @@ class ScannedDocumentGroupsDbModelData extends DataClass
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.id == this.id &&
-          other.relativePath == this.relativePath &&
-          other.name == this.name);
+          other.name == this.name &&
+          other.folderId == this.folderId);
 }
 
 class ScannedDocumentGroupsDbModelCompanion
@@ -286,40 +652,39 @@ class ScannedDocumentGroupsDbModelCompanion
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
   final Value<String> id;
-  final Value<String> relativePath;
   final Value<String> name;
+  final Value<String?> folderId;
   final Value<int> rowid;
   const ScannedDocumentGroupsDbModelCompanion({
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.id = const Value.absent(),
-    this.relativePath = const Value.absent(),
     this.name = const Value.absent(),
+    this.folderId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ScannedDocumentGroupsDbModelCompanion.insert({
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.id = const Value.absent(),
-    required String relativePath,
     required String name,
+    this.folderId = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : relativePath = Value(relativePath),
-       name = Value(name);
+  }) : name = Value(name);
   static Insertable<ScannedDocumentGroupsDbModelData> custom({
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<String>? id,
-    Expression<String>? relativePath,
     Expression<String>? name,
+    Expression<String>? folderId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (id != null) 'id': id,
-      if (relativePath != null) 'relative_path': relativePath,
       if (name != null) 'name': name,
+      if (folderId != null) 'folder_id': folderId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -328,16 +693,16 @@ class ScannedDocumentGroupsDbModelCompanion
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
     Value<String>? id,
-    Value<String>? relativePath,
     Value<String>? name,
+    Value<String?>? folderId,
     Value<int>? rowid,
   }) {
     return ScannedDocumentGroupsDbModelCompanion(
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       id: id ?? this.id,
-      relativePath: relativePath ?? this.relativePath,
       name: name ?? this.name,
+      folderId: folderId ?? this.folderId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -354,11 +719,11 @@ class ScannedDocumentGroupsDbModelCompanion
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (relativePath.present) {
-      map['relative_path'] = Variable<String>(relativePath.value);
-    }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (folderId.present) {
+      map['folder_id'] = Variable<String>(folderId.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -372,8 +737,8 @@ class ScannedDocumentGroupsDbModelCompanion
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('id: $id, ')
-          ..write('relativePath: $relativePath, ')
           ..write('name: $name, ')
+          ..write('folderId: $folderId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -408,17 +773,6 @@ class $ScannedDocumentsDbModelTable extends ScannedDocumentsDbModel
     true,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
-  );
-  static const VerificationMeta _relativePathMeta = const VerificationMeta(
-    'relativePath',
-  );
-  @override
-  late final GeneratedColumn<String> relativePath = GeneratedColumn<String>(
-    'relative_path',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -474,7 +828,6 @@ class $ScannedDocumentsDbModelTable extends ScannedDocumentsDbModel
   List<GeneratedColumn> get $columns => [
     createdAt,
     updatedAt,
-    relativePath,
     id,
     name,
     ext,
@@ -503,17 +856,6 @@ class $ScannedDocumentsDbModelTable extends ScannedDocumentsDbModel
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    }
-    if (data.containsKey('relative_path')) {
-      context.handle(
-        _relativePathMeta,
-        relativePath.isAcceptableOrUnknown(
-          data['relative_path']!,
-          _relativePathMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_relativePathMeta);
     }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
@@ -562,10 +904,6 @@ class $ScannedDocumentsDbModelTable extends ScannedDocumentsDbModel
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       ),
-      relativePath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}relative_path'],
-      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -595,7 +933,6 @@ class ScannedDocumentsDbModelData extends DataClass
     implements Insertable<ScannedDocumentsDbModelData> {
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final String relativePath;
   final String id;
   final String name;
   final String ext;
@@ -603,7 +940,6 @@ class ScannedDocumentsDbModelData extends DataClass
   const ScannedDocumentsDbModelData({
     required this.createdAt,
     this.updatedAt,
-    required this.relativePath,
     required this.id,
     required this.name,
     required this.ext,
@@ -616,7 +952,6 @@ class ScannedDocumentsDbModelData extends DataClass
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
-    map['relative_path'] = Variable<String>(relativePath);
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['ext'] = Variable<String>(ext);
@@ -630,7 +965,6 @@ class ScannedDocumentsDbModelData extends DataClass
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
-      relativePath: Value(relativePath),
       id: Value(id),
       name: Value(name),
       ext: Value(ext),
@@ -646,7 +980,6 @@ class ScannedDocumentsDbModelData extends DataClass
     return ScannedDocumentsDbModelData(
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
-      relativePath: serializer.fromJson<String>(json['relativePath']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       ext: serializer.fromJson<String>(json['ext']),
@@ -659,7 +992,6 @@ class ScannedDocumentsDbModelData extends DataClass
     return <String, dynamic>{
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
-      'relativePath': serializer.toJson<String>(relativePath),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'ext': serializer.toJson<String>(ext),
@@ -670,7 +1002,6 @@ class ScannedDocumentsDbModelData extends DataClass
   ScannedDocumentsDbModelData copyWith({
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
-    String? relativePath,
     String? id,
     String? name,
     String? ext,
@@ -678,7 +1009,6 @@ class ScannedDocumentsDbModelData extends DataClass
   }) => ScannedDocumentsDbModelData(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
-    relativePath: relativePath ?? this.relativePath,
     id: id ?? this.id,
     name: name ?? this.name,
     ext: ext ?? this.ext,
@@ -690,9 +1020,6 @@ class ScannedDocumentsDbModelData extends DataClass
     return ScannedDocumentsDbModelData(
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      relativePath: data.relativePath.present
-          ? data.relativePath.value
-          : this.relativePath,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       ext: data.ext.present ? data.ext.value : this.ext,
@@ -705,7 +1032,6 @@ class ScannedDocumentsDbModelData extends DataClass
     return (StringBuffer('ScannedDocumentsDbModelData(')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('relativePath: $relativePath, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('ext: $ext, ')
@@ -715,15 +1041,13 @@ class ScannedDocumentsDbModelData extends DataClass
   }
 
   @override
-  int get hashCode =>
-      Object.hash(createdAt, updatedAt, relativePath, id, name, ext, groupId);
+  int get hashCode => Object.hash(createdAt, updatedAt, id, name, ext, groupId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ScannedDocumentsDbModelData &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.relativePath == this.relativePath &&
           other.id == this.id &&
           other.name == this.name &&
           other.ext == this.ext &&
@@ -734,7 +1058,6 @@ class ScannedDocumentsDbModelCompanion
     extends UpdateCompanion<ScannedDocumentsDbModelData> {
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
-  final Value<String> relativePath;
   final Value<String> id;
   final Value<String> name;
   final Value<String> ext;
@@ -743,7 +1066,6 @@ class ScannedDocumentsDbModelCompanion
   const ScannedDocumentsDbModelCompanion({
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.relativePath = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.ext = const Value.absent(),
@@ -753,20 +1075,17 @@ class ScannedDocumentsDbModelCompanion
   ScannedDocumentsDbModelCompanion.insert({
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    required String relativePath,
     this.id = const Value.absent(),
     required String name,
     required String ext,
     required String groupId,
     this.rowid = const Value.absent(),
-  }) : relativePath = Value(relativePath),
-       name = Value(name),
+  }) : name = Value(name),
        ext = Value(ext),
        groupId = Value(groupId);
   static Insertable<ScannedDocumentsDbModelData> custom({
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
-    Expression<String>? relativePath,
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? ext,
@@ -776,7 +1095,6 @@ class ScannedDocumentsDbModelCompanion
     return RawValuesInsertable({
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
-      if (relativePath != null) 'relative_path': relativePath,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (ext != null) 'ext': ext,
@@ -788,7 +1106,6 @@ class ScannedDocumentsDbModelCompanion
   ScannedDocumentsDbModelCompanion copyWith({
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
-    Value<String>? relativePath,
     Value<String>? id,
     Value<String>? name,
     Value<String>? ext,
@@ -798,7 +1115,6 @@ class ScannedDocumentsDbModelCompanion
     return ScannedDocumentsDbModelCompanion(
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      relativePath: relativePath ?? this.relativePath,
       id: id ?? this.id,
       name: name ?? this.name,
       ext: ext ?? this.ext,
@@ -815,9 +1131,6 @@ class ScannedDocumentsDbModelCompanion
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (relativePath.present) {
-      map['relative_path'] = Variable<String>(relativePath.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -842,7 +1155,6 @@ class ScannedDocumentsDbModelCompanion
     return (StringBuffer('ScannedDocumentsDbModelCompanion(')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('relativePath: $relativePath, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('ext: $ext, ')
@@ -889,17 +1201,6 @@ class $ScannedDocumentTranscriptionsDbModelTable
     true,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
-  );
-  static const VerificationMeta _relativePathMeta = const VerificationMeta(
-    'relativePath',
-  );
-  @override
-  late final GeneratedColumn<String> relativePath = GeneratedColumn<String>(
-    'relative_path',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
   );
   static const VerificationMeta _extMeta = const VerificationMeta('ext');
   @override
@@ -975,7 +1276,6 @@ class $ScannedDocumentTranscriptionsDbModelTable
   List<GeneratedColumn> get $columns => [
     createdAt,
     updatedAt,
-    relativePath,
     ext,
     id,
     docId,
@@ -1006,17 +1306,6 @@ class $ScannedDocumentTranscriptionsDbModelTable
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    }
-    if (data.containsKey('relative_path')) {
-      context.handle(
-        _relativePathMeta,
-        relativePath.isAcceptableOrUnknown(
-          data['relative_path']!,
-          _relativePathMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_relativePathMeta);
     }
     if (data.containsKey('ext')) {
       context.handle(
@@ -1081,10 +1370,6 @@ class $ScannedDocumentTranscriptionsDbModelTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       ),
-      relativePath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}relative_path'],
-      )!,
       ext: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}ext'],
@@ -1122,7 +1407,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
     implements Insertable<ScannedDocumentTranscriptionsDbModelData> {
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final String relativePath;
   final String ext;
   final String id;
   final String docId;
@@ -1132,7 +1416,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
   const ScannedDocumentTranscriptionsDbModelData({
     required this.createdAt,
     this.updatedAt,
-    required this.relativePath,
     required this.ext,
     required this.id,
     required this.docId,
@@ -1147,7 +1430,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
-    map['relative_path'] = Variable<String>(relativePath);
     map['ext'] = Variable<String>(ext);
     map['id'] = Variable<String>(id);
     map['doc_id'] = Variable<String>(docId);
@@ -1163,7 +1445,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
-      relativePath: Value(relativePath),
       ext: Value(ext),
       id: Value(id),
       docId: Value(docId),
@@ -1181,7 +1462,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
     return ScannedDocumentTranscriptionsDbModelData(
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
-      relativePath: serializer.fromJson<String>(json['relativePath']),
       ext: serializer.fromJson<String>(json['ext']),
       id: serializer.fromJson<String>(json['id']),
       docId: serializer.fromJson<String>(json['docId']),
@@ -1196,7 +1476,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
     return <String, dynamic>{
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
-      'relativePath': serializer.toJson<String>(relativePath),
       'ext': serializer.toJson<String>(ext),
       'id': serializer.toJson<String>(id),
       'docId': serializer.toJson<String>(docId),
@@ -1209,7 +1488,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
   ScannedDocumentTranscriptionsDbModelData copyWith({
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
-    String? relativePath,
     String? ext,
     String? id,
     String? docId,
@@ -1219,7 +1497,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
   }) => ScannedDocumentTranscriptionsDbModelData(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
-    relativePath: relativePath ?? this.relativePath,
     ext: ext ?? this.ext,
     id: id ?? this.id,
     docId: docId ?? this.docId,
@@ -1233,9 +1510,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
     return ScannedDocumentTranscriptionsDbModelData(
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      relativePath: data.relativePath.present
-          ? data.relativePath.value
-          : this.relativePath,
       ext: data.ext.present ? data.ext.value : this.ext,
       id: data.id.present ? data.id.value : this.id,
       docId: data.docId.present ? data.docId.value : this.docId,
@@ -1254,7 +1528,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
     return (StringBuffer('ScannedDocumentTranscriptionsDbModelData(')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('relativePath: $relativePath, ')
           ..write('ext: $ext, ')
           ..write('id: $id, ')
           ..write('docId: $docId, ')
@@ -1269,7 +1542,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
   int get hashCode => Object.hash(
     createdAt,
     updatedAt,
-    relativePath,
     ext,
     id,
     docId,
@@ -1283,7 +1555,6 @@ class ScannedDocumentTranscriptionsDbModelData extends DataClass
       (other is ScannedDocumentTranscriptionsDbModelData &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.relativePath == this.relativePath &&
           other.ext == this.ext &&
           other.id == this.id &&
           other.docId == this.docId &&
@@ -1296,7 +1567,6 @@ class ScannedDocumentTranscriptionsDbModelCompanion
     extends UpdateCompanion<ScannedDocumentTranscriptionsDbModelData> {
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
-  final Value<String> relativePath;
   final Value<String> ext;
   final Value<String> id;
   final Value<String> docId;
@@ -1307,7 +1577,6 @@ class ScannedDocumentTranscriptionsDbModelCompanion
   const ScannedDocumentTranscriptionsDbModelCompanion({
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.relativePath = const Value.absent(),
     this.ext = const Value.absent(),
     this.id = const Value.absent(),
     this.docId = const Value.absent(),
@@ -1319,7 +1588,6 @@ class ScannedDocumentTranscriptionsDbModelCompanion
   ScannedDocumentTranscriptionsDbModelCompanion.insert({
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    required String relativePath,
     required String ext,
     this.id = const Value.absent(),
     required String docId,
@@ -1327,13 +1595,11 @@ class ScannedDocumentTranscriptionsDbModelCompanion
     this.timeMsToRead = const Value.absent(),
     this.wordCount = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : relativePath = Value(relativePath),
-       ext = Value(ext),
+  }) : ext = Value(ext),
        docId = Value(docId);
   static Insertable<ScannedDocumentTranscriptionsDbModelData> custom({
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
-    Expression<String>? relativePath,
     Expression<String>? ext,
     Expression<String>? id,
     Expression<String>? docId,
@@ -1345,7 +1611,6 @@ class ScannedDocumentTranscriptionsDbModelCompanion
     return RawValuesInsertable({
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
-      if (relativePath != null) 'relative_path': relativePath,
       if (ext != null) 'ext': ext,
       if (id != null) 'id': id,
       if (docId != null) 'doc_id': docId,
@@ -1360,7 +1625,6 @@ class ScannedDocumentTranscriptionsDbModelCompanion
   ScannedDocumentTranscriptionsDbModelCompanion copyWith({
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
-    Value<String>? relativePath,
     Value<String>? ext,
     Value<String>? id,
     Value<String>? docId,
@@ -1372,7 +1636,6 @@ class ScannedDocumentTranscriptionsDbModelCompanion
     return ScannedDocumentTranscriptionsDbModelCompanion(
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      relativePath: relativePath ?? this.relativePath,
       ext: ext ?? this.ext,
       id: id ?? this.id,
       docId: docId ?? this.docId,
@@ -1391,9 +1654,6 @@ class ScannedDocumentTranscriptionsDbModelCompanion
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (relativePath.present) {
-      map['relative_path'] = Variable<String>(relativePath.value);
     }
     if (ext.present) {
       map['ext'] = Variable<String>(ext.value);
@@ -1424,7 +1684,6 @@ class ScannedDocumentTranscriptionsDbModelCompanion
     return (StringBuffer('ScannedDocumentTranscriptionsDbModelCompanion(')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('relativePath: $relativePath, ')
           ..write('ext: $ext, ')
           ..write('id: $id, ')
           ..write('docId: $docId, ')
@@ -2289,12 +2548,14 @@ class $ScannedDocumentGroupCountView
   Set<String> get readTables => const {
     'scanned_document_groups_db_model',
     'scanned_documents_db_model',
+    'folders_db_model',
   };
 }
 
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $FoldersDbModelTable foldersDbModel = $FoldersDbModelTable(this);
   late final $ScannedDocumentGroupsDbModelTable scannedDocumentGroupsDbModel =
       $ScannedDocumentGroupsDbModelTable(this);
   late final $ScannedDocumentsDbModelTable scannedDocumentsDbModel =
@@ -2322,6 +2583,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    foldersDbModel,
     scannedDocumentGroupsDbModel,
     scannedDocumentsDbModel,
     scannedDocumentTranscriptionsDbModel,
@@ -2331,6 +2593,25 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'folders_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('folders_db_model', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'folders_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate(
+          'scanned_document_groups_db_model',
+          kind: UpdateKind.update,
+        ),
+      ],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'scanned_document_groups_db_model',
@@ -2355,13 +2636,455 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
+typedef $$FoldersDbModelTableCreateCompanionBuilder =
+    FoldersDbModelCompanion Function({
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<String> id,
+      required String name,
+      Value<String?> parentId,
+      Value<int> rowid,
+    });
+typedef $$FoldersDbModelTableUpdateCompanionBuilder =
+    FoldersDbModelCompanion Function({
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<String> id,
+      Value<String> name,
+      Value<String?> parentId,
+      Value<int> rowid,
+    });
+
+final class $$FoldersDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FoldersDbModelTable,
+          FoldersDbModelData
+        > {
+  $$FoldersDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FoldersDbModelTable _parentIdTable(_$AppDatabase db) => db
+      .foldersDbModel
+      .createAlias('folders_db_model__parent_id__folders_db_model__id');
+
+  $$FoldersDbModelTableProcessedTableManager? get parentId {
+    final $_column = $_itemColumn<String>('parent_id');
+    if ($_column == null) return null;
+    final manager = $$FoldersDbModelTableTableManager(
+      $_db,
+      $_db.foldersDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_parentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $ScannedDocumentGroupsDbModelTable,
+    List<ScannedDocumentGroupsDbModelData>
+  >
+  _scannedDocumentGroupsDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scannedDocumentGroupsDbModel,
+        aliasName:
+            'folders_db_model__id__scanned_document_groups_db_model__folder_id',
+      );
+
+  $$ScannedDocumentGroupsDbModelTableProcessedTableManager
+  get scannedDocumentGroupsDbModelRefs {
+    final manager = $$ScannedDocumentGroupsDbModelTableTableManager(
+      $_db,
+      $_db.scannedDocumentGroupsDbModel,
+    ).filter((f) => f.folderId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scannedDocumentGroupsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FoldersDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $FoldersDbModelTable> {
+  $$FoldersDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FoldersDbModelTableFilterComposer get parentId {
+    final $$FoldersDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.foldersDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.foldersDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> scannedDocumentGroupsDbModelRefs(
+    Expression<bool> Function(
+      $$ScannedDocumentGroupsDbModelTableFilterComposer f,
+    )
+    f,
+  ) {
+    final $$ScannedDocumentGroupsDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scannedDocumentGroupsDbModel,
+          getReferencedColumn: (t) => t.folderId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScannedDocumentGroupsDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.scannedDocumentGroupsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FoldersDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $FoldersDbModelTable> {
+  $$FoldersDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FoldersDbModelTableOrderingComposer get parentId {
+    final $$FoldersDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.foldersDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.foldersDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FoldersDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FoldersDbModelTable> {
+  $$FoldersDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  $$FoldersDbModelTableAnnotationComposer get parentId {
+    final $$FoldersDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.foldersDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.foldersDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> scannedDocumentGroupsDbModelRefs<T extends Object>(
+    Expression<T> Function(
+      $$ScannedDocumentGroupsDbModelTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$ScannedDocumentGroupsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scannedDocumentGroupsDbModel,
+          getReferencedColumn: (t) => t.folderId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScannedDocumentGroupsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scannedDocumentGroupsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FoldersDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FoldersDbModelTable,
+          FoldersDbModelData,
+          $$FoldersDbModelTableFilterComposer,
+          $$FoldersDbModelTableOrderingComposer,
+          $$FoldersDbModelTableAnnotationComposer,
+          $$FoldersDbModelTableCreateCompanionBuilder,
+          $$FoldersDbModelTableUpdateCompanionBuilder,
+          (FoldersDbModelData, $$FoldersDbModelTableReferences),
+          FoldersDbModelData,
+          PrefetchHooks Function({
+            bool parentId,
+            bool scannedDocumentGroupsDbModelRefs,
+          })
+        > {
+  $$FoldersDbModelTableTableManager(
+    _$AppDatabase db,
+    $FoldersDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FoldersDbModelTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FoldersDbModelTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FoldersDbModelTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FoldersDbModelCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                id: id,
+                name: name,
+                parentId: parentId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                required String name,
+                Value<String?> parentId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FoldersDbModelCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                id: id,
+                name: name,
+                parentId: parentId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FoldersDbModelTable, FoldersDbModelData>(table),
+                  $$FoldersDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({parentId = false, scannedDocumentGroupsDbModelRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (scannedDocumentGroupsDbModelRefs)
+                      db.scannedDocumentGroupsDbModel,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (parentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.parentId,
+                            referencedTable: $$FoldersDbModelTableReferences
+                                ._parentIdTable(db),
+                            referencedColumn: $$FoldersDbModelTableReferences
+                                ._parentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (scannedDocumentGroupsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FoldersDbModelData,
+                          $FoldersDbModelTable,
+                          ScannedDocumentGroupsDbModelData,
+                          $ScannedDocumentGroupsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FoldersDbModelTableReferences
+                              ._scannedDocumentGroupsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FoldersDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).scannedDocumentGroupsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'folder_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FoldersDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FoldersDbModelTable,
+      FoldersDbModelData,
+      $$FoldersDbModelTableFilterComposer,
+      $$FoldersDbModelTableOrderingComposer,
+      $$FoldersDbModelTableAnnotationComposer,
+      $$FoldersDbModelTableCreateCompanionBuilder,
+      $$FoldersDbModelTableUpdateCompanionBuilder,
+      (FoldersDbModelData, $$FoldersDbModelTableReferences),
+      FoldersDbModelData,
+      PrefetchHooks Function({
+        bool parentId,
+        bool scannedDocumentGroupsDbModelRefs,
+      })
+    >;
 typedef $$ScannedDocumentGroupsDbModelTableCreateCompanionBuilder =
     ScannedDocumentGroupsDbModelCompanion Function({
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
       Value<String> id,
-      required String relativePath,
       required String name,
+      Value<String?> folderId,
       Value<int> rowid,
     });
 typedef $$ScannedDocumentGroupsDbModelTableUpdateCompanionBuilder =
@@ -2369,8 +3092,8 @@ typedef $$ScannedDocumentGroupsDbModelTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
       Value<String> id,
-      Value<String> relativePath,
       Value<String> name,
+      Value<String?> folderId,
       Value<int> rowid,
     });
 
@@ -2386,6 +3109,25 @@ final class $$ScannedDocumentGroupsDbModelTableReferences
     super.$_table,
     super.$_typedResult,
   );
+
+  static $FoldersDbModelTable _folderIdTable(_$AppDatabase db) =>
+      db.foldersDbModel.createAlias(
+        'scanned_document_groups_db_model__folder_id__folders_db_model__id',
+      );
+
+  $$FoldersDbModelTableProcessedTableManager? get folderId {
+    final $_column = $_itemColumn<String>('folder_id');
+    if ($_column == null) return null;
+    final manager = $$FoldersDbModelTableTableManager(
+      $_db,
+      $_db.foldersDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_folderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<
     $ScannedDocumentsDbModelTable,
@@ -2437,15 +3179,33 @@ class $$ScannedDocumentGroupsDbModelTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$FoldersDbModelTableFilterComposer get folderId {
+    final $$FoldersDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.foldersDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.foldersDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> scannedDocumentsDbModelRefs(
     Expression<bool> Function($$ScannedDocumentsDbModelTableFilterComposer f) f,
@@ -2498,15 +3258,33 @@ class $$ScannedDocumentGroupsDbModelTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$FoldersDbModelTableOrderingComposer get folderId {
+    final $$FoldersDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.foldersDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.foldersDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$ScannedDocumentGroupsDbModelTableAnnotationComposer
@@ -2527,13 +3305,31 @@ class $$ScannedDocumentGroupsDbModelTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  $$FoldersDbModelTableAnnotationComposer get folderId {
+    final $$FoldersDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.foldersDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.foldersDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> scannedDocumentsDbModelRefs<T extends Object>(
     Expression<T> Function($$ScannedDocumentsDbModelTableAnnotationComposer a)
@@ -2579,7 +3375,10 @@ class $$ScannedDocumentGroupsDbModelTableTableManager
             $$ScannedDocumentGroupsDbModelTableReferences,
           ),
           ScannedDocumentGroupsDbModelData,
-          PrefetchHooks Function({bool scannedDocumentsDbModelRefs})
+          PrefetchHooks Function({
+            bool folderId,
+            bool scannedDocumentsDbModelRefs,
+          })
         > {
   $$ScannedDocumentGroupsDbModelTableTableManager(
     _$AppDatabase db,
@@ -2608,15 +3407,15 @@ class $$ScannedDocumentGroupsDbModelTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<String> id = const Value.absent(),
-                Value<String> relativePath = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String?> folderId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScannedDocumentGroupsDbModelCompanion(
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 id: id,
-                relativePath: relativePath,
                 name: name,
+                folderId: folderId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2624,15 +3423,15 @@ class $$ScannedDocumentGroupsDbModelTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<String> id = const Value.absent(),
-                required String relativePath,
                 required String name,
+                Value<String?> folderId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScannedDocumentGroupsDbModelCompanion.insert(
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 id: id,
-                relativePath: relativePath,
                 name: name,
+                folderId: folderId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -2646,40 +3445,72 @@ class $$ScannedDocumentGroupsDbModelTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({scannedDocumentsDbModelRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (scannedDocumentsDbModelRefs) db.scannedDocumentsDbModel,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (scannedDocumentsDbModelRefs)
-                    await $_getPrefetchedDataByColumns<
-                      ScannedDocumentGroupsDbModelData,
-                      $ScannedDocumentGroupsDbModelTable,
-                      ScannedDocumentsDbModelData,
-                      $ScannedDocumentsDbModelTable
-                    >(
-                      currentTable: table,
-                      referencedTable:
-                          $$ScannedDocumentGroupsDbModelTableReferences
-                              ._scannedDocumentsDbModelRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ScannedDocumentGroupsDbModelTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).scannedDocumentsDbModelRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'group_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({folderId = false, scannedDocumentsDbModelRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (scannedDocumentsDbModelRefs) db.scannedDocumentsDbModel,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (folderId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.folderId,
+                            referencedTable:
+                                $$ScannedDocumentGroupsDbModelTableReferences
+                                    ._folderIdTable(db),
+                            referencedColumn:
+                                $$ScannedDocumentGroupsDbModelTableReferences
+                                    ._folderIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (scannedDocumentsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ScannedDocumentGroupsDbModelData,
+                          $ScannedDocumentGroupsDbModelTable,
+                          ScannedDocumentsDbModelData,
+                          $ScannedDocumentsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$ScannedDocumentGroupsDbModelTableReferences
+                                  ._scannedDocumentsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ScannedDocumentGroupsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).scannedDocumentsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'group_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2699,13 +3530,12 @@ typedef $$ScannedDocumentGroupsDbModelTableProcessedTableManager =
         $$ScannedDocumentGroupsDbModelTableReferences,
       ),
       ScannedDocumentGroupsDbModelData,
-      PrefetchHooks Function({bool scannedDocumentsDbModelRefs})
+      PrefetchHooks Function({bool folderId, bool scannedDocumentsDbModelRefs})
     >;
 typedef $$ScannedDocumentsDbModelTableCreateCompanionBuilder =
     ScannedDocumentsDbModelCompanion Function({
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      required String relativePath,
       Value<String> id,
       required String name,
       required String ext,
@@ -2716,7 +3546,6 @@ typedef $$ScannedDocumentsDbModelTableUpdateCompanionBuilder =
     ScannedDocumentsDbModelCompanion Function({
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      Value<String> relativePath,
       Value<String> id,
       Value<String> name,
       Value<String> ext,
@@ -2798,11 +3627,6 @@ class $$ScannedDocumentsDbModelTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2894,11 +3718,6 @@ class $$ScannedDocumentsDbModelTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -2953,11 +3772,6 @@ class $$ScannedDocumentsDbModelTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
@@ -3069,7 +3883,6 @@ class $$ScannedDocumentsDbModelTableTableManager
               ({
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                Value<String> relativePath = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> ext = const Value.absent(),
@@ -3078,7 +3891,6 @@ class $$ScannedDocumentsDbModelTableTableManager
               }) => ScannedDocumentsDbModelCompanion(
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                relativePath: relativePath,
                 id: id,
                 name: name,
                 ext: ext,
@@ -3089,7 +3901,6 @@ class $$ScannedDocumentsDbModelTableTableManager
               ({
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                required String relativePath,
                 Value<String> id = const Value.absent(),
                 required String name,
                 required String ext,
@@ -3098,7 +3909,6 @@ class $$ScannedDocumentsDbModelTableTableManager
               }) => ScannedDocumentsDbModelCompanion.insert(
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                relativePath: relativePath,
                 id: id,
                 name: name,
                 ext: ext,
@@ -3213,7 +4023,6 @@ typedef $$ScannedDocumentTranscriptionsDbModelTableCreateCompanionBuilder =
     ScannedDocumentTranscriptionsDbModelCompanion Function({
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      required String relativePath,
       required String ext,
       Value<String> id,
       required String docId,
@@ -3226,7 +4035,6 @@ typedef $$ScannedDocumentTranscriptionsDbModelTableUpdateCompanionBuilder =
     ScannedDocumentTranscriptionsDbModelCompanion Function({
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      Value<String> relativePath,
       Value<String> ext,
       Value<String> id,
       Value<String> docId,
@@ -3286,11 +4094,6 @@ class $$ScannedDocumentTranscriptionsDbModelTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3364,11 +4167,6 @@ class $$ScannedDocumentTranscriptionsDbModelTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get ext => $composableBuilder(
     column: $table.ext,
     builder: (column) => ColumnOrderings(column),
@@ -3434,11 +4232,6 @@ class $$ScannedDocumentTranscriptionsDbModelTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get relativePath => $composableBuilder(
-    column: $table.relativePath,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<String> get ext =>
       $composableBuilder(column: $table.ext, builder: (column) => column);
@@ -3528,7 +4321,6 @@ class $$ScannedDocumentTranscriptionsDbModelTableTableManager
               ({
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                Value<String> relativePath = const Value.absent(),
                 Value<String> ext = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> docId = const Value.absent(),
@@ -3539,7 +4331,6 @@ class $$ScannedDocumentTranscriptionsDbModelTableTableManager
               }) => ScannedDocumentTranscriptionsDbModelCompanion(
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                relativePath: relativePath,
                 ext: ext,
                 id: id,
                 docId: docId,
@@ -3552,7 +4343,6 @@ class $$ScannedDocumentTranscriptionsDbModelTableTableManager
               ({
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                required String relativePath,
                 required String ext,
                 Value<String> id = const Value.absent(),
                 required String docId,
@@ -3563,7 +4353,6 @@ class $$ScannedDocumentTranscriptionsDbModelTableTableManager
               }) => ScannedDocumentTranscriptionsDbModelCompanion.insert(
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                relativePath: relativePath,
                 ext: ext,
                 id: id,
                 docId: docId,
@@ -4002,6 +4791,8 @@ typedef $$JobsDbModelTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$FoldersDbModelTableTableManager get foldersDbModel =>
+      $$FoldersDbModelTableTableManager(_db, _db.foldersDbModel);
   $$ScannedDocumentGroupsDbModelTableTableManager
   get scannedDocumentGroupsDbModel =>
       $$ScannedDocumentGroupsDbModelTableTableManager(

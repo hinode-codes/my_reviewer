@@ -1,13 +1,10 @@
 import 'dart:async';
 
-// ignore: implementation_imports
-import 'package:flutter/src/material/theme_data.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:markdown/markdown.dart' as md;
-import 'package:material_ui/material_ui.dart' hide ThemeData;
+import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/transcription_ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_body.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
@@ -32,33 +29,35 @@ class TranscriptionCancelledView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _BannerCard(
-              icon: Icons.cancel_outlined,
-              color: scheme.onSurfaceVariant,
-              title: tr.status.cancelled,
-              actionLabel: tr.actions.retry,
-              onAction: () {
-                final messenger = ScaffoldMessenger.of(context);
-                final transcriptionController = context
-                    .read<PageViewerTranscriptionController>();
+            SelectionContainer.disabled(
+              child: _BannerCard(
+                icon: Icons.cancel_outlined,
+                color: scheme.onSurfaceVariant,
+                title: tr.status.cancelled,
+                actionLabel: tr.actions.retry,
+                onAction: () {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final transcriptionController = context
+                      .read<PageViewerTranscriptionController>();
 
-                unawaited(
-                  transcriptionController.requeue(state.jobId).catchError((
-                    Object err,
-                  ) {
-                    if (!context.mounted) {
-                      return;
-                    }
-                    messenger.showSnackBar(
-                      SnackBar(content: Text(tr.errors.failedTitle)),
-                    );
-                  }),
-                );
-              },
+                  unawaited(
+                    transcriptionController.requeue(state.jobId).catchError((
+                      Object err,
+                    ) {
+                      if (!context.mounted) {
+                        return;
+                      }
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(tr.errors.failedTitle)),
+                      );
+                    }),
+                  );
+                },
+              ),
             ),
             if (state.partialOutput.isNotEmpty) ...[
               const SizedBox(height: 16),
-              _PartialTranscriptionMarkdown(data: state.partialOutput),
+              TranscriptionMarkdownBody(data: state.partialOutput, muted: true),
             ],
           ],
         ),
@@ -88,73 +87,41 @@ class TranscriptionDeadView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _BannerCard(
-              icon: Icons.error_outline_rounded,
-              color: scheme.error,
-              title: tr.errors.failedTitle,
-              subtitle: state.errorMessage,
-              actionLabel: tr.actions.retry,
-              onAction: () {
-                final messenger = ScaffoldMessenger.of(context);
-                final transcriptionController = context
-                    .read<PageViewerTranscriptionController>();
+            SelectionContainer.disabled(
+              child: _BannerCard(
+                icon: Icons.error_outline_rounded,
+                color: scheme.error,
+                title: tr.errors.failedTitle,
+                subtitle: state.errorMessage,
+                actionLabel: tr.actions.retry,
+                onAction: () {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final transcriptionController = context
+                      .read<PageViewerTranscriptionController>();
 
-                unawaited(
-                  transcriptionController
-                      .requeue(
-                        state.jobId,
-                        resetProgress: state.partialOutput.isEmpty,
-                      )
-                      .catchError((Object err) {
-                        if (!context.mounted) {
-                          return;
-                        }
-                        messenger.showSnackBar(
-                          SnackBar(content: Text(tr.errors.failedTitle)),
-                        );
-                      }),
-                );
-              },
+                  unawaited(
+                    transcriptionController
+                        .requeue(
+                          state.jobId,
+                          resetProgress: state.partialOutput.isEmpty,
+                        )
+                        .catchError((Object err) {
+                          if (!context.mounted) {
+                            return;
+                          }
+                          messenger.showSnackBar(
+                            SnackBar(content: Text(tr.errors.failedTitle)),
+                          );
+                        }),
+                  );
+                },
+              ),
             ),
             if (state.partialOutput.isNotEmpty) ...[
               const SizedBox(height: 16),
-              _PartialTranscriptionMarkdown(data: state.partialOutput),
+              TranscriptionMarkdownBody(data: state.partialOutput, muted: true),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PartialTranscriptionMarkdown extends StatelessWidget {
-  const _PartialTranscriptionMarkdown({required this.data});
-
-  final String data;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final mutedTextColor = scheme.onSurface.withValues(alpha: 0.75);
-
-    return MarkdownBody(
-      data: data,
-      extensionSet: md.ExtensionSet.gitHubWeb,
-      selectable: false,
-      styleSheet: MarkdownStyleSheet.fromTheme(theme as ThemeData).copyWith(
-        p: theme.textTheme.bodyLarge?.copyWith(
-          height: TranscriptionUiConstants.transcriptionLineHeight,
-          color: mutedTextColor,
-        ),
-        listBullet: theme.textTheme.bodyLarge?.copyWith(color: mutedTextColor),
-        blockquoteDecoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-          border: Border(left: BorderSide(color: scheme.primary, width: 2)),
-        ),
-        codeblockDecoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
         ),
       ),
     );

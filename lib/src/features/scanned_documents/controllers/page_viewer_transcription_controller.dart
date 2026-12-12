@@ -8,6 +8,9 @@ import 'package:my_reviewer/src/features/scanned_documents/models/page_transcrip
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_transcription_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_read_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_text.dart';
+import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/strings.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
@@ -15,7 +18,6 @@ import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
-import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
@@ -24,12 +26,14 @@ import 'package:my_reviewer/src/shared/utils/log.dart';
 import 'package:my_reviewer/src/shared/utils/stamped_future_cache.dart';
 import 'package:my_reviewer/src/shared/utils/throttle.dart';
 
+typedef _LatestJobEntry = ({JobModel job, String groupId, String ext});
+
 /// HEADS UP FUTURE ME:
 /// Make sure there can only be one job for one doc or transcription. EVER.
 /// They CANNOT and SHOULD NOT BE DELETED unless
 /// the document itself was deleted (already handled by use-case).
 ///
-/// Since a doc can ever have one operation (transcription),
+/// Since a doc can only ever have one operation (transcription),
 /// this makes sense. However, this current implementation
 /// is tightly coupling the job with the transcription.
 ///
@@ -48,6 +52,10 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   final _debouncer = Debounce(delay: const Duration(milliseconds: 500));
 
   final Map<String, PageTranscriptionState> _states = {};
+  final Map<String, _LatestJobEntry> _latestJobsByDocId = {};
+  final Map<String, ScannedDocumentTranscriptionModel> _latestTranscriptions =
+      {};
+
   Set<String> _watchedIds = {};
   int _lastRevision = -1;
   int _generation = 0;
@@ -97,13 +105,6 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   Future<void> requeue(String jobId, {bool? resetProgress}) async {
     debugMark('requeue: called');
 
-    if (!await debugTimed(
-      'requeue/areAllModelsDownloaded',
-      () => areAllModelsDownloaded(getIt<IFileStorageService>()),
-    )) {
-      return;
-    }
-
     try {
       await debugTimed(
         'requeue/requeueJob',
@@ -139,13 +140,6 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   Future<void> enqueue(ScannedDocumentModel doc) async {
     debugMark('enqueue: called');
 
-    if (!await debugTimed(
-      'enqueue/areAllModelsDownloaded',
-      () => areAllModelsDownloaded(getIt<IFileStorageService>()),
-    )) {
-      return;
-    }
-
     try {
       await debugTimed(
         'enqueue/repo.enqueue',
@@ -153,7 +147,6 @@ class PageViewerTranscriptionController extends ChangeNotifier {
           payload: OcrJobPayload(
             docId: doc.id,
             groupId: doc.groupId,
-            relativePath: doc.relativePath,
             ext: "md",
           ).toRawJson(),
           maxAttempts: 3,
@@ -174,6 +167,91 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     }
   }
 
+  /// Replaces the [index]th `[illegible]` occurrence in the transcription for
+  /// [jobId] with [replacement], atomically updates storage + DB metrics via
+  /// [ITranscriptionWriteRepository], and refreshes the viewer state.
+  Future<void> replaceIllegible({
+    required String jobId,
+    required int index,
+    required String replacement,
+  }) async {
+    debugMark('replaceIllegible: job=$jobId index=$index');
+
+    try {
+      String? targetDocId;
+      PageTranscriptionSucceeded? currentSucceeded;
+
+      for (final entry in _states.entries) {
+        final state = entry.value;
+        if (state is PageTranscriptionSucceeded && state.jobId == jobId) {
+          targetDocId = entry.key;
+          currentSucceeded = state;
+          break;
+        }
+      }
+
+      if (targetDocId == null || currentSucceeded == null) {
+        return;
+      }
+
+      final jobEntry = _latestJobsByDocId[targetDocId];
+      final transcription = _latestTranscriptions[targetDocId];
+      if (jobEntry == null) {
+        return;
+      }
+
+      final updatedMarkdown = IllegibleText.replaceAt(
+        currentSucceeded.markdown,
+        index,
+        replacement,
+      );
+
+      if (updatedMarkdown == currentSucceeded.markdown) {
+        return;
+      }
+
+      final wordCount = countWords(updatedMarkdown);
+      final readingTimeMs = estimateReadTimeMs(wordCount);
+      final writeRepo = getIt<ITranscriptionWriteRepository>();
+
+      if (transcription != null) {
+        await writeRepo.updateTranscriptionContent(
+          docId: targetDocId,
+          content: updatedMarkdown,
+          timeMsToRead: readingTimeMs,
+          wordCount: wordCount,
+        );
+      } else {
+        await writeRepo.saveTranscription(
+          groupId: jobEntry.groupId,
+          docId: targetDocId,
+          content: updatedMarkdown,
+          timeMsToTranscribe: currentSucceeded.timeMsToTranscribe,
+          timeMsToRead: readingTimeMs,
+          wordCount: wordCount,
+          ext: jobEntry.ext,
+        );
+      }
+
+      if (_disposed) {
+        return;
+      }
+
+      _states[targetDocId] = PageTranscriptionSucceeded(
+        jobId: jobId,
+        markdown: updatedMarkdown,
+        wordCount: wordCount,
+        readingTimeMs: readingTimeMs,
+        timeMsToTranscribe: currentSucceeded.timeMsToTranscribe,
+      );
+      notifyListeners();
+    } catch (err) {
+      logger.error(err);
+
+      rethrow;
+    }
+  }
+
   void _watch(Set<String> ids) {
     if (setEquals(ids, _watchedIds)) {
       return;
@@ -182,6 +260,8 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     _watchedIds = ids;
 
     _states.removeWhere((id, _) => !ids.contains(id));
+    _latestJobsByDocId.removeWhere((id, _) => !ids.contains(id));
+    _latestTranscriptions.removeWhere((id, _) => !ids.contains(id));
 
     for (final id in ids) {
       _states.putIfAbsent(id, PageTranscriptionLoading.new);
@@ -340,24 +420,35 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     List<JobModel> jobs,
     Map<String, ScannedDocumentTranscriptionModel> transcriptions,
   ) async {
-    final latest = <String, JobModel>{};
+    final latest = <String, _LatestJobEntry>{};
 
     for (final job in jobs) {
       final payload = OcrJobPayload.fromRawJson(job.payload);
 
-      latest[payload.docId] = job;
+      latest[payload.docId] = (
+        job: job,
+        groupId: payload.groupId,
+        ext: payload.ext,
+      );
     }
+
+    _latestJobsByDocId
+      ..clear()
+      ..addAll(latest);
+    _latestTranscriptions
+      ..clear()
+      ..addAll(transcriptions);
 
     final states = await Future.wait([
       for (final id in docIds)
         () async {
-          final job = latest[id];
+          final entry = latest[id];
 
           return MapEntry(
             id,
-            job == null
+            entry == null
                 ? const PageTranscriptionNone()
-                : await _stateFor(job, transcriptions[id]),
+                : await _stateFor(entry.job, entry.groupId, transcriptions[id]),
           );
         }(),
     ]);
@@ -367,6 +458,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
 
   Future<PageTranscriptionState> _stateFor(
     JobModel job,
+    String groupId,
     ScannedDocumentTranscriptionModel? transcription,
   ) async {
     final now = DateTime.now();
@@ -374,7 +466,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     switch (job.status) {
       case JobStatus.succeeded:
         try {
-          return await _succeededState(job, transcription);
+          return await _succeededState(job, groupId, transcription);
         } catch (err) {
           logger.error("Failed to read markdown of job ${job.id}: $err");
 
@@ -434,14 +526,11 @@ class PageViewerTranscriptionController extends ChangeNotifier {
 
   Future<PageTranscriptionState> _succeededState(
     JobModel job,
+    String groupId,
     ScannedDocumentTranscriptionModel? transcription,
   ) async {
     if (transcription == null) {
-      // The jobs stream can report succeeded a moment before the
-      // transcriptions stream catches up, and jobs finished before
-      // transcription rows existed have no row at all. markSucceeded keeps
-      // the final text on the job, so show that instead of failing.
-      final markdown = cleanOcrMarkdown(job.partialOutput ?? "");
+      final markdown = cleanOcrMarkdown(job.partialOutput ?? '');
       final wordCount = countWords(markdown);
 
       return PageTranscriptionSucceeded(
@@ -455,27 +544,28 @@ class PageViewerTranscriptionController extends ChangeNotifier {
 
     return PageTranscriptionSucceeded(
       jobId: job.id,
-      markdown: await _markdownFor(transcription),
+      markdown: await _markdownFor(groupId, transcription),
       wordCount: transcription.wordCount,
       readingTimeMs: transcription.timeMsToRead,
       timeMsToTranscribe: transcription.timeMsToTranscribe,
     );
   }
 
-  Future<String> _markdownFor(ScannedDocumentTranscriptionModel transcription) {
+  Future<String> _markdownFor(
+    String groupId,
+    ScannedDocumentTranscriptionModel transcription,
+  ) {
+    final relativePath = GroupStorageLayout.buildTranscriptionRelativePath(
+      groupId,
+      transcription.docId,
+      transcription.ext,
+    );
+
     return _markdownCache.get(
       transcription.docId,
-      // wordCount is in the stamp too, because updatedAt may only have
-      // one-second resolution, so two quick edits could share a value.
-      stamp: (
-        transcription.updatedAt,
-        transcription.relativePath,
-        transcription.wordCount,
-      ),
+      stamp: (transcription.updatedAt, relativePath, transcription.wordCount),
       load: () async {
-        final raw = await getIt<IFileStorageService>().readText(
-          transcription.relativePath,
-        );
+        final raw = await getIt<IFileStorageService>().readText(relativePath);
         return cleanOcrMarkdown(raw);
       },
     );

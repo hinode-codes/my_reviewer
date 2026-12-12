@@ -1,9 +1,9 @@
+// save_scan_session_command.dart
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_groups_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
-import 'package:my_reviewer/src/features/scanned_documents/repositories/scanned_document_layout.dart';
-import 'package:my_reviewer/src/features/scanned_documents/utils/unique_name_allocator.dart';
+import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/services/storage/file_journal.dart';
@@ -22,13 +22,13 @@ class SaveScanSessionCommand {
   final ScannedDocumentGroupsDao groupsDao;
   final ScannedDocumentDao docsDao;
   final IFileStorageService storage;
-  final ScannedDocumentLayout layout;
+  final GroupStorageLayout layout;
 
   Future<void> execute({
     required String groupId,
     required String groupName,
     required List<PendingScanPage> pages,
-    String? customFolderName,
+    String? folderId,
     MyReviewerTaskProgressCallback? onProgress,
   }) async {
     if (pages.isEmpty) {
@@ -37,52 +37,43 @@ class SaveScanSessionCommand {
 
     onProgress?.call(const TaskProgress.preparing());
 
-    final folderName = await layout.claimFolderName(
-      customFolderName ?? groupName,
-      groupId,
-    );
-    final groupDir = await storage.ensureDirectory(
-      layout.folderSegments(folderName),
-    );
-    final GroupFolder folder = (
-      name: folderName,
-      relative: layout.relativePath(folderName),
-      absolute: groupDir.path,
-    );
+    final groupAbsPath = layout.groupAbsolutePath(groupId);
+    final pageSegments = layout.pageDirSegments(groupId);
+    await storage.ensureDirectory(pageSegments);
+
     final journal = FileJournal(storage);
+    final counter = TaskProgressCounter(
+      total: pages.length,
+      onProgress: onProgress,
+    );
 
     try {
-      final planned = layout.planNewPages(
-        pages,
-        groupName: groupName,
-        folder: folder,
-        names: UniqueNameAllocator(const []),
-      );
-      final counter = TaskProgressCounter(
-        total: planned.length,
-        onProgress: onProgress,
-      );
-
       await db.transaction(() async {
         await groupsDao.insertGroup(
           ScannedDocumentGroupsDbModelCompanion.insert(
             id: Value(groupId),
             name: groupName,
-            relativePath: folder.relative,
+            folderId: Value(folderId),
           ),
         );
 
         await docsDao.insertDocuments([
-          for (final page in planned) _insertCompanion(groupId, page),
+          for (final page in pages)
+            ScannedDocumentsDbModelCompanion.insert(
+              id: Value(page.id),
+              groupId: groupId,
+              name: page.name,
+              ext: page.ext,
+            ),
         ]);
 
-        for (final page in planned) {
+        for (final page in pages) {
           counter.next();
 
           final createdRelativePath = await storage.saveFile(
-            page.sourceAbsolutePath!,
-            layout.folderSegments(folder.name),
-            fileNameWithoutExtension: page.fileNameWithoutExtension,
+            page.sourceAbsolutePath,
+            pageSegments,
+            fileNameWithoutExtension: page.id,
           );
 
           journal.recordCreated(
@@ -93,25 +84,15 @@ class SaveScanSessionCommand {
 
       onProgress?.call(const TaskProgress.finishing());
 
-      storage.deleteQuietlyBatch(pages.map((p) => p.sourceAbsolutePath));
+      storage.deleteQuietlyBatch([
+        for (final p in pages)
+          if (p.sourceAbsolutePath case final src) src,
+      ]);
     } catch (_) {
       await journal.rollback();
-      storage.deleteQuietly(folder.absolute, recursive: true);
+      storage.deleteQuietly(groupAbsPath, recursive: true);
 
       rethrow;
     }
-  }
-
-  ScannedDocumentsDbModelCompanion _insertCompanion(
-    String groupId,
-    PlannedPage page,
-  ) {
-    return ScannedDocumentsDbModelCompanion.insert(
-      id: Value(page.id),
-      groupId: groupId,
-      name: page.name,
-      relativePath: page.relativePath,
-      ext: page.ext,
-    );
   }
 }

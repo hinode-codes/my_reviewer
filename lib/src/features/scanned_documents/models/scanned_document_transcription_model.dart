@@ -1,12 +1,11 @@
 import 'package:json_annotation/json_annotation.dart';
 
-part "scanned_document_transcription_model.g.dart";
+part 'scanned_document_transcription_model.g.dart';
 
 @JsonSerializable()
 class ScannedDocumentTranscriptionModel {
   final String id;
   final String docId;
-  final String relativePath;
   final DateTime createdAt;
   final DateTime? updatedAt;
   final String ext;
@@ -17,7 +16,6 @@ class ScannedDocumentTranscriptionModel {
   const ScannedDocumentTranscriptionModel({
     required this.id,
     required this.docId,
-    required this.relativePath,
     required this.createdAt,
     this.updatedAt,
     required this.ext,
@@ -36,7 +34,6 @@ class ScannedDocumentTranscriptionModel {
   ScannedDocumentTranscriptionModel copyWith({
     String? id,
     String? docId,
-    String? relativePath,
     DateTime? createdAt,
     DateTime? updatedAt,
     String? ext,
@@ -47,7 +44,6 @@ class ScannedDocumentTranscriptionModel {
     return ScannedDocumentTranscriptionModel(
       id: id ?? this.id,
       docId: docId ?? this.docId,
-      relativePath: relativePath ?? this.relativePath,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       ext: ext ?? this.ext,
@@ -61,7 +57,6 @@ class ScannedDocumentTranscriptionModel {
     return ScannedDocumentTranscriptionModel(
       id: id,
       docId: docId,
-      relativePath: relativePath,
       createdAt: createdAt,
       updatedAt: updatedAt,
       ext: ext,
@@ -77,7 +72,6 @@ class ScannedDocumentTranscriptionModel {
       other is ScannedDocumentTranscriptionModel &&
           other.id == id &&
           other.docId == docId &&
-          other.relativePath == relativePath &&
           other.createdAt == createdAt &&
           other.updatedAt == updatedAt &&
           other.ext == ext &&
@@ -89,7 +83,6 @@ class ScannedDocumentTranscriptionModel {
   int get hashCode => Object.hash(
     id,
     docId,
-    relativePath,
     createdAt,
     updatedAt,
     ext,

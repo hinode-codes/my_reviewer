@@ -11,7 +11,7 @@ ScannedDocumentGroupModel _$ScannedDocumentGroupModelFromJson(
 ) => ScannedDocumentGroupModel(
   id: json['id'] as String,
   name: json['name'] as String,
-  relativePath: json['relativePath'] as String,
+  folderId: json['folderId'] as String?,
   previewDocuments:
       (json['previewDocuments'] as List<dynamic>?)
           ?.map((e) => ScannedDocumentModel.fromJson(e as Map<String, dynamic>))
@@ -29,7 +29,7 @@ Map<String, dynamic> _$ScannedDocumentGroupModelToJson(
 ) => <String, dynamic>{
   'id': instance.id,
   'name': instance.name,
-  'relativePath': instance.relativePath,
+  'folderId': instance.folderId,
   'previewDocuments': instance.previewDocuments.map((e) => e.toJson()).toList(),
   'documentCount': instance.documentCount,
   'createdAt': instance.createdAt.toIso8601String(),

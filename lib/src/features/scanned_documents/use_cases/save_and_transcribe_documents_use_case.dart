@@ -1,3 +1,4 @@
+// save_and_transcribe_documents_use_case.dart
 import 'dart:async';
 
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
@@ -11,19 +12,16 @@ import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 import 'package:my_reviewer/src/shared/models/use_case.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
-import 'package:my_reviewer/src/shared/services/downloader.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
-import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 
 typedef SaveScannedGroupParams = ({
   String groupId,
   String groupName,
   List<PendingScanPage> pages,
+  String? folderId,
 });
 
-/// Persists a newly scanned document group and immediately dispatches
-/// background OCR transcription jobs for every saved page.
 class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
   const SaveScannedGroupUseCase({
     required this._readRepo,
@@ -40,7 +38,7 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
     SaveScannedGroupParams params, {
     MyReviewerTaskProgressCallback? onProgress,
   }) async {
-    final (:groupId, :groupName, :pages) = params;
+    final (:groupId, :groupName, :pages, :folderId) = params;
 
     if (pages.isEmpty) {
       return;
@@ -50,6 +48,7 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
       groupId: groupId,
       groupName: groupName,
       pages: pages,
+      folderId: folderId,
       onProgress: onProgress,
     );
 
@@ -65,18 +64,14 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
 
       final savedDocs = await _readRepo.getScannedDocumentsByGroupId(groupId);
 
-      if (savedDocs.isNotEmpty &&
-          await areAllModelsDownloaded(getIt<IFileStorageService>())) {
-        for (final doc in savedDocs) {
-          await _jobWriteRepo.enqueue(
-            payload: OcrJobPayload(
-              docId: doc.id,
-              groupId: doc.groupId,
-              relativePath: doc.relativePath,
-            ).toRawJson(),
-            maxAttempts: 3,
-          );
-        }
+      for (final doc in savedDocs) {
+        await _jobWriteRepo.enqueue(
+          payload: OcrJobPayload(
+            docId: doc.id,
+            groupId: doc.groupId,
+          ).toRawJson(),
+          maxAttempts: 3,
+        );
 
         unawaited(
           getIt<ForegroundTaskCommander>().startWithPermission(
@@ -86,10 +81,8 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
       }
     } catch (err) {
       logger.error(
-        "Error to start transcription job after saving: \n\t ${err.toString()}",
+        'Error to start transcription job after saving: \n\t ${err.toString()}',
       );
-
-      // silent error, since transcription is not that necessary. If it's saved, then great.
     }
   }
 }

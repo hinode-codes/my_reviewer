@@ -1,34 +1,32 @@
+// local_transcription_write_repository.dart
 import 'package:drift/drift.dart';
+import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_transcription_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_transcription_model.dart';
+import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
-import 'package:path/path.dart' as p;
 
 import 'i_transcription_write_repository.dart';
 import 'transcription_row_mapper.dart';
 
 class LocalTranscriptionWriteRepository
     implements ITranscriptionWriteRepository {
-  const LocalTranscriptionWriteRepository({
+  LocalTranscriptionWriteRepository({
     required this.db,
     required this.dao,
+    required this.docsDao,
     required this.storageService,
-  }) : _mapper = const TranscriptionRowMapper();
+  }) : _layout = GroupStorageLayout(storageService),
+       _mapper = const TranscriptionRowMapper();
 
   final AppDatabase db;
   final ScannedDocumentTranscriptionDao dao;
+  final ScannedDocumentDao docsDao;
   final IFileStorageService storageService;
+  final GroupStorageLayout _layout;
   final TranscriptionRowMapper _mapper;
 
-  static const String rootFolder = 'transcriptions';
-
-  List<String> _groupSegments(String groupId) => [rootFolder, groupId];
-
-  String _groupRelativePath(String groupId) => p.join(rootFolder, groupId);
-
-  // Suffix for the file written before the DB work; it replaces the real file
-  // only once everything else has succeeded.
   static const String stagingSuffix = '.tmp';
 
   @override
@@ -45,12 +43,23 @@ class LocalTranscriptionWriteRepository
     final existing = await dao.getByDocId(docId);
     final now = DateTime.now();
 
-    final stagedPath = await storageService.saveText(
+    final stagedRelativePath = await storageService.saveText(
       content,
-      _groupSegments(groupId),
+      _layout.stagingDirSegments(groupId),
       fileNameWithExtension: '$docId.$ext$stagingSuffix',
     );
-    final targetPath = p.withoutExtension(stagedPath);
+    final stagedAbsPath = storageService.resolveAbsolutePath(
+      stagedRelativePath,
+    );
+    final targetAbsPath = _layout.transcriptionAbsolutePath(
+      groupId,
+      docId,
+      ext,
+    );
+
+    await storageService.ensureDirectory(
+      _layout.transcriptionDirSegments(groupId),
+    );
 
     try {
       await db.transaction(() async {
@@ -58,7 +67,6 @@ class LocalTranscriptionWriteRepository
           ScannedDocumentTranscriptionsDbModelCompanion.insert(
             id: existing != null ? Value(existing.id) : Value.absent(),
             docId: docId,
-            relativePath: targetPath,
             ext: ext,
             timeMsToTranscribe: Value(timeMsToTranscribe),
             timeMsToRead: Value(timeMsToRead),
@@ -69,24 +77,17 @@ class LocalTranscriptionWriteRepository
 
         await alongside?.call();
 
-        // Last step on purpose: if this throws, the transaction rolls back and
-        // the previous file is still in place. rename replaces an existing file.
-        await storageService.rename(
-          storageService.resolveAbsolutePath(stagedPath),
-          storageService.resolveAbsolutePath(targetPath),
-        );
+        await storageService.rename(stagedAbsPath, targetAbsPath);
       });
     } catch (_) {
-      storageService.deleteQuietly(
-        storageService.resolveAbsolutePath(stagedPath),
-      );
+      storageService.deleteQuietly(stagedAbsPath);
 
       rethrow;
     }
 
-    if (existing != null && existing.relativePath != targetPath) {
+    if (existing != null && existing.ext != ext) {
       storageService.deleteQuietly(
-        storageService.resolveAbsolutePath(existing.relativePath),
+        _layout.transcriptionAbsolutePath(groupId, docId, existing.ext),
       );
     }
 
@@ -103,16 +104,23 @@ class LocalTranscriptionWriteRepository
     required int wordCount,
   }) async {
     final existing = await dao.getByDocId(docId);
-
     if (existing == null) {
       return;
     }
 
-    final stagedPath = await storageService.saveText(
+    final doc = await docsDao.getDocument(docId);
+    final stagedRelativePath = await storageService.saveText(
       content,
-      p.split(p.dirname(existing.relativePath)),
-      fileNameWithExtension:
-          '${p.basename(existing.relativePath)}$stagingSuffix',
+      _layout.stagingDirSegments(doc.groupId),
+      fileNameWithExtension: '$docId.${existing.ext}$stagingSuffix',
+    );
+    final stagedAbsPath = storageService.resolveAbsolutePath(
+      stagedRelativePath,
+    );
+    final targetAbsPath = _layout.transcriptionAbsolutePath(
+      doc.groupId,
+      docId,
+      existing.ext,
     );
 
     try {
@@ -126,16 +134,10 @@ class LocalTranscriptionWriteRepository
           ),
         );
 
-        // Last step: if this throws, the metadata update rolls back with it.
-        await storageService.rename(
-          storageService.resolveAbsolutePath(stagedPath),
-          storageService.resolveAbsolutePath(existing.relativePath),
-        );
+        await storageService.rename(stagedAbsPath, targetAbsPath);
       });
     } catch (_) {
-      storageService.deleteQuietly(
-        storageService.resolveAbsolutePath(stagedPath),
-      );
+      storageService.deleteQuietly(stagedAbsPath);
 
       rethrow;
     }
@@ -145,27 +147,23 @@ class LocalTranscriptionWriteRepository
   Future<void> deleteByDocId(String docId) async {
     await db.transaction(() async {
       final existing = await dao.getByDocId(docId);
-
-      if (existing != null) {
-        await dao.deleteByDocId(docId);
-        await storageService.delete(
-          storageService.resolveAbsolutePath(existing.relativePath),
-        );
-
-        storageService.deleteQuietly(
-          storageService.resolveAbsolutePath(
-            '${existing.relativePath}$stagingSuffix',
-          ),
-        );
+      if (existing == null) {
+        return;
       }
-    });
-  }
 
-  @override
-  Future<void> deleteGroupFolder(String groupId) async {
-    await storageService.delete(
-      storageService.resolveAbsolutePath(_groupRelativePath(groupId)),
-      recursive: true,
-    );
+      final doc = await docsDao.getDocument(docId);
+      await dao.deleteByDocId(docId);
+
+      await storageService.delete(
+        _layout.transcriptionAbsolutePath(doc.groupId, docId, existing.ext),
+      );
+
+      storageService.deleteQuietly(
+        _layout.stagingAbsolutePath(
+          doc.groupId,
+          '$docId.${existing.ext}$stagingSuffix',
+        ),
+      );
+    });
   }
 }

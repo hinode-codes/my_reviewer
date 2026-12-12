@@ -4,6 +4,7 @@ part of 'scanned_document_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$ScannedDocumentDaoMixin on DatabaseAccessor<AppDatabase> {
+  $FoldersDbModelTable get foldersDbModel => attachedDatabase.foldersDbModel;
   $ScannedDocumentGroupsDbModelTable get scannedDocumentGroupsDbModel =>
       attachedDatabase.scannedDocumentGroupsDbModel;
   $ScannedDocumentsDbModelTable get scannedDocumentsDbModel =>
@@ -14,6 +15,11 @@ mixin _$ScannedDocumentDaoMixin on DatabaseAccessor<AppDatabase> {
 class ScannedDocumentDaoManager {
   final _$ScannedDocumentDaoMixin _db;
   ScannedDocumentDaoManager(this._db);
+  $$FoldersDbModelTableTableManager get foldersDbModel =>
+      $$FoldersDbModelTableTableManager(
+        _db.attachedDatabase,
+        _db.foldersDbModel,
+      );
   $$ScannedDocumentGroupsDbModelTableTableManager
   get scannedDocumentGroupsDbModel =>
       $$ScannedDocumentGroupsDbModelTableTableManager(

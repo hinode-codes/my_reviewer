@@ -11,7 +11,7 @@ abstract interface class IScannedDocumentWriteRepository {
     required String groupId,
     required String groupName,
     required List<PendingScanPage> pages,
-    String? customFolderName,
+    String? folderId,
     MyReviewerTaskProgressCallback? onProgress,
   });
 

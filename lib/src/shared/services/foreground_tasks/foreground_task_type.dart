@@ -1,6 +1,5 @@
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-
-import 'ocr_foreground_task.dart';
+import 'package:my_reviewer/src/shared/services/foreground_tasks/online_ocr_foreground_task.dart';
 
 enum ForegroundTaskType {
   ocr(serviceId: 1001, callback: startOcrForegroundTask);

@@ -90,17 +90,13 @@ class _PageTranscriptionScreenState extends State<PageTranscriptionScreen> {
       (c) => c.isFullScreen,
     );
 
-    return FullScreenScope(
-      child: Scaffold(
-        appBar: isFullScreen ? null : TranscriptionAppBar(),
-        floatingActionButton: isFullScreen ? null : const ViewImageFab(),
-        body: SafeArea(
-          // When AppBar is shown, Scaffold already accounts for the top notch/status bar.
-          // When full-screen hides the AppBar, SafeArea protects the top edge.
-          top: isFullScreen,
-          // Always protect the bottom edge when edgeToEdge brings the nav bar back.
-          bottom: true,
-          child: Stack(
+    return PageStorage(
+      bucket: context.read<PageStorageBucket>(),
+      child: FullScreenScope(
+        child: Scaffold(
+          appBar: isFullScreen ? null : TranscriptionAppBar(),
+          floatingActionButton: isFullScreen ? null : const ViewImageFab(),
+          body: Stack(
             children: [
               PageView.builder(
                 controller: _pageController,

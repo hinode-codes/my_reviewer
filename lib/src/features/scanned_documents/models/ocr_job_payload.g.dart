@@ -10,14 +10,12 @@ OcrJobPayload _$OcrJobPayloadFromJson(Map<String, dynamic> json) =>
     OcrJobPayload(
       docId: json['docId'] as String,
       groupId: json['groupId'] as String,
-      relativePath: json['relativePath'] as String,
-      ext: json['ext'] as String? ?? 'txt',
+      ext: json['ext'] as String? ?? 'md',
     );
 
 Map<String, dynamic> _$OcrJobPayloadToJson(OcrJobPayload instance) =>
     <String, dynamic>{
       'docId': instance.docId,
       'groupId': instance.groupId,
-      'relativePath': instance.relativePath,
       'ext': instance.ext,
     };

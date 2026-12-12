@@ -1,3 +1,4 @@
+import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
@@ -102,6 +103,7 @@ class _GridBody<T> extends StatelessWidget {
               if (view.loadMoreStatus == LoadMoreStatus.idle &&
                   index >= view.totalCount - _prefetchThreshold) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
+                  logger.info("Load more grid items");
                   selection.loadMore();
                 });
               }

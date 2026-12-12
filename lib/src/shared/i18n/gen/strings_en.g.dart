@@ -285,6 +285,7 @@ class Translations$docs$transcription$en {
 	/// en: 'Transcription'
 	String get exportFallbackTitle => 'Transcription';
 
+	late final Translations$docs$transcription$illegible$en illegible = Translations$docs$transcription$illegible$en._(_root);
 	late final Translations$docs$transcription$actions$en actions = Translations$docs$transcription$actions$en._(_root);
 	late final Translations$docs$transcription$status$en status = Translations$docs$transcription$status$en._(_root);
 	late final Translations$docs$transcription$dialogs$en dialogs = Translations$docs$transcription$dialogs$en._(_root);
@@ -557,6 +558,38 @@ class Translations$docs$scan$save$en {
 	// Translations
 	late final Translations$docs$scan$save$actions$en actions = Translations$docs$scan$save$actions$en._(_root);
 	late final Translations$docs$scan$save$status$en status = Translations$docs$scan$save$status$en._(_root);
+}
+
+// Path: docs.transcription.illegible
+class Translations$docs$transcription$illegible$en {
+	Translations$docs$transcription$illegible$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Unclear word'
+	String get title => 'Unclear word';
+
+	/// en: 'Type what it says'
+	String get inputHint => 'Type what it says';
+
+	/// en: 'Apply'
+	String get apply => 'Apply';
+
+	/// en: 'Keep as is'
+	String get keep => 'Keep as is';
+
+	/// en: 'Looking for suggestions…'
+	String get suggestionsLoading => 'Looking for suggestions…';
+
+	/// en: 'No suggestions found.'
+	String get suggestionsNone => 'No suggestions found.';
+
+	/// en: 'Please enter a replacement'
+	String get emptyError => 'Please enter a replacement';
+
+	late final Translations$docs$transcription$illegible$confirm$en confirm = Translations$docs$transcription$illegible$confirm$en._(_root);
 }
 
 // Path: docs.transcription.actions
@@ -893,6 +926,23 @@ class Translations$docs$scan$save$status$en {
 	);
 }
 
+// Path: docs.transcription.illegible.confirm
+class Translations$docs$transcription$illegible$confirm$en {
+	Translations$docs$transcription$illegible$confirm$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Apply replacement?'
+	String get title => 'Apply replacement?';
+
+	/// en: 'Replace [illegible] with "{replacement}"?'
+	String message({required Object replacement}) => 'Replace [illegible] with "${replacement}"?';
+
+	late final Translations$docs$transcription$illegible$confirm$actions$en actions = Translations$docs$transcription$illegible$confirm$actions$en._(_root);
+}
+
 // Path: docs.transcription.dialogs.transcribeAgain
 class Translations$docs$transcription$dialogs$transcribeAgain$en {
 	Translations$docs$transcription$dialogs$transcribeAgain$en._(this._root);
@@ -1004,6 +1054,21 @@ class Translations$docs$scan$preview$bottomSheet$fields$en {
 
 	// Translations
 	late final Translations$docs$scan$preview$bottomSheet$fields$groupName$en groupName = Translations$docs$scan$preview$bottomSheet$fields$groupName$en._(_root);
+}
+
+// Path: docs.transcription.illegible.confirm.actions
+class Translations$docs$transcription$illegible$confirm$actions$en {
+	Translations$docs$transcription$illegible$confirm$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Apply'
+	String get confirm => 'Apply';
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
 }
 
 // Path: docs.transcription.dialogs.transcribeAgain.actions
@@ -1146,6 +1211,17 @@ extension on Translations {
 			'docs.scan.save.status.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Document saved successfully.', other: 'Documents saved successfully.', ), 
 			'docs.scan.save.status.failed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Failed to save document.', other: 'Failed to save documents.', ), 
 			'docs.transcription.exportFallbackTitle' => 'Transcription',
+			'docs.transcription.illegible.title' => 'Unclear word',
+			'docs.transcription.illegible.inputHint' => 'Type what it says',
+			'docs.transcription.illegible.apply' => 'Apply',
+			'docs.transcription.illegible.keep' => 'Keep as is',
+			'docs.transcription.illegible.suggestionsLoading' => 'Looking for suggestions…',
+			'docs.transcription.illegible.suggestionsNone' => 'No suggestions found.',
+			'docs.transcription.illegible.emptyError' => 'Please enter a replacement',
+			'docs.transcription.illegible.confirm.title' => 'Apply replacement?',
+			'docs.transcription.illegible.confirm.message' => ({required Object replacement}) => 'Replace [illegible] with "${replacement}"?',
+			'docs.transcription.illegible.confirm.actions.confirm' => 'Apply',
+			'docs.transcription.illegible.confirm.actions.cancel' => 'Cancel',
 			'docs.transcription.actions.view' => 'View transcription',
 			'docs.transcription.actions.viewImage' => 'View image',
 			'docs.transcription.actions.retranscribe' => 'Re-transcribe page',

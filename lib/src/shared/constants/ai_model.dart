@@ -19,3 +19,15 @@ const String adapterModelRelativePath = '$modelsDir/$adapterModelFileName';
 const String mmprojFileName = "mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf";
 const String mmprojRelativePath = "$modelsDir/$mmprojFileName";
 const String mmprojUrl = "$qwenRepoBase/mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf";
+
+// Read at compile time: flutter run --dart-define=AI_TOKEN=xxxx
+// Compile-time, so it is also visible inside the foreground-task isolate.
+const String aiToken = String.fromEnvironment('AI_TOKEN');
+const String geminiOcrModel = 'gemini-3.5-flash-lite';
+
+// Mirrors the old first-token timeout; unverified whether the package applies
+// it to a whole stream or per request.
+const Duration geminiRequestTimeout = Duration(minutes: 10);
+
+// FlutterImageCompress outputs JPEG by default.
+const String ocrImageMimeType = 'image/jpeg';

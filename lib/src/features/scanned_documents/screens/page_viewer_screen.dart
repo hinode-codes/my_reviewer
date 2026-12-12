@@ -4,10 +4,18 @@ import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:provider/provider.dart';
 
-class PageViewerScreen extends StatelessWidget {
+class PageViewerScreen extends StatefulWidget {
   const PageViewerScreen({super.key, required this.navigator});
 
   final Widget navigator;
+
+  @override
+  State<PageViewerScreen> createState() => _PageViewerScreenState();
+}
+
+class _PageViewerScreenState extends State<PageViewerScreen> {
+  // Outlives individual routes, so offsets survive image <-> transcription.
+  final PageStorageBucket _scrollBucket = PageStorageBucket();
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +24,10 @@ class PageViewerScreen extends StatelessWidget {
     );
 
     return switch (status) {
-      ItemsStatus.ready => navigator,
+      ItemsStatus.ready => Provider<PageStorageBucket>.value(
+        value: _scrollBucket,
+        child: widget.navigator,
+      ),
       ItemsStatus.failed => Scaffold(
         appBar: AppBar(),
         body: Center(child: Text(t.common.status.failed)),

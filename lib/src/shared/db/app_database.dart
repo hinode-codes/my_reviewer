@@ -11,6 +11,7 @@ import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:my_reviewer/src/shared/db/models/folders_db_model.dart';
 
 part "app_database.g.dart";
 
@@ -22,6 +23,7 @@ part "app_database.g.dart";
     ScannedDocumentsDbModel,
     ScannedDocumentTranscriptionsDbModel,
     JobsDbModel,
+    FoldersDbModel,
   ],
   daos: [
     ScannedDocumentGroupsDao,

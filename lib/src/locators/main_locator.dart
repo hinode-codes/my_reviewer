@@ -1,3 +1,4 @@
+// main_locator.dart
 import 'dart:async';
 
 import 'package:get_it/get_it.dart';
@@ -17,7 +18,6 @@ import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scan
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_groups_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/save_and_transcribe_documents_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/update_scanned_group_use_case.dart';
-import 'package:my_reviewer/src/features/settings/controllers/model_download_controller.dart';
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
 import 'package:my_reviewer/src/locators/shared_locators.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
@@ -56,9 +56,6 @@ Future<void> setupLocator() async {
 
     return soLoudService;
   }, dispose: (service) => service.dispose());
-  getIt.registerFactory<ModelDownloadController>(
-    () => ModelDownloadController(),
-  );
 
   // --- Synchronous Lazy Singletons ---
   getIt.registerLazySingleton<IDocumentScannerService>(
@@ -69,7 +66,6 @@ Future<void> setupLocator() async {
   getIt.registerLazySingleton<DeleteScannedGroupUseCase>(() {
     return DeleteScannedGroupUseCase(
       writeRepo: getIt<IScannedDocumentWriteRepository>(),
-      transcriptionWriteRepo: getIt<ITranscriptionWriteRepository>(),
       jobWriteRepository: getIt<IJobWriteRepository>(),
     );
   });
@@ -82,7 +78,6 @@ Future<void> setupLocator() async {
     return DeleteScannedDocumentsUseCase(
       readRepo: getIt<IScannedDocumentReadRepository>(),
       writeRepo: getIt<IScannedDocumentWriteRepository>(),
-      transcriptionWriteRepo: getIt<ITranscriptionWriteRepository>(),
       jobWriteRepo: getIt<IJobWriteRepository>(),
       deleteGroup: getIt<DeleteScannedGroupUseCase>(),
     );

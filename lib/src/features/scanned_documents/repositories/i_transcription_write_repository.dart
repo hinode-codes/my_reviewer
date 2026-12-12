@@ -22,5 +22,4 @@ abstract interface class ITranscriptionWriteRepository {
     required int wordCount,
   });
   Future<void> deleteByDocId(String docId);
-  Future<void> deleteGroupFolder(String groupId);
 }

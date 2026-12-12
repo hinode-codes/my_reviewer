@@ -6,6 +6,8 @@ import 'package:my_reviewer/src/features/scanned_documents/models/page_transcrip
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/streaming_cursor.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/streaming_cursor_markdown.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_cancel_button.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_body.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_extension.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
@@ -79,7 +81,7 @@ class _TranscriptionRunningViewState extends State<TranscriptionRunningView> {
         Align(
           alignment: Alignment.centerRight,
           child: Padding(
-            padding: EdgeInsets.all(AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.sm),
             child: TranscriptionCancelButton(docId: widget.docId),
           ),
         ),
@@ -95,54 +97,48 @@ class _TranscriptionRunningViewState extends State<TranscriptionRunningView> {
       return const _ThinkingSkeleton();
     }
 
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final placement = StreamingCursorMarkdown.placementFor(text);
 
     return SelectionArea(
       child: SingleChildScrollView(
         controller: _scrollController,
         padding: TranscriptionUiConstants.contentPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            MarkdownBody(
-              data: switch (placement) {
-                StreamingCursorPlacement.inline =>
-                  StreamingCursorMarkdown.withMarker(text),
-                StreamingCursorPlacement.below => text,
-              },
-              extensionSet: md.ExtensionSet.gitHubWeb,
-              selectable: false,
-              inlineSyntaxes: StreamingCursorMarkdown.inlineSyntaxes,
-              builders: StreamingCursorMarkdown.builders,
-              styleSheet: MarkdownStyleSheet(
-                p: theme.textTheme.bodyLarge?.copyWith(
-                  height: TranscriptionUiConstants.transcriptionLineHeight,
-                ),
-                blockquoteDecoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                  border: Border(
-                    left: BorderSide(color: scheme.primary, width: 2),
+        child: TranscriptionMarkdownBody(
+          data: text,
+          extraExtensions: [_StreamingCursorMarkdownExtension(placement)],
+          trailing: placement == StreamingCursorPlacement.below
+              ? const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: StreamingCursor(
+                    height:
+                        TranscriptionUiConstants.streamingCursorFallbackHeight,
                   ),
-                ),
-                codeblockDecoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-            if (placement == StreamingCursorPlacement.below) ...[
-              const SizedBox(height: 8),
-              const StreamingCursor(
-                height: TranscriptionUiConstants.streamingCursorFallbackHeight,
-              ),
-            ],
-          ],
+                )
+              : null,
         ),
       ),
     );
   }
+}
+
+class _StreamingCursorMarkdownExtension extends TranscriptionMarkdownExtension {
+  const _StreamingCursorMarkdownExtension(this.placement);
+
+  final StreamingCursorPlacement placement;
+
+  @override
+  String transformData(String data) => switch (placement) {
+    StreamingCursorPlacement.inline => StreamingCursorMarkdown.withMarker(data),
+    StreamingCursorPlacement.below => data,
+  };
+
+  @override
+  List<md.InlineSyntax> get inlineSyntaxes =>
+      StreamingCursorMarkdown.inlineSyntaxes;
+
+  @override
+  Map<String, MarkdownElementBuilder> get builders =>
+      StreamingCursorMarkdown.builders;
 }
 
 class _ThinkingSkeleton extends StatefulWidget {

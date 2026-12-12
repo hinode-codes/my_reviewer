@@ -1,15 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 
 import 'scanned_document_model.dart';
 
-part "scanned_document_group_model.g.dart";
+part 'scanned_document_group_model.g.dart';
 
 @JsonSerializable(explicitToJson: true)
 class ScannedDocumentGroupModel {
   final String id;
   final String name;
-  final String relativePath;
+  final String? folderId;
 
   /// The newest few documents, for the thumbnail stack on a group card.
   /// Partial on purpose: use [documentCount] for the real total, and the
@@ -25,12 +26,14 @@ class ScannedDocumentGroupModel {
   const ScannedDocumentGroupModel({
     required this.id,
     required this.name,
-    required this.relativePath,
+    this.folderId,
     this.previewDocuments = const [],
     this.documentCount = 0,
     required this.createdAt,
     this.updatedAt,
   });
+
+  String get relativePath => GroupStorageLayout.buildGroupRelativePath(id);
 
   factory ScannedDocumentGroupModel.fromJson(Map<String, dynamic> json) =>
       _$ScannedDocumentGroupModelFromJson(json);
@@ -40,7 +43,7 @@ class ScannedDocumentGroupModel {
   ScannedDocumentGroupModel copyWith({
     String? id,
     String? name,
-    String? relativePath,
+    String? folderId,
     List<ScannedDocumentModel>? previewDocuments,
     int? documentCount,
     DateTime? createdAt,
@@ -49,7 +52,7 @@ class ScannedDocumentGroupModel {
     return ScannedDocumentGroupModel(
       id: id ?? this.id,
       name: name ?? this.name,
-      relativePath: relativePath ?? this.relativePath,
+      folderId: folderId ?? this.folderId,
       previewDocuments: previewDocuments ?? this.previewDocuments,
       documentCount: documentCount ?? this.documentCount,
       createdAt: createdAt ?? this.createdAt,
@@ -61,10 +64,11 @@ class ScannedDocumentGroupModel {
     return ScannedDocumentGroupModel(
       id: id,
       name: name,
-      relativePath: relativePath,
+      folderId: folderId,
       previewDocuments: previewDocuments.map((d) => d.clone()).toList(),
       documentCount: documentCount,
       createdAt: createdAt,
+      updatedAt: updatedAt,
     );
   }
 
@@ -72,7 +76,7 @@ class ScannedDocumentGroupModel {
   int get hashCode => Object.hash(
     id,
     name,
-    relativePath,
+    folderId,
     Object.hashAll(previewDocuments),
     documentCount,
     createdAt,
@@ -85,7 +89,7 @@ class ScannedDocumentGroupModel {
       other is ScannedDocumentGroupModel &&
           other.id == id &&
           other.name == name &&
-          other.relativePath == relativePath &&
+          other.folderId == folderId &&
           listEquals(other.previewDocuments, previewDocuments) &&
           other.documentCount == documentCount &&
           other.createdAt == createdAt &&

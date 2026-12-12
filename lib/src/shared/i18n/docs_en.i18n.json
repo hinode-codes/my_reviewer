@@ -110,6 +110,23 @@
   },
   "transcription": {
     "exportFallbackTitle": "Transcription",
+    "illegible": {
+      "title": "Unclear word",
+      "inputHint": "Type what it says",
+      "apply": "Apply",
+      "keep": "Keep as is",
+      "suggestionsLoading": "Looking for suggestions…",
+      "suggestionsNone": "No suggestions found.",
+      "emptyError": "Please enter a replacement",
+      "confirm": {
+        "title": "Apply replacement?",
+        "message": "Replace [illegible] with \"{replacement}\"?",
+        "actions": {
+          "confirm": "Apply",
+          "cancel": "Cancel"
+        }
+      }
+    },
     "actions": {
       "view": "View transcription",
       "viewImage": "View image",

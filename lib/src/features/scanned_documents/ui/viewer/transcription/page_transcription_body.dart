@@ -66,6 +66,7 @@ class PageTranscriptionBody extends StatelessWidget {
                   docId: docId,
                 ),
                 PageTranscriptionSucceeded() => TranscriptionSucceededView(
+                  docId: docId,
                   state: state,
                 ),
                 PageTranscriptionCancelled() => TranscriptionCancelledView(
