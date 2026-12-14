@@ -1,0 +1,149 @@
+import 'dart:math' as math;
+
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/streaming_cursor.dart';
+
+import 'ocr_svg_builder.dart';
+
+class OcrSvgView extends StatelessWidget {
+  const OcrSvgView({
+    super.key,
+    required this.jsonl,
+    this.parsedItems,
+    this.aspectRatio = 0.75,
+    this.muted = false,
+    this.selectable = true,
+    this.showStreamingCursor = false,
+    this.onIllegibleTap,
+  });
+
+  final String jsonl;
+  final List<OcrSvgItem>? parsedItems;
+
+  /// Actual width / height ratio of the scanned image.
+  final double aspectRatio;
+
+  final bool muted;
+  final bool selectable;
+  final bool showStreamingCursor;
+  final ValueChanged<int>? onIllegibleTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = parsedItems ?? OcrSvgBuilder.parseItems(jsonl);
+    if (items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final safeAspect = aspectRatio > 0 ? aspectRatio : 0.75;
+    final palette = OcrSvgPalette.fromTheme(Theme.of(context));
+    final layout = OcrSvgBuilder.buildLayout(
+      items: items,
+      palette: palette,
+      aspectRatio: safeAspect,
+      includeBackground: false,
+    );
+
+    final illegibleItems = onIllegibleTap == null
+        ? const <OcrSvgItem>[]
+        : items.where((item) => item.hasIllegible).toList(growable: false);
+
+    final lastItem = showStreamingCursor ? items.last : null;
+    final enableSelection = selectable && !showStreamingCursor;
+
+    Widget content = AspectRatio(
+      aspectRatio: safeAspect,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final height = constraints.maxHeight;
+          final scale = width / layout.viewWidth;
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              // 1. Visual vector rendering
+              SvgPicture.string(layout.svgString, fit: BoxFit.fill),
+
+              // 2. Transparent text layer aligned to the exact SVG baselines
+              if (enableSelection)
+                for (final entry in layout.textLayouts)
+                  Positioned(
+                    left: entry.item.xmin * scale,
+                    top: math.max(
+                      0.0,
+                      (entry.baselineY - entry.fontSize * 0.85) * scale,
+                    ),
+                    width: math.max(4.0, entry.boxWidth * scale),
+                    height: math.max(4.0, entry.fontSize * 1.15 * scale),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        entry.item.text!.trim(),
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontSize: entry.fontSize * scale,
+                          color: Colors.transparent,
+                          height: 1.0,
+                        ),
+                      ),
+                    ),
+                  ),
+
+              // 3. Interactive [illegible] hitboxes (excluded from text selection)
+              for (final item in illegibleItems)
+                Positioned(
+                  left: (item.xmin / 1000.0) * width,
+                  top: (item.ymin / 1000.0) * height,
+                  width: ((item.xmax - item.xmin) / 1000.0) * width,
+                  height: ((item.ymax - item.ymin) / 1000.0) * height,
+                  child: SelectionContainer.disabled(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onIllegibleTap!(item.lineIndex),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.error
+                                .withValues(alpha: 0.45),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+              // 4. Streaming cursor
+              if (lastItem != null)
+                Positioned(
+                  left: math.min(
+                    (lastItem.xmax / 1000.0) * width + 2,
+                    width - 4,
+                  ),
+                  top: (lastItem.ymin / 1000.0) * height,
+                  child: SelectionContainer.disabled(
+                    child: StreamingCursor(
+                      height: math.max(
+                        12.0,
+                        ((lastItem.ymax - lastItem.ymin) / 1000.0) * height,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (muted) {
+      content = Opacity(opacity: 0.6, child: content);
+    }
+
+    return content;
+  }
+}

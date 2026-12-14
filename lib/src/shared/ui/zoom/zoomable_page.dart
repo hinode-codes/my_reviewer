@@ -3,9 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/models/zoom.dart';
 
-/// Pinch to zoom, drag to pan while zoomed, double-tap to zoom in on the
-/// tapped spot or back out. Also exposes semantic zoom actions and
-/// [zoomIn]/[resetZoom] helpers for accessible toolbar buttons.
 class ZoomablePage extends StatefulWidget {
   const ZoomablePage({
     super.key,
@@ -14,6 +11,8 @@ class ZoomablePage extends StatefulWidget {
     required this.onZoomChanged,
     required this.maxScale,
     required this.doubleTapScale,
+    this.isImage = true,
+    this.onScaleChanged,
     this.semanticLabel,
     this.zoomInLabel = 'Zoom in',
     this.zoomOutLabel = 'Reset zoom',
@@ -26,15 +25,15 @@ class ZoomablePage extends StatefulWidget {
   final double maxScale;
   final double doubleTapScale;
 
-  /// Describes the page content (e.g. "Page 2 of 5: Receipt").
+  /// Set to `false` when [child] contains selectable text (e.g. SVG OCR).
+  final bool isImage;
+
+  /// Optional live scale callback (`1.0` .. `maxScale`) for driving a slider.
+  final ValueChanged<double>? onScaleChanged;
+
   final String? semanticLabel;
-
-  /// Localized action label for zooming in via screen reader actions.
   final String zoomInLabel;
-
-  /// Localized action label for resetting zoom via screen reader actions.
   final String zoomOutLabel;
-
   final Widget child;
 
   @override
@@ -63,12 +62,22 @@ class ZoomablePageState extends State<ZoomablePage>
 
   @override
   void dispose() {
+    _doubleTap.removeListener(_onDoubleTapTick);
+    _transform.removeListener(_onTransformChanged);
     _doubleTap.dispose();
     _transform.dispose();
     super.dispose();
   }
 
   void _onTransformChanged() {
+    if (!mounted) return;
+
+    if (widget.isActive) {
+      widget.onScaleChanged?.call(
+        _transform.value.getMaxScaleOnAxis().clamp(1.0, widget.maxScale),
+      );
+    }
+
     if (!widget.isActive || _takenOverPinch != null) {
       return;
     }
@@ -76,6 +85,8 @@ class ZoomablePageState extends State<ZoomablePage>
   }
 
   void _reportZoom() {
+    if (!mounted) return;
+
     final next = PageZoomMath.isZoomed(_transform.value)
         ? PageZoom.zoomed
         : PageZoom.fitted;
@@ -87,8 +98,7 @@ class ZoomablePageState extends State<ZoomablePage>
     _lastReportedZoom = next;
     widget.onZoomChanged(next);
 
-    // Announce state transitions to screen readers without spamming ticks.
-    if (widget.isActive) {
+    if (widget.isActive && mounted) {
       final announcement = switch (next) {
         PageZoom.zoomed => widget.zoomInLabel,
         PageZoom.fitted => widget.zoomOutLabel,
@@ -101,12 +111,42 @@ class ZoomablePageState extends State<ZoomablePage>
     }
   }
 
-  /// Programmatically zooms in on the center (or [focal]) for accessible controls.
-  void zoomIn([Offset? focal]) {
+  void setScale(double targetScale) {
+    if (!mounted) return;
     final size = context.size;
-    if (size == null) {
+    if (size == null) return;
+
+    final clamped = targetScale.clamp(1.0, widget.maxScale);
+    if (clamped <= 1.001) {
+      _doubleTap.stop();
+      _transform.value = Matrix4.identity();
       return;
     }
+
+    _doubleTap.stop();
+    final current = _transform.value;
+    final currentScale = current.getMaxScaleOnAxis();
+    final translation = current.getTranslation();
+    final center = size.center(Offset.zero);
+    final factor = clamped / currentScale;
+
+    final tx = (center.dx - factor * (center.dx - translation.x)).clamp(
+      size.width * (1.0 - clamped),
+      0.0,
+    );
+    final ty = (center.dy - factor * (center.dy - translation.y)).clamp(
+      size.height * (1.0 - clamped),
+      0.0,
+    );
+
+    _transform.value = Matrix4.diagonal3Values(clamped, clamped, 1.0)
+      ..setTranslationRaw(tx, ty, 0.0);
+  }
+
+  void zoomIn([Offset? focal]) {
+    if (!mounted) return;
+    final size = context.size;
+    if (size == null) return;
 
     _animateTransformTo(
       PageZoomMath.zoomedInAt(
@@ -116,12 +156,13 @@ class ZoomablePageState extends State<ZoomablePage>
     );
   }
 
-  /// Programmatically resets zoom back to fitted.
   void resetZoom() {
+    if (!mounted) return;
     _animateTransformTo(Matrix4.identity());
   }
 
   void toggleZoom([Offset? focal]) {
+    if (!mounted) return;
     if (PageZoomMath.isZoomed(_transform.value)) {
       resetZoom();
     } else {
@@ -138,27 +179,22 @@ class ZoomablePageState extends State<ZoomablePage>
   }
 
   bool startTakenOverPinch(Iterable<Offset> fingers) {
+    if (!mounted) return false;
     final [first, second, ...] = fingers.toList();
     final span = (first - second).distance;
-
-    if (span == 0) {
-      return false;
-    }
+    if (span == 0) return false;
 
     _takenOverPinch = (span: span, focal: Offset.lerp(first, second, 0.5)!);
     _lastReportedZoom = PageZoom.zoomed;
     widget.onZoomChanged(PageZoom.zoomed);
-
     return true;
   }
 
   void followTakenOverPinch(Iterable<Offset> fingers) {
+    if (!mounted) return;
     final start = _takenOverPinch;
     final size = context.size;
-
-    if (start == null || size == null || fingers.length < 2) {
-      return;
-    }
+    if (start == null || size == null || fingers.length < 2) return;
 
     final [first, second, ...] = fingers.toList();
     _transform.value = PageZoomMath.clampedPinch(
@@ -173,37 +209,34 @@ class ZoomablePageState extends State<ZoomablePage>
 
   void endTakenOverPinch() {
     _takenOverPinch = null;
-    _reportZoom();
+    if (mounted) {
+      _reportZoom();
+    }
   }
 
   void _onDoubleTapTick() {
+    if (!mounted) return;
     final zoom = _doubleTapZoom;
     if (zoom != null) {
       _transform.value = zoom.value;
     }
   }
 
-  void _onDoubleTap() {
-    toggleZoom(_doubleTapPosition);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: widget.semanticLabel,
-      image: true,
-      // Exposes zoom toggle in TalkBack/VoiceOver custom actions menu
-      // and supports double-tap activation via assistive tech.
+      image: widget.isImage,
       customSemanticsActions: {
         CustomSemanticsAction(
           label: widget.isZoomed ? widget.zoomOutLabel : widget.zoomInLabel,
         ): toggleZoom,
       },
       child: GestureDetector(
-        excludeFromSemantics: true,
+        excludeFromSemantics: widget.isImage,
         onDoubleTapDown: (details) =>
             _doubleTapPosition = details.localPosition,
-        onDoubleTap: _onDoubleTap,
+        onDoubleTap: () => toggleZoom(_doubleTapPosition),
         child: InteractiveViewer(
           transformationController: _transform,
           minScale: 1,

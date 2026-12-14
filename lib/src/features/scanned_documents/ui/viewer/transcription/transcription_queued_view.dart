@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/transcription_ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_cancel_button.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_body.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_view.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/ui/countdown_builder.dart';
@@ -100,7 +100,7 @@ class TranscriptionResumedView extends StatelessWidget {
             ),
             if (state.partialOutput.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
-              TranscriptionMarkdownBody(data: state.partialOutput),
+              OcrSvgView(jsonl: state.partialOutput),
             ],
           ],
         ),

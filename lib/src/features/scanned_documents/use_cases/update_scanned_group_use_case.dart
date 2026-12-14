@@ -74,7 +74,7 @@ class UpdateScannedGroupUseCase
     try {
       final settings = await getIt.getAsync<AppSettingsService>();
 
-      switch (await settings.getAutoTranscribePolicy()) {
+      switch (settings.autoTranscribePolicy) {
         case AutoTranscribePolicy.disabled:
           return;
         case AutoTranscribePolicy.enabled:

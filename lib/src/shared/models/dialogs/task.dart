@@ -1,4 +1,4 @@
-enum TaskKind { save, delete, update, download }
+enum TaskKind { save, delete, update, download, move }
 
 enum TaskStage { preparing, processing, finishing }
 

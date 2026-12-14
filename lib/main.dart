@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
+import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
 import 'package:my_reviewer/src/shared/utils/log.dart';
@@ -41,6 +42,12 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _postStartupTasks() async {
+    final jobReadRepo = getIt<IJobReadRepository>();
+
+    if (await jobReadRepo.countQueued() == 0) {
+      return;
+    }
+
     await getIt<ForegroundTaskCommander>().startWithPermission(
       ForegroundTaskType.ocr,
     );
@@ -59,7 +66,14 @@ class _MyAppState extends State<MyApp> {
       locale: TranslationProvider.of(context).flutterLocale,
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.green,
+        navigationBarTheme: NavigationBarThemeData(
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+          height: 64,
+        ),
+      ),
       routerConfig: _router,
       builder: (context, child) {
         // ignore: deprecated_member_use

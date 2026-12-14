@@ -269,6 +269,26 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
         .write(changes);
   }
 
+  /// Points every job for [docId], whatever its status, at [groupId].
+  ///
+  /// The payload is the source of truth for a job's group (see
+  /// [JobPayloadPaths]), so a page that changes group must rewrite it, or
+  /// group-scoped queries, cancellation and the worker's save path all keep
+  /// using the old group. Does not touch updatedAt: status lists are ordered
+  /// by it, and a move is not a status change. The expression indexes on the
+  /// payload update with the row.
+  Future<int> updateGroupIdByDocId(String docId, String groupId) {
+    return (update(jobsDbModel)..where((t) => _docId(t).equals(docId))).write(
+      JobsDbModelCompanion.custom(
+        payload: FunctionCallExpression<String>('json_set', [
+          jobsDbModel.payload,
+          Constant<String>(JobPayloadPaths.groupId),
+          Variable<String>(groupId),
+        ]),
+      ),
+    );
+  }
+
   Future<int> updateActiveByDocIds(
     Iterable<String> docIds,
     JobsDbModelCompanion changes,

@@ -22,6 +22,27 @@ class ScannedDocumentDao extends DatabaseAccessor<AppDatabase>
     )..where((t) => t.id.equals(docId))).getSingle();
   }
 
+  // scanned_document_dao.dart: add inside the DAO class
+  Future<void> updateDocumentGroup(String documentId, String groupId) {
+    return (update(
+      scannedDocumentsDbModel,
+    )..where((t) => t.id.equals(documentId))).write(
+      ScannedDocumentsDbModelCompanion(
+        groupId: Value(groupId),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<int> countByGroupId(String groupId) async {
+    final count = scannedDocumentsDbModel.id.count();
+    final query = selectOnly(scannedDocumentsDbModel)
+      ..addColumns([count])
+      ..where(scannedDocumentsDbModel.groupId.equals(groupId));
+
+    return (await query.map((row) => row.read(count)!).getSingle());
+  }
+
   Future<int> countDocumentsForGroup(String groupId) async {
     final count = countAll();
     final query = selectOnly(scannedDocumentsDbModel)

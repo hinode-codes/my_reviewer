@@ -1,4 +1,3 @@
-// local_transcription_write_repository.dart
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_transcription_dao.dart';
@@ -28,12 +27,14 @@ class LocalTranscriptionWriteRepository
   final TranscriptionRowMapper _mapper;
 
   static const String stagingSuffix = '.tmp';
+  static const String jsonlExt = 'jsonl';
 
   @override
   Future<ScannedDocumentTranscriptionModel> saveTranscription({
     required String groupId,
     required String docId,
     required String content,
+    String? jsonlContent,
     required int timeMsToTranscribe,
     required int timeMsToRead,
     required int wordCount,
@@ -57,6 +58,24 @@ class LocalTranscriptionWriteRepository
       ext,
     );
 
+    String? stagedJsonlAbsPath;
+    String? targetJsonlAbsPath;
+    if (jsonlContent != null) {
+      final stagedJsonlRelPath = await storageService.saveText(
+        jsonlContent,
+        _layout.stagingDirSegments(groupId),
+        fileNameWithExtension: '$docId.$jsonlExt$stagingSuffix',
+      );
+      stagedJsonlAbsPath = storageService.resolveAbsolutePath(
+        stagedJsonlRelPath,
+      );
+      targetJsonlAbsPath = _layout.transcriptionAbsolutePath(
+        groupId,
+        docId,
+        jsonlExt,
+      );
+    }
+
     await storageService.ensureDirectory(
       _layout.transcriptionDirSegments(groupId),
     );
@@ -78,16 +97,29 @@ class LocalTranscriptionWriteRepository
         await alongside?.call();
 
         await storageService.rename(stagedAbsPath, targetAbsPath);
+        if (stagedJsonlAbsPath != null && targetJsonlAbsPath != null) {
+          await storageService.rename(stagedJsonlAbsPath, targetJsonlAbsPath);
+        }
       });
     } catch (_) {
       storageService.deleteQuietly(stagedAbsPath);
+      if (stagedJsonlAbsPath != null) {
+        storageService.deleteQuietly(stagedJsonlAbsPath);
+      }
 
       rethrow;
     }
 
-    if (existing != null && existing.ext != ext) {
+    if (existing != null && existing.ext != ext && existing.ext != jsonlExt) {
       storageService.deleteQuietly(
         _layout.transcriptionAbsolutePath(groupId, docId, existing.ext),
+      );
+    }
+
+    // Remove stale .jsonl if a re-transcription fell back to plain text.
+    if (jsonlContent == null) {
+      storageService.deleteQuietly(
+        _layout.transcriptionAbsolutePath(groupId, docId, jsonlExt),
       );
     }
 
@@ -100,6 +132,7 @@ class LocalTranscriptionWriteRepository
   Future<void> updateTranscriptionContent({
     required String docId,
     required String content,
+    String? jsonlContent,
     required int timeMsToRead,
     required int wordCount,
   }) async {
@@ -123,6 +156,24 @@ class LocalTranscriptionWriteRepository
       existing.ext,
     );
 
+    String? stagedJsonlAbsPath;
+    String? targetJsonlAbsPath;
+    if (jsonlContent != null) {
+      final stagedJsonlRelPath = await storageService.saveText(
+        jsonlContent,
+        _layout.stagingDirSegments(doc.groupId),
+        fileNameWithExtension: '$docId.$jsonlExt$stagingSuffix',
+      );
+      stagedJsonlAbsPath = storageService.resolveAbsolutePath(
+        stagedJsonlRelPath,
+      );
+      targetJsonlAbsPath = _layout.transcriptionAbsolutePath(
+        doc.groupId,
+        docId,
+        jsonlExt,
+      );
+    }
+
     try {
       await db.transaction(() async {
         await dao.updateTranscription(
@@ -135,9 +186,15 @@ class LocalTranscriptionWriteRepository
         );
 
         await storageService.rename(stagedAbsPath, targetAbsPath);
+        if (stagedJsonlAbsPath != null && targetJsonlAbsPath != null) {
+          await storageService.rename(stagedJsonlAbsPath, targetJsonlAbsPath);
+        }
       });
     } catch (_) {
       storageService.deleteQuietly(stagedAbsPath);
+      if (stagedJsonlAbsPath != null) {
+        storageService.deleteQuietly(stagedJsonlAbsPath);
+      }
 
       rethrow;
     }
@@ -159,9 +216,20 @@ class LocalTranscriptionWriteRepository
       );
 
       storageService.deleteQuietly(
+        _layout.transcriptionAbsolutePath(doc.groupId, docId, jsonlExt),
+      );
+
+      storageService.deleteQuietly(
         _layout.stagingAbsolutePath(
           doc.groupId,
           '$docId.${existing.ext}$stagingSuffix',
+        ),
+      );
+
+      storageService.deleteQuietly(
+        _layout.stagingAbsolutePath(
+          doc.groupId,
+          '$docId.$jsonlExt$stagingSuffix',
         ),
       );
     });

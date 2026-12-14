@@ -108,6 +108,30 @@
       }
     }
   },
+  "move": {
+    "tooltips": {
+      "page": "Move page"
+    },
+    "sheet": {
+      "title(plural)": {
+        "one": "Move page to…",
+        "other": "Move {n} pages to…"
+      },
+      "empty": "There are no other groups to move to."
+    },
+    "errors": {
+      "transcribing": "A selected page is being transcribed. Try again when it finishes."
+    },
+    "dialogs": {
+      "confirm": {
+        "title": "Move to “{group}”?",
+        "message(plural)": {
+          "one": "This page and its transcription move to the group. If it was the last page, the old group is deleted.",
+          "other": "These {n} pages and their transcriptions move to the group. If no pages are left, the old group is deleted."
+        }
+      }
+    }
+  },
   "transcription": {
     "exportFallbackTitle": "Transcription",
     "illegible": {

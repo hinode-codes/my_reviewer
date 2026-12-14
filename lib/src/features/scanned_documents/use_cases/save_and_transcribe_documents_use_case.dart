@@ -55,7 +55,7 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
     try {
       final settings = await getIt.getAsync<AppSettingsService>();
 
-      switch (await settings.getAutoTranscribePolicy()) {
+      switch (settings.autoTranscribePolicy) {
         case AutoTranscribePolicy.disabled:
           return;
         case AutoTranscribePolicy.enabled:
@@ -72,13 +72,13 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
           ).toRawJson(),
           maxAttempts: 3,
         );
-
-        unawaited(
-          getIt<ForegroundTaskCommander>().startWithPermission(
-            ForegroundTaskType.ocr,
-          ),
-        );
       }
+
+      unawaited(
+        getIt<ForegroundTaskCommander>().startWithPermission(
+          ForegroundTaskType.ocr,
+        ),
+      );
     } catch (err) {
       logger.error(
         'Error to start transcription job after saving: \n\t ${err.toString()}',

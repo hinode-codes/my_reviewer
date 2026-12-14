@@ -104,6 +104,7 @@ class ZoomablePageViewState extends State<ZoomablePageView> {
 
   void _handlePageChanged(int index) {
     widget.onPageChanged(index);
+    if (!mounted) return;
 
     final announcement = widget.pageAnnouncementBuilder?.call(
       index,

@@ -5,6 +5,7 @@ import 'package:my_reviewer/src/shared/models/export/export_action.dart';
 
 const _markdownMimeType = 'text/markdown';
 const _plainTextMimeType = 'text/plain';
+const _svgMimeType = 'image/svg+xml';
 
 /// Something the person can save, copy or share, described independently of
 /// the screen it came from. A screen builds one of these and hands it to
@@ -63,6 +64,31 @@ final class TextExportPayload extends ExportPayload {
   Uint8List get bytes => Uint8List.fromList(utf8.encode(text));
 
   /// Only text can be copied as text.
+  @override
+  List<ExportAction> get supportedActions => const [
+    ExportAction.download,
+    ExportAction.copy,
+    ExportAction.share,
+  ];
+}
+
+final class SvgExportPayload extends ExportPayload {
+  const SvgExportPayload({
+    required this.svg,
+    required this.plainText,
+    required super.fileName,
+    super.fallbackMimeTypes,
+  }) : super(mimeType: _svgMimeType);
+
+  /// Full `<svg>...</svg>` document written for download / share actions.
+  final String svg;
+
+  /// Extracted overlayed text copied to the clipboard on [ExportAction.copy].
+  final String plainText;
+
+  @override
+  Uint8List get bytes => Uint8List.fromList(utf8.encode(svg));
+
   @override
   List<ExportAction> get supportedActions => const [
     ExportAction.download,

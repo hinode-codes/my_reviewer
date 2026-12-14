@@ -1,13 +1,11 @@
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:markdown/markdown.dart' as md;
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/transcription_ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/streaming_cursor.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/streaming_cursor_markdown.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_cancel_button.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_body.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_extension.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_builder.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_view.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
@@ -29,6 +27,7 @@ class TranscriptionRunningView extends StatefulWidget {
 class _TranscriptionRunningViewState extends State<TranscriptionRunningView> {
   final _scrollController = ScrollController();
   bool _userScrolledUp = false;
+  double _lastTargetScroll = 0;
 
   @override
   void initState() {
@@ -38,30 +37,49 @@ class _TranscriptionRunningViewState extends State<TranscriptionRunningView> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    final pos = _scrollController.position;
-    _userScrolledUp =
-        (pos.maxScrollExtent - pos.pixels) >
-        TranscriptionUiConstants.autoScrollThresholdPx;
+    final current = _scrollController.position.pixels;
+    if ((_lastTargetScroll - current) >
+        TranscriptionUiConstants.autoScrollThresholdPx) {
+      _userScrolledUp = true;
+    } else if (current >= _lastTargetScroll - 8) {
+      _userScrolledUp = false;
+    }
   }
 
   @override
   void didUpdateWidget(TranscriptionRunningView oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.state.partialOutput != oldWidget.state.partialOutput &&
-        !_userScrolledUp) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_scrollController.hasClients) {
-          return;
-        }
-
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: TranscriptionUiConstants.autoScrollDuration,
-          curve: Curves.easeOut,
-        );
-      });
+    if (widget.state.partialOutput == oldWidget.state.partialOutput ||
+        _userScrolledUp) {
+      return;
     }
+
+    final items = OcrSvgBuilder.parseItems(widget.state.partialOutput);
+    if (items.isEmpty) return;
+
+    final maxY = items.fold<double>(0, (prev, e) => math.max(prev, e.ymax));
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+
+      final pos = _scrollController.position;
+      final totalContentHeight = pos.maxScrollExtent + pos.viewportDimension;
+      final activePixelY = (maxY / 1000.0) * totalContentHeight;
+      final target = (activePixelY - pos.viewportDimension * 0.65).clamp(
+        0.0,
+        pos.maxScrollExtent,
+      );
+
+      if ((target - pos.pixels).abs() < 4) return;
+      _lastTargetScroll = target;
+
+      _scrollController.animateTo(
+        target,
+        duration: TranscriptionUiConstants.autoScrollDuration,
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   @override
@@ -72,9 +90,6 @@ class _TranscriptionRunningViewState extends State<TranscriptionRunningView> {
 
   @override
   Widget build(BuildContext context) {
-    // The cancel button sits outside the scroll view on purpose: the text
-    // auto-scrolls to the bottom while streaming, so a button inside it would
-    // scroll out of reach.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -85,60 +100,29 @@ class _TranscriptionRunningViewState extends State<TranscriptionRunningView> {
             child: TranscriptionCancelButton(docId: widget.docId),
           ),
         ),
-        Expanded(child: _buildBody(context)),
+        Expanded(child: _buildBody()),
       ],
     );
   }
 
-  Widget _buildBody(BuildContext context) {
+  Widget _buildBody() {
     final text = widget.state.partialOutput;
+    final items = OcrSvgBuilder.parseItems(text);
 
-    if (text.isEmpty) {
+    if (items.isEmpty) {
       return const _ThinkingSkeleton();
     }
 
-    final placement = StreamingCursorMarkdown.placementFor(text);
-
-    return SelectionArea(
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        padding: TranscriptionUiConstants.contentPadding,
-        child: TranscriptionMarkdownBody(
-          data: text,
-          extraExtensions: [_StreamingCursorMarkdownExtension(placement)],
-          trailing: placement == StreamingCursorPlacement.below
-              ? const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: StreamingCursor(
-                    height:
-                        TranscriptionUiConstants.streamingCursorFallbackHeight,
-                  ),
-                )
-              : null,
-        ),
+    return SingleChildScrollView(
+      controller: _scrollController,
+      padding: TranscriptionUiConstants.contentPadding,
+      child: OcrSvgView(
+        jsonl: text,
+        parsedItems: items,
+        showStreamingCursor: true,
       ),
     );
   }
-}
-
-class _StreamingCursorMarkdownExtension extends TranscriptionMarkdownExtension {
-  const _StreamingCursorMarkdownExtension(this.placement);
-
-  final StreamingCursorPlacement placement;
-
-  @override
-  String transformData(String data) => switch (placement) {
-    StreamingCursorPlacement.inline => StreamingCursorMarkdown.withMarker(data),
-    StreamingCursorPlacement.below => data,
-  };
-
-  @override
-  List<md.InlineSyntax> get inlineSyntaxes =>
-      StreamingCursorMarkdown.inlineSyntaxes;
-
-  @override
-  Map<String, MarkdownElementBuilder> get builders =>
-      StreamingCursorMarkdown.builders;
 }
 
 class _ThinkingSkeleton extends StatefulWidget {

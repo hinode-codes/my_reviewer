@@ -2,16 +2,20 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/transcription_ui_constants.dart';
+import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/image_aspect_ratio_cache.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_correction_sheet.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_markdown_extension.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_text.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/transcription_markdown_body.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_builder.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_view.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
+import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
 import 'package:my_reviewer/src/shared/ui/dialogs/confirmation_dialog.dart';
+import 'package:my_reviewer/src/shared/ui/fit_width_scroll_view.dart';
 import 'package:provider/provider.dart';
 
 class TranscriptionSucceededView extends StatefulWidget {
@@ -31,12 +35,55 @@ class TranscriptionSucceededView extends StatefulWidget {
 
 class _TranscriptionSucceededViewState
     extends State<TranscriptionSucceededView> {
-  final _scrollController = ScrollController();
+  double _aspectRatio = ImageAspectRatioCache.fallbackAspectRatio;
+  String? _resolvedPath;
 
   @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAspectRatio();
+  }
+
+  @override
+  void didUpdateWidget(TranscriptionSucceededView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.docId != widget.docId) {
+      _syncAspectRatio();
+    }
+  }
+
+  void _syncAspectRatio() {
+    final viewer = context.read<PageViewerController>();
+    final doc = _findDoc(viewer, widget.docId);
+    if (doc == null) return;
+
+    final path = viewer.absolutePathFor(doc);
+    if (path == _resolvedPath) return;
+    _resolvedPath = path;
+
+    final cached = ImageAspectRatioCache.peek(path);
+    if (cached != null) {
+      _aspectRatio = cached;
+      return;
+    }
+
+    ImageAspectRatioCache.resolve(path).then((ratio) {
+      if (!mounted || _resolvedPath != path) return;
+      if ((ratio - _aspectRatio).abs() > 0.001) {
+        setState(() => _aspectRatio = ratio);
+      }
+    });
+  }
+
+  static ScannedDocumentModel? _findDoc(
+    PageViewerController viewer,
+    String docId,
+  ) {
+    for (final doc in viewer.loaded.values) {
+      if (doc.id == docId) return doc;
+    }
+    final current = viewer.docAt(viewer.currentIndex);
+    return current?.id == docId ? current : null;
   }
 
   Future<void> transcribeAgain(BuildContext context) async {
@@ -61,10 +108,11 @@ class _TranscriptionSucceededViewState
     }
   }
 
-  // State tear-off on purpose: MarkdownBody only re-parses when data or
-  // style changes, so the callback handed to its builders stays valid.
-  Future<void> _onIllegibleTap(BuildContext _, int index) async {
-    final around = IllegibleText.contextAround(widget.state.markdown, index);
+  Future<void> _onIllegibleTap(BuildContext context, int lineIndex) async {
+    final around = OcrSvgBuilder.contextAroundLine(
+      widget.state.content,
+      lineIndex,
+    );
 
     if (around == null) {
       return;
@@ -83,7 +131,7 @@ class _TranscriptionSucceededViewState
 
     await controller.replaceIllegible(
       jobId: widget.state.jobId,
-      index: index,
+      lineIndex: lineIndex,
       replacement: replacement,
     );
   }
@@ -93,7 +141,7 @@ class _TranscriptionSucceededViewState
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    if (widget.state.markdown.trim().isEmpty) {
+    if (widget.state.content.trim().isEmpty) {
       return Center(
         child: Text(
           t.docs.transcription.empty.title,
@@ -104,21 +152,36 @@ class _TranscriptionSucceededViewState
       );
     }
 
-    return SelectionArea(
-      child: SingleChildScrollView(
-        key: PageStorageKey('transcription_succeeded_${widget.docId}'),
-        controller: _scrollController,
-        padding: TranscriptionUiConstants.contentPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TranscriptionMarkdownBody(
-              data: widget.state.markdown,
-              extraExtensions: [
-                IllegibleMarkdownExtension(onTap: _onIllegibleTap),
-              ],
+    final parsedItems = OcrSvgBuilder.parseItems(widget.state.content);
+    final isFullScreen = context.select<FullScreenController, bool>(
+      (b) => b.isFullScreen,
+    );
+
+    return Padding(
+      padding: TranscriptionUiConstants.contentPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: FitWidthScrollView(
+              aspectRatio: _aspectRatio,
+              minFillFraction: TranscriptionUiConstants.minFitWidthFraction,
+              // Per page: the viewer's bucket keeps each page's offset when you
+              // flip to the image and back.
+              scrollKey: PageStorageKey<String>(
+                '${TranscriptionUiConstants.scrollStorageKeyPrefix}${widget.docId}',
+              ),
+              child: OcrSvgView(
+                jsonl: widget.state.content,
+                parsedItems: parsedItems,
+                aspectRatio: _aspectRatio,
+                onIllegibleTap: (lineIndex) =>
+                    _onIllegibleTap(context, lineIndex),
+              ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+          ),
+          if (!isFullScreen) ...[
+            const SizedBox(height: AppSpacing.md),
             SelectionContainer.disabled(
               child: ElevatedButton.icon(
                 onPressed: () {
@@ -129,7 +192,7 @@ class _TranscriptionSucceededViewState
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }

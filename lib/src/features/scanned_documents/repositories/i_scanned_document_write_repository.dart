@@ -1,3 +1,4 @@
+import 'package:my_reviewer/src/features/scanned_documents/models/move_outcome.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
@@ -13,6 +14,12 @@ abstract interface class IScannedDocumentWriteRepository {
     required List<PendingScanPage> pages,
     String? folderId,
     MyReviewerTaskProgressCallback? onProgress,
+  });
+  // i_scanned_document_write_repository.dart: add
+  Future<MoveOutcome> moveScannedDocuments({
+    required String fromGroupId,
+    required String toGroupId,
+    required List<String> documentIds,
   });
 
   Future<void> updateScannedDocument({

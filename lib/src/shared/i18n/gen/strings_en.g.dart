@@ -76,6 +76,7 @@ class Translations$docs$en {
 	late final Translations$docs$main$en main = Translations$docs$main$en._(_root);
 	late final Translations$docs$detail$en detail = Translations$docs$detail$en._(_root);
 	late final Translations$docs$scan$en scan = Translations$docs$scan$en._(_root);
+	late final Translations$docs$move$en move = Translations$docs$move$en._(_root);
 	late final Translations$docs$transcription$en transcription = Translations$docs$transcription$en._(_root);
 }
 
@@ -274,6 +275,19 @@ class Translations$docs$scan$en {
 	late final Translations$docs$scan$save$en save = Translations$docs$scan$save$en._(_root);
 }
 
+// Path: docs.move
+class Translations$docs$move$en {
+	Translations$docs$move$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$docs$move$tooltips$en tooltips = Translations$docs$move$tooltips$en._(_root);
+	late final Translations$docs$move$sheet$en sheet = Translations$docs$move$sheet$en._(_root);
+	late final Translations$docs$move$errors$en errors = Translations$docs$move$errors$en._(_root);
+	late final Translations$docs$move$dialogs$en dialogs = Translations$docs$move$dialogs$en._(_root);
+}
+
 // Path: docs.transcription
 class Translations$docs$transcription$en {
 	Translations$docs$transcription$en._(this._root);
@@ -376,6 +390,9 @@ class Translations$common$selection$tooltips$en {
 
 	/// en: 'Deselect all items.'
 	String get deselectAll => 'Deselect all items.';
+
+	/// en: 'Move selected'
+	String get move => 'Move selected';
 }
 
 // Path: common.selection.semantics
@@ -558,6 +575,58 @@ class Translations$docs$scan$save$en {
 	// Translations
 	late final Translations$docs$scan$save$actions$en actions = Translations$docs$scan$save$actions$en._(_root);
 	late final Translations$docs$scan$save$status$en status = Translations$docs$scan$save$status$en._(_root);
+}
+
+// Path: docs.move.tooltips
+class Translations$docs$move$tooltips$en {
+	Translations$docs$move$tooltips$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Move page'
+	String get page => 'Move page';
+}
+
+// Path: docs.move.sheet
+class Translations$docs$move$sheet$en {
+	Translations$docs$move$sheet$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {Move page to…} (other) {Move {n} pages to…}'
+	String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Move page to…',
+		other: 'Move ${n} pages to…',
+	);
+
+	/// en: 'There are no other groups to move to.'
+	String get empty => 'There are no other groups to move to.';
+}
+
+// Path: docs.move.errors
+class Translations$docs$move$errors$en {
+	Translations$docs$move$errors$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'A selected page is being transcribed. Try again when it finishes.'
+	String get transcribing => 'A selected page is being transcribed. Try again when it finishes.';
+}
+
+// Path: docs.move.dialogs
+class Translations$docs$move$dialogs$en {
+	Translations$docs$move$dialogs$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$docs$move$dialogs$confirm$en confirm = Translations$docs$move$dialogs$confirm$en._(_root);
 }
 
 // Path: docs.transcription.illegible
@@ -926,6 +995,24 @@ class Translations$docs$scan$save$status$en {
 	);
 }
 
+// Path: docs.move.dialogs.confirm
+class Translations$docs$move$dialogs$confirm$en {
+	Translations$docs$move$dialogs$confirm$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Move to “{group}”?'
+	String title({required Object group}) => 'Move to “${group}”?';
+
+	/// en: '(one) {This page and its transcription move to the group. If it was the last page, the old group is deleted.} (other) {These {n} pages and their transcriptions move to the group. If no pages are left, the old group is deleted.}'
+	String message({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'This page and its transcription move to the group. If it was the last page, the old group is deleted.',
+		other: 'These ${n} pages and their transcriptions move to the group. If no pages are left, the old group is deleted.',
+	);
+}
+
 // Path: docs.transcription.illegible.confirm
 class Translations$docs$transcription$illegible$confirm$en {
 	Translations$docs$transcription$illegible$confirm$en._(this._root);
@@ -1167,6 +1254,7 @@ extension on Translations {
 			'common.selection.tooltips.deleteActive' => 'Delete selected items.',
 			'common.selection.tooltips.selectAll' => 'Select all items.',
 			'common.selection.tooltips.deselectAll' => 'Deselect all items.',
+			'common.selection.tooltips.move' => 'Move selected',
 			'common.selection.semantics.select' => 'Select this tile',
 			'common.selection.semantics.deselect' => 'Deselect this tile',
 			'common.selection.semantics.startSelecting' => 'You have entered selection mode. This tile has been selected. Please select or deselect other tiles.',
@@ -1210,6 +1298,12 @@ extension on Translations {
 			'docs.scan.save.status.saving' => ({required int total, required int current}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(total, one: 'Saving document... ${current} / ${total}', other: 'Saving documents... ${current} / ${total}', ), 
 			'docs.scan.save.status.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Document saved successfully.', other: 'Documents saved successfully.', ), 
 			'docs.scan.save.status.failed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Failed to save document.', other: 'Failed to save documents.', ), 
+			'docs.move.tooltips.page' => 'Move page',
+			'docs.move.sheet.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Move page to…', other: 'Move ${n} pages to…', ), 
+			'docs.move.sheet.empty' => 'There are no other groups to move to.',
+			'docs.move.errors.transcribing' => 'A selected page is being transcribed. Try again when it finishes.',
+			'docs.move.dialogs.confirm.title' => ({required Object group}) => 'Move to “${group}”?',
+			'docs.move.dialogs.confirm.message' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This page and its transcription move to the group. If it was the last page, the old group is deleted.', other: 'These ${n} pages and their transcriptions move to the group. If no pages are left, the old group is deleted.', ), 
 			'docs.transcription.exportFallbackTitle' => 'Transcription',
 			'docs.transcription.illegible.title' => 'Unclear word',
 			'docs.transcription.illegible.inputHint' => 'Type what it says',

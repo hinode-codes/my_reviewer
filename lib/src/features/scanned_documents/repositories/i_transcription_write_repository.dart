@@ -5,6 +5,7 @@ abstract interface class ITranscriptionWriteRepository {
     required String groupId,
     required String docId,
     required String content,
+    String? jsonlContent,
     required int timeMsToTranscribe,
     required int timeMsToRead,
     required int wordCount,
@@ -18,6 +19,7 @@ abstract interface class ITranscriptionWriteRepository {
   Future<void> updateTranscriptionContent({
     required String docId,
     required String content,
+    required String jsonlContent,
     required int timeMsToRead,
     required int wordCount,
   });

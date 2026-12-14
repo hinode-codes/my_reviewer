@@ -1,6 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
+import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_app_bar.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_page_item.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/view_image_fab.dart';
@@ -71,13 +73,28 @@ class _PageTranscriptionScreenState extends State<PageTranscriptionScreen> {
 
     final view = View.of(context);
     final direction = Directionality.of(context);
-    final name = _viewerController.docAt(index)?.name ?? '';
+    final doc = _viewerController.docAt(index);
+    final name = doc?.name ?? '';
 
     SemanticsService.sendAnnouncement(
       view,
       '$name, ${index + 1} / ${_viewerController.totalCount}',
       direction,
     );
+
+    if (doc != null) {
+      final isFullScreen = context.read<FullScreenController>().isFullScreen;
+
+      if (isFullScreen) {
+        final succeededState = context
+            .read<PageViewerTranscriptionController>()
+            .stateFor(doc.id);
+
+        if (succeededState is! PageTranscriptionSucceeded) {
+          context.read<FullScreenController>().exit();
+        }
+      }
+    }
   }
 
   @override

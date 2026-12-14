@@ -39,7 +39,7 @@ Future<void> setupLocator() async {
   commander.initCommunication();
 
   getIt.registerSingleton<ForegroundTaskCommander>(commander);
-  getIt.registerSingletonAsync<AppSettingsService>(() async {
+  getIt.registerLazySingletonAsync<AppSettingsService>(() async {
     final settings = AppSettingsService();
 
     await settings.initialize();

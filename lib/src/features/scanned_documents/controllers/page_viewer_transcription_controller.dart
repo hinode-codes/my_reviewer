@@ -9,7 +9,7 @@ import 'package:my_reviewer/src/features/scanned_documents/models/scanned_docume
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_transcription_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_text.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_builder.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/strings.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
@@ -20,6 +20,7 @@ import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.d
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
+import 'package:my_reviewer/src/shared/services/foreground_tasks/ocr_layout.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 import 'package:my_reviewer/src/shared/utils/debounce.dart';
 import 'package:my_reviewer/src/shared/utils/log.dart';
@@ -47,7 +48,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   PageViewerTranscriptionController();
 
   // Markdown is a full page of text, so keep a bounded number of them.
-  static const int _maxCachedMarkdowns = 20;
+  static const int _maxCachedJsonLs = 20;
 
   final _debouncer = Debounce(delay: const Duration(milliseconds: 500));
 
@@ -62,9 +63,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   bool _disposed = false;
   final _throttle = Throttle(interval: const Duration(milliseconds: 250));
 
-  final _markdownCache = StampedFutureCache<String>(
-    maxEntries: _maxCachedMarkdowns,
-  );
+  final _jsonlCache = StampedFutureCache<String>(maxEntries: _maxCachedJsonLs);
 
   // The three pieces of one watch generation, cancelled together.
   StreamController<void>? _refresh;
@@ -172,10 +171,10 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   /// [ITranscriptionWriteRepository], and refreshes the viewer state.
   Future<void> replaceIllegible({
     required String jobId,
-    required int index,
+    required int lineIndex,
     required String replacement,
   }) async {
-    debugMark('replaceIllegible: job=$jobId index=$index');
+    debugMark('replaceIllegible: job=$jobId lineIndex=$lineIndex');
 
     try {
       String? targetDocId;
@@ -200,16 +199,20 @@ class PageViewerTranscriptionController extends ChangeNotifier {
         return;
       }
 
-      final updatedMarkdown = IllegibleText.replaceAt(
-        currentSucceeded.markdown,
-        index,
+      final updatedJsonl = OcrSvgBuilder.replaceIllegibleAtLine(
+        currentSucceeded.content,
+        lineIndex,
         replacement,
       );
 
-      if (updatedMarkdown == currentSucceeded.markdown) {
+      if (updatedJsonl == currentSucceeded.content) {
         return;
       }
 
+      final ocrLines = parseOcrLines(updatedJsonl);
+      final updatedMarkdown = ocrLines.isEmpty
+          ? OcrSvgBuilder.extractPlainText(updatedJsonl)
+          : layoutToMarkdown(ocrLines);
       final wordCount = countWords(updatedMarkdown);
       final readingTimeMs = estimateReadTimeMs(wordCount);
       final writeRepo = getIt<ITranscriptionWriteRepository>();
@@ -218,6 +221,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
         await writeRepo.updateTranscriptionContent(
           docId: targetDocId,
           content: updatedMarkdown,
+          jsonlContent: updatedJsonl,
           timeMsToRead: readingTimeMs,
           wordCount: wordCount,
         );
@@ -226,6 +230,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
           groupId: jobEntry.groupId,
           docId: targetDocId,
           content: updatedMarkdown,
+          jsonlContent: updatedJsonl,
           timeMsToTranscribe: currentSucceeded.timeMsToTranscribe,
           timeMsToRead: readingTimeMs,
           wordCount: wordCount,
@@ -239,7 +244,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
 
       _states[targetDocId] = PageTranscriptionSucceeded(
         jobId: jobId,
-        markdown: updatedMarkdown,
+        content: updatedJsonl,
         wordCount: wordCount,
         readingTimeMs: readingTimeMs,
         timeMsToTranscribe: currentSucceeded.timeMsToTranscribe,
@@ -385,7 +390,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
 
     // Failures aren't cached, but a stale success for a file that has since
     // changed shouldn't survive a manual refresh either.
-    _markdownCache.clear();
+    _jsonlCache.clear();
 
     // Show a spinner while retrying instead of the old error.
     _states.updateAll(
@@ -411,7 +416,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     _throttle.dispose();
     _debouncer.dispose();
     _cancelWatchers();
-    _markdownCache.clear();
+    _jsonlCache.clear();
     super.dispose();
   }
 
@@ -468,18 +473,16 @@ class PageViewerTranscriptionController extends ChangeNotifier {
         try {
           return await _succeededState(job, groupId, transcription);
         } catch (err) {
-          logger.error("Failed to read markdown of job ${job.id}: $err");
+          logger.error("Failed to read transcription of job ${job.id}: $err");
 
           return PageTranscriptionLoadFailed(error: err);
         }
       case JobStatus.running:
-        final cleanedPartial = cleanStreamingOcrMarkdown(
-          job.partialOutput ?? "",
-        );
+        final rawPartial = job.partialOutput ?? '';
         return PageTranscriptionRunning(
           jobId: job.id,
-          partialOutput: cleanedPartial,
-          wordCount: countWords(cleanedPartial),
+          partialOutput: rawPartial,
+          wordCount: countWords(OcrSvgBuilder.extractPlainText(rawPartial)),
           elapsedMs: job.elapsedMs,
         );
       case JobStatus.queued
@@ -498,7 +501,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
       case JobStatus.queued when job.canResumeFromPrefill:
         return PageTranscriptionResumed(
           jobId: job.id,
-          partialOutput: cleanStreamingOcrMarkdown(job.partialOutput ?? ""),
+          partialOutput: job.partialOutput ?? '',
           elapsedMs: job.elapsedMs,
         );
       case JobStatus.queued when job.lastError == null:
@@ -509,18 +512,17 @@ class PageViewerTranscriptionController extends ChangeNotifier {
       case JobStatus.cancelled:
         return PageTranscriptionCancelled(
           jobId: job.id,
-          partialOutput: cleanStreamingOcrMarkdown(job.partialOutput ?? ""),
+          partialOutput: job.partialOutput ?? '',
           elapsedMs: job.elapsedMs,
         );
-
       case JobStatus.dead:
         return PageTranscriptionDead(
           jobId: job.id,
-          errorMessage: job.lastError ?? "",
-          partialOutput: cleanStreamingOcrMarkdown(job.partialOutput ?? ""),
+          errorMessage: job.lastError ?? '',
+          partialOutput: job.partialOutput ?? '',
         );
       default:
-        return PageTranscriptionNone();
+        return const PageTranscriptionNone();
     }
   }
 
@@ -530,12 +532,12 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     ScannedDocumentTranscriptionModel? transcription,
   ) async {
     if (transcription == null) {
-      final markdown = cleanOcrMarkdown(job.partialOutput ?? '');
-      final wordCount = countWords(markdown);
+      final raw = job.partialOutput ?? '';
+      final wordCount = countWords(OcrSvgBuilder.extractPlainText(raw));
 
       return PageTranscriptionSucceeded(
         jobId: job.id,
-        markdown: markdown,
+        content: raw,
         wordCount: wordCount,
         readingTimeMs: estimateReadTimeMs(wordCount),
         timeMsToTranscribe: job.elapsedMs,
@@ -544,29 +546,48 @@ class PageViewerTranscriptionController extends ChangeNotifier {
 
     return PageTranscriptionSucceeded(
       jobId: job.id,
-      markdown: await _markdownFor(groupId, transcription),
+      content: await _jsonlFor(groupId, job, transcription),
       wordCount: transcription.wordCount,
       readingTimeMs: transcription.timeMsToRead,
       timeMsToTranscribe: transcription.timeMsToTranscribe,
     );
   }
 
-  Future<String> _markdownFor(
+  Future<String> _jsonlFor(
     String groupId,
+    JobModel job,
     ScannedDocumentTranscriptionModel transcription,
   ) {
-    final relativePath = GroupStorageLayout.buildTranscriptionRelativePath(
+    final jsonlRelativePath = GroupStorageLayout.buildTranscriptionRelativePath(
       groupId,
       transcription.docId,
-      transcription.ext,
+      'jsonl',
     );
 
-    return _markdownCache.get(
+    return _jsonlCache.get(
       transcription.docId,
-      stamp: (transcription.updatedAt, relativePath, transcription.wordCount),
+      stamp: (
+        transcription.updatedAt,
+        jsonlRelativePath,
+        transcription.wordCount,
+      ),
       load: () async {
-        final raw = await getIt<IFileStorageService>().readText(relativePath);
-        return cleanOcrMarkdown(raw);
+        final storage = getIt<IFileStorageService>();
+        try {
+          return await storage.readText(jsonlRelativePath);
+        } catch (_) {
+          // Fallback for pre-SVG transcriptions that only have a .md file.
+          if ((job.partialOutput ?? '').trim().isNotEmpty) {
+            return job.partialOutput!;
+          }
+          final mdRelativePath =
+              GroupStorageLayout.buildTranscriptionRelativePath(
+                groupId,
+                transcription.docId,
+                transcription.ext,
+              );
+          return cleanOcrMarkdown(await storage.readText(mdRelativePath));
+        }
       },
     );
   }

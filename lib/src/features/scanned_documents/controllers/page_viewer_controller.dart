@@ -76,6 +76,17 @@ class PageViewerController extends ChangeNotifier {
 
   /// Which page is showing. Only meaningful while [status] is ready.
   int get currentIndex => _currentIndex;
+  // PageViewerController: add
+  /// Moves the window's anchor off the current page. Removing that page (a
+  /// move to another group) would otherwise leave the live query anchored on
+  /// a row that no longer exists.
+  void anchorBesideCurrent() {
+    final neighbour = _loaded[_currentIndex + 1] ?? _loaded[_currentIndex - 1];
+
+    if (neighbour != null) {
+      _watchAround(neighbour.id);
+    }
+  }
 
   /// Null when the page at [index] is outside the window.
   ScannedDocumentModel? docAt(int index) => _loaded[index];

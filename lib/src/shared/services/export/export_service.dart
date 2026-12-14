@@ -48,12 +48,13 @@ class ExportService implements IExportService {
   }
 
   Future<ExportResult> _copy(ExportPayload payload) async {
-    switch (payload) {
-      case TextExportPayload(:final text):
-        await Clipboard.setData(ClipboardData(text: text));
+    final text = switch (payload) {
+      TextExportPayload(:final text) => text,
+      SvgExportPayload(:final plainText) => plainText,
+    };
 
-        return const ExportCompleted();
-    }
+    await Clipboard.setData(ClipboardData(text: text));
+    return const ExportCompleted();
   }
 
   Future<ExportResult> _share(ExportPayload payload, Rect? shareOrigin) async {

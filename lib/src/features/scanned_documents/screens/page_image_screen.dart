@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/move_page_button.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/page_flight_shuttle.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/hero_tags.dart';
 import 'package:my_reviewer/src/routes.dart';
@@ -40,6 +41,14 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
       initialPage: _viewerController.currentIndex,
     );
     _viewerController.addListener(_syncPageController);
+
+    if (_viewerController.zoom != PageZoom.fitted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _viewerController.setZoom(PageZoom.fitted);
+        }
+      });
+    }
   }
 
   @override
@@ -50,7 +59,7 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
   }
 
   void _syncPageController() {
-    if (!_pageController.hasClients) {
+    if (!mounted || !_pageController.hasClients) {
       return;
     }
 
@@ -114,6 +123,7 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
               ),
             ],
           ),
+          actions: const [MovePageButton()],
         ),
       ),
       body: GestureDetector(

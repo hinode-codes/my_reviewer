@@ -81,8 +81,21 @@ class MainShellRouteData extends StatefulShellRouteData {
     GoRouterState state,
     StatefulNavigationShell navigationShell,
   ) {
-    return ChangeNotifierProvider<FullScreenController>(
-      create: (_) => FullScreenController(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<SettingsController>(
+          create: (_) {
+            final settings = getIt<SettingsController>();
+
+            unawaited(settings.initialize());
+
+            return settings;
+          },
+        ),
+        ChangeNotifierProvider<FullScreenController>(
+          create: (_) => FullScreenController(),
+        ),
+      ],
       child: MainPageScreen(navigationShell: navigationShell),
     );
   }
@@ -258,19 +271,6 @@ class SettingsRouteData extends GoRouteData with $SettingsRouteData {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider<SettingsController>(
-          create: (_) {
-            final settings = getIt<SettingsController>();
-
-            unawaited(settings.initialize());
-
-            return settings;
-          },
-        ),
-      ],
-      child: const SettingsScreen(),
-    );
+    return const SettingsScreen();
   }
 }

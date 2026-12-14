@@ -42,7 +42,8 @@
       "deleteInactive": "Select items to delete.",
       "deleteActive": "Delete selected items.",
       "selectAll": "Select all items.",
-      "deselectAll": "Deselect all items."
+      "deselectAll": "Deselect all items.",
+      "move": "Move selected"
     },
     "semantics": {
       "select": "Select this tile",

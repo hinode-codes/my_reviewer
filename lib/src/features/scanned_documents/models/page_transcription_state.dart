@@ -177,14 +177,14 @@ final class PageTranscriptionRunning extends PageTranscriptionState {
 final class PageTranscriptionSucceeded extends PageTranscriptionState {
   const PageTranscriptionSucceeded({
     required this.jobId,
-    required this.markdown,
+    required this.content,
     required this.wordCount,
     required this.timeMsToTranscribe,
     required this.readingTimeMs,
   });
 
   final String jobId;
-  final String markdown;
+  final String content;
   final int wordCount;
   final int readingTimeMs;
   final int timeMsToTranscribe;
@@ -192,17 +192,12 @@ final class PageTranscriptionSucceeded extends PageTranscriptionState {
   bool operator ==(Object other) =>
       other is PageTranscriptionSucceeded &&
       other.jobId == jobId &&
-      other.markdown == markdown &&
+      other.content == content &&
       other.wordCount == wordCount &&
       other.readingTimeMs == readingTimeMs &&
       other.timeMsToTranscribe == timeMsToTranscribe;
 
   @override
-  int get hashCode => Object.hash(
-    jobId,
-    markdown,
-    wordCount,
-    readingTimeMs,
-    timeMsToTranscribe,
-  );
+  int get hashCode =>
+      Object.hash(jobId, content, wordCount, readingTimeMs, timeMsToTranscribe);
 }

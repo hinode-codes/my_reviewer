@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/move_page_button.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_export_payload.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/image_aspect_ratio_cache.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_builder.dart';
 import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/ui/export/present_export.dart';
@@ -15,15 +18,25 @@ class TranscriptionAppBar extends StatelessWidget
   Future<void> _showExportSheet(
     BuildContext context,
     PageTranscriptionSucceeded state,
-  ) {
-    final doc = context.read<PageViewerController>().docAt(
-      context.read<PageViewerController>().currentIndex,
-    );
+  ) async {
+    final viewer = context.read<PageViewerController>();
+    final doc = viewer.docAt(viewer.currentIndex);
+    final palette = OcrSvgPalette.fromTheme(Theme.of(context));
+
+    final aspectRatio = doc == null
+        ? ImageAspectRatioCache.fallbackAspectRatio
+        : await ImageAspectRatioCache.resolve(viewer.absolutePathFor(doc));
+
+    if (!context.mounted) return;
 
     return presentExport(
       context,
       title: doc?.name ?? t.docs.transcription.exportFallbackTitle,
-      payload: state.toExportPayload(docName: doc?.name),
+      payload: state.toExportPayload(
+        docName: doc?.name,
+        palette: palette,
+        aspectRatio: aspectRatio,
+      ),
     );
   }
 
@@ -88,6 +101,7 @@ class TranscriptionAppBar extends StatelessWidget
             },
           ),
         ],
+        const MovePageButton(),
       ],
     );
   }

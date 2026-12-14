@@ -16,12 +16,14 @@ class SelectionAppBar<R> extends StatelessWidget
     required this._selection,
     required this._deleteTask,
     this._onDeleted,
+    this._onMove,
   });
 
   final String _title;
   final SelectableItems<Object?> _selection;
   final TaskController<R> _deleteTask;
   final ValueChanged<R>? _onDeleted;
+  final Future<void> Function(BuildContext context)? _onMove;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -39,6 +41,7 @@ class SelectionAppBar<R> extends StatelessWidget
           selection: _selection,
           deleteTask: _deleteTask,
           onDeleted: _onDeleted,
+          onMove: _onMove,
         ),
       },
     );
@@ -77,17 +80,20 @@ class _ActiveSelectionAppBar<R> extends StatelessWidget {
     required this._selection,
     required this._deleteTask,
     this._onDeleted,
+    this._onMove,
   });
 
   final SelectableItems<Object?> _selection;
   final TaskController<R> _deleteTask;
   final ValueChanged<R>? _onDeleted;
+  final Future<void> Function(BuildContext context)? _onMove;
 
   @override
   Widget build(BuildContext context) {
     final count = _selection.selectedCount;
     final total = _selection.totalCount;
     final coverage = _selection.coverage;
+    final onMove = _onMove;
 
     return AppBar(
       leading: IconButton(
@@ -116,6 +122,12 @@ class _ActiveSelectionAppBar<R> extends StatelessWidget {
           onPressed: count == 0 ? null : () => _confirmAndDelete(context),
           color: Theme.of(context).colorScheme.error,
         ),
+        if (onMove != null)
+          IconButton(
+            icon: const Icon(Icons.drive_file_move_outlined),
+            tooltip: t.common.selection.tooltips.move,
+            onPressed: count == 0 ? null : () => onMove(context),
+          ),
       ],
     );
   }

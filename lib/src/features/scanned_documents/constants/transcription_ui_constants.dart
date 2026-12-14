@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 abstract final class TranscriptionUiConstants {
   // Spacing & Padding
-  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(20, 20, 20, 96);
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(8, 8, 8, 64);
   static const EdgeInsets barPadding = EdgeInsets.symmetric(
     horizontal: 16,
     vertical: 8,
@@ -10,10 +10,16 @@ abstract final class TranscriptionUiConstants {
   static const EdgeInsets chipPadding = EdgeInsets.symmetric(
     horizontal: 10,
     vertical: 6,
-  );
+  ); // transcription_ui_constants.dart
+  /// A page may shrink to this share of the width to avoid scrolling. Above
+  /// it the side margins are cheaper than a scroll; below it the page gets
+  /// too small to read, so it fills the width and scrolls.
+  static const minFitWidthFraction = 0.85;
   static const EdgeInsets viewPadding = EdgeInsets.all(24);
   static const EdgeInsets bannerPadding = EdgeInsets.all(14);
-
+  // transcription_ui_constants.dart
+  /// Prefix of the PageStorageKey that keeps each page's scroll offset.
+  static const scrollStorageKeyPrefix = 'transcription-scroll-';
   static const double chipGap = 8;
   static const double iconTextGap = 6;
   static const double bannerRadius = 12;

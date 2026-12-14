@@ -11,7 +11,7 @@ enum AutoTranscribePolicy {
 
   /// Used when nothing is stored yet or the stored value is unknown. Matches
   /// the behaviour before this setting existed (always transcribe).
-  static const AutoTranscribePolicy fallback = AutoTranscribePolicy.enabled;
+  static const AutoTranscribePolicy fallback = AutoTranscribePolicy.disabled;
 
   /// Value shown by a switch control.
   bool get isSwitchedOn => this == AutoTranscribePolicy.enabled;

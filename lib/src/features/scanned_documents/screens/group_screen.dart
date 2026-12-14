@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_controller.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/move_outcome.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/document_grid_tile.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/grid_view.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/move_document_flow.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/controllers/selection/selectable_items.dart';
 import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
@@ -15,6 +17,35 @@ import 'package:provider/provider.dart';
 
 class GroupScreen extends StatelessWidget {
   const GroupScreen({super.key});
+
+  Future<void> _moveSelected(BuildContext context) async {
+    final controller = context.read<GroupController>();
+
+    final outcome = await MoveDocumentsFlow.run(
+      context,
+      fromGroupId: controller.groupId,
+      documentIds: [
+        for (final doc in controller.documents.selectedItems) doc.id,
+      ],
+    );
+
+    // GroupScreen._moveSelected
+    if (outcome == null || !context.mounted) {
+      return; // blocked, failed, or cancelled: selection stays so Retry works
+    }
+
+    controller.documents.exitSelectionMode();
+
+    switch (outcome) {
+      case MoveOutcome.sourceEmptied:
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) {
+          navigator.pop();
+        }
+      case MoveOutcome.sourceKept:
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +83,7 @@ class GroupScreen extends StatelessWidget {
             deleteTask: deleteTask,
             selection: selection,
             onDeleted: (outcome) => _onDeleted(context, outcome),
+            onMove: (context) => _moveSelected(context),
           ),
           floatingActionButton: const _EditFab(),
           body: DocsGridView(
