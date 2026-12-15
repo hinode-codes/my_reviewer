@@ -16,12 +16,16 @@ class SettingsController extends ChangeNotifier {
 
   AutoTranscribePolicy get autoTranscribe => _autoTranscribe;
   int get dailyGoal => _dailyGoal;
+  
+  /// How many questions each generated quiz asks the model for.
+  int get quizQuestionCount => _quizQuestionCount;
 
   Future<void> initialize() async {
     _settingsService = await getIt.getAsync();
     _autoTranscribe = _settingsService.autoTranscribePolicy;
     _dailyGoal = _settingsService.dailyGoal;
-
+    _quizQuestionCount = _settingsService.quizQuestionCount;
+ 
     if (!_disposed) {
       notifyListeners();
     }
@@ -58,6 +62,26 @@ class SettingsController extends ChangeNotifier {
     }
 
     await _settingsService.setDailyGoal(clamped);
+  }
+
+
+  Future<void> setQuizQuestionCount(int value) async {
+    final clamped = value.clamp(
+      AppSettingsService.minQuizQuestionCount,
+      AppSettingsService.maxQuizQuestionCount,
+    );
+ 
+    if (_quizQuestionCount == clamped) {
+      return;
+    }
+ 
+    _quizQuestionCount = clamped;
+ 
+    if (!_disposed) {
+      notifyListeners();
+    }
+ 
+    await _settingsService.setQuizQuestionCount(clamped);
   }
 
   @override

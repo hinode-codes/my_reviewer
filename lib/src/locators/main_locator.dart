@@ -133,5 +133,18 @@ Future<void> setupLocator() async {
 
   getIt.registerFactory<SettingsController>(() => SettingsController());
 
+  getIt.registerLazySingleton<QuizSourceInspector>(
+    () => QuizSourceInspector(
+      documentDao: getIt<ScannedDocumentDao>(),
+      transcriptionDao: getIt<ScannedDocumentTranscriptionDao>(),
+    ),
+  );
+  getIt.registerLazySingleton<IQuizJobQueue>(
+    () => QuizJobQueue(
+      jobWriteRepository: getIt<IJobWriteRepository>(),
+      commander: getIt<ForegroundTaskCommander>(),
+    ),
+  );
+
   await getIt.allReady();
 }
