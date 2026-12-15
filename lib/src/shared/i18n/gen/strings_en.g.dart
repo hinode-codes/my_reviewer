@@ -585,8 +585,8 @@ class Translations$docs$move$tooltips$en {
 
 	// Translations
 
-	/// en: 'Move page'
-	String get page => 'Move page';
+	/// en: 'Move'
+	String get page => 'Move';
 }
 
 // Path: docs.move.sheet
@@ -687,8 +687,8 @@ class Translations$docs$transcription$actions$en {
 	/// en: 'Retry Transcription'
 	String get retry => 'Retry Transcription';
 
-	/// en: 'Export or share'
-	String get export => 'Export or share';
+	/// en: 'Share'
+	String get export => 'Share';
 
 	/// en: 'Reading mode'
 	String get readingMode => 'Reading mode';
@@ -1298,7 +1298,7 @@ extension on Translations {
 			'docs.scan.save.status.saving' => ({required int total, required int current}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(total, one: 'Saving document... ${current} / ${total}', other: 'Saving documents... ${current} / ${total}', ), 
 			'docs.scan.save.status.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Document saved successfully.', other: 'Documents saved successfully.', ), 
 			'docs.scan.save.status.failed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Failed to save document.', other: 'Failed to save documents.', ), 
-			'docs.move.tooltips.page' => 'Move page',
+			'docs.move.tooltips.page' => 'Move',
 			'docs.move.sheet.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Move page to…', other: 'Move ${n} pages to…', ), 
 			'docs.move.sheet.empty' => 'There are no other groups to move to.',
 			'docs.move.errors.transcribing' => 'A selected page is being transcribed. Try again when it finishes.',
@@ -1322,7 +1322,7 @@ extension on Translations {
 			'docs.transcription.actions.start' => 'Add to Queue',
 			'docs.transcription.actions.goToQueue' => 'Go to Queue',
 			'docs.transcription.actions.retry' => 'Retry Transcription',
-			'docs.transcription.actions.export' => 'Export or share',
+			'docs.transcription.actions.export' => 'Share',
 			'docs.transcription.actions.readingMode' => 'Reading mode',
 			'docs.transcription.actions.exitReadingMode' => 'Exit reading mode',
 			'docs.transcription.actions.transcribeAgain' => 'Transcribe again',

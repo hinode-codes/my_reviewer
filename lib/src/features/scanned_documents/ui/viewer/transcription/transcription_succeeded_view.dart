@@ -10,7 +10,6 @@ import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcripti
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/markdown/illegible_correction_sheet.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_builder.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_view.dart';
-import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
@@ -156,43 +155,31 @@ class _TranscriptionSucceededViewState
     final isFullScreen = context.select<FullScreenController, bool>(
       (b) => b.isFullScreen,
     );
+    final padding = isFullScreen
+        ? TranscriptionUiConstants.readingContentPadding
+        : TranscriptionUiConstants.contentPadding;
 
     return Padding(
-      padding: TranscriptionUiConstants.contentPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: FitWidthScrollView(
+      padding: padding,
+      child: FitWidthScrollView(
+        scrollKey: PageStorageKey<String>(
+          '${TranscriptionUiConstants.scrollStorageKeyPrefix}${widget.docId}',
+        ),
+        // The button scrolls with the page instead of sitting beneath it, so it
+        // never takes height away from the page.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            OcrSvgView(
+              jsonl: widget.state.content,
+              parsedItems: parsedItems,
               aspectRatio: _aspectRatio,
-              minFillFraction: TranscriptionUiConstants.minFitWidthFraction,
-              // Per page: the viewer's bucket keeps each page's offset when you
-              // flip to the image and back.
-              scrollKey: PageStorageKey<String>(
-                '${TranscriptionUiConstants.scrollStorageKeyPrefix}${widget.docId}',
-              ),
-              child: OcrSvgView(
-                jsonl: widget.state.content,
-                parsedItems: parsedItems,
-                aspectRatio: _aspectRatio,
-                onIllegibleTap: (lineIndex) =>
-                    _onIllegibleTap(context, lineIndex),
-              ),
-            ),
-          ),
-          if (!isFullScreen) ...[
-            const SizedBox(height: AppSpacing.md),
-            SelectionContainer.disabled(
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  unawaited(transcribeAgain(context));
-                },
-                icon: const Icon(Icons.refresh_outlined),
-                label: Text(t.docs.transcription.actions.transcribeAgain),
-              ),
+              onIllegibleTap: (lineIndex) =>
+                  _onIllegibleTap(context, lineIndex),
             ),
           ],
-        ],
+        ),
       ),
     );
   }

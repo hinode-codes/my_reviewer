@@ -21,6 +21,7 @@ class MainPageScreen extends StatelessWidget {
       bottomNavigationBar: hideBottomNav
           ? null
           : NavigationBar(
+              elevation: 2,
               selectedIndex: navigationShell.currentIndex,
               destinations: [
                 NavigationDestination(

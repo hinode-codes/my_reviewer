@@ -2,7 +2,14 @@ import 'package:flutter/widgets.dart';
 
 abstract final class TranscriptionUiConstants {
   // Spacing & Padding
-  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(8, 8, 8, 64);
+  static const EdgeInsets contentPadding = EdgeInsets.fromLTRB(4, 4, 4, 24);
+
+  static const EdgeInsets readingContentPadding = EdgeInsets.fromLTRB(
+    2,
+    2,
+    2,
+    12,
+  );
   static const EdgeInsets barPadding = EdgeInsets.symmetric(
     horizontal: 16,
     vertical: 8,

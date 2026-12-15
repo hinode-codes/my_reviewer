@@ -70,6 +70,14 @@ class _InactiveSelectionAppBar extends StatelessWidget {
           color: Theme.of(context).colorScheme.error,
           tooltip: t.common.selection.tooltips.deleteInactive,
         ),
+        IconButton(
+          onPressed: _selection.items.isEmpty
+              ? null
+              : _selection.enterSelectionMode,
+          color: Theme.of(context).colorScheme.error,
+          icon: const Icon(Icons.drive_file_move_outlined),
+          tooltip: t.common.selection.tooltips.move,
+        ),
       ],
     );
   }

@@ -1,9 +1,6 @@
-place ai selection controller in settings controller
-
-no need to provision:
-
-the one that will integrate is the foreground ocr task
-
-just plain background downloader, no verification needed because it's a trusted source and just a one-time download.
-
-no initializer, no provisioner, only in foreground task.
+questions - the bank; everything else points at it
+decks - title, origin, cover, optional source group
+deck_questions - deckId, questionId, position (many-to-many)
+attempts - one run of a deck in one mode
+attempt_answers - one row per answered question in an attempt
+question_categories- optional; or a nullable text column to start

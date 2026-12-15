@@ -110,7 +110,7 @@
   },
   "move": {
     "tooltips": {
-      "page": "Move page"
+      "page": "Move"
     },
     "sheet": {
       "title(plural)": {
@@ -158,7 +158,7 @@
       "start": "Add to Queue",
       "goToQueue": "Go to Queue",
       "retry": "Retry Transcription",
-      "export": "Export or share",
+      "export": "Share",
       "readingMode": "Reading mode",
       "exitReadingMode": "Exit reading mode",
       "transcribeAgain": "Transcribe again"

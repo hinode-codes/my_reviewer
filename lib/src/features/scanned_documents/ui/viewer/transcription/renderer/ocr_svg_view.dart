@@ -43,7 +43,12 @@ class OcrSvgView extends StatelessWidget {
       palette: palette,
       aspectRatio: safeAspect,
       includeBackground: false,
+      cropToContent: !showStreamingCursor,
     );
+
+    final layoutByLine = {
+      for (final entry in layout.textLayouts) entry.item.lineIndex: entry,
+    };
 
     final illegibleItems = onIllegibleTap == null
         ? const <OcrSvgItem>[]
@@ -53,27 +58,29 @@ class OcrSvgView extends StatelessWidget {
     final enableSelection = selectable && !showStreamingCursor;
 
     Widget content = AspectRatio(
-      aspectRatio: safeAspect,
+      aspectRatio: layout.aspectRatio,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
-          final height = constraints.maxHeight;
           final scale = width / layout.viewWidth;
 
           return Stack(
             fit: StackFit.expand,
             children: [
-              // 1. Visual vector rendering
+              // 1. Visual vector rendering (cropped viewBox)
               SvgPicture.string(layout.svgString, fit: BoxFit.fill),
 
-              // 2. Transparent text layer aligned to the exact SVG baselines
+              // 2. Transparent text layer aligned to the cropped viewBox
               if (enableSelection)
                 for (final entry in layout.textLayouts)
                   Positioned(
-                    left: entry.item.xmin * scale,
+                    left: (entry.x - layout.viewMinX) * scale,
                     top: math.max(
                       0.0,
-                      (entry.baselineY - entry.fontSize * 0.85) * scale,
+                      (entry.baselineY -
+                              layout.viewMinY -
+                              entry.fontSize * 0.85) *
+                          scale,
                     ),
                     width: math.max(4.0, entry.boxWidth * scale),
                     height: math.max(4.0, entry.fontSize * 1.15 * scale),
@@ -95,41 +102,28 @@ class OcrSvgView extends StatelessWidget {
 
               // 3. Interactive [illegible] hitboxes (excluded from text selection)
               for (final item in illegibleItems)
-                Positioned(
-                  left: (item.xmin / 1000.0) * width,
-                  top: (item.ymin / 1000.0) * height,
-                  width: ((item.xmax - item.xmin) / 1000.0) * width,
-                  height: ((item.ymax - item.ymin) / 1000.0) * height,
-                  child: SelectionContainer.disabled(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => onIllegibleTap!(item.lineIndex),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.error
-                                .withValues(alpha: 0.45),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                _illegibleHitbox(
+                  context,
+                  item: item,
+                  left: layoutByLine[item.lineIndex]?.x ?? item.xmin,
+                  layout: layout,
+                  scale: scale,
                 ),
 
               // 4. Streaming cursor
               if (lastItem != null)
                 Positioned(
                   left: math.min(
-                    (lastItem.xmax / 1000.0) * width + 2,
+                    (lastItem.xmax - layout.viewMinX) * scale + 2,
                     width - 4,
                   ),
-                  top: (lastItem.ymin / 1000.0) * height,
+                  top:
+                      (lastItem.ymin * layout.yScale - layout.viewMinY) * scale,
                   child: SelectionContainer.disabled(
                     child: StreamingCursor(
                       height: math.max(
                         12.0,
-                        ((lastItem.ymax - lastItem.ymin) / 1000.0) * height,
+                        (lastItem.ymax - lastItem.ymin) * layout.yScale * scale,
                       ),
                     ),
                   ),
@@ -145,5 +139,35 @@ class OcrSvgView extends StatelessWidget {
     }
 
     return content;
+  }
+
+  Widget _illegibleHitbox(
+    BuildContext context, {
+    required OcrSvgItem item,
+    required double left,
+    required OcrSvgLayout layout,
+    required double scale,
+  }) {
+    return Positioned(
+      left: (left - layout.viewMinX) * scale,
+      top: (item.ymin * layout.yScale - layout.viewMinY) * scale,
+      width: math.max(0.0, item.xmax - left) * scale,
+      height: (item.ymax - item.ymin) * layout.yScale * scale,
+      child: SelectionContainer.disabled(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onIllegibleTap!(item.lineIndex),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.error
+                    .withValues(alpha: 0.45),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

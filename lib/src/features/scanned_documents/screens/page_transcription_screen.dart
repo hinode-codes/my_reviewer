@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/transcription_action_bar.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_app_bar.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/transcription_page_item.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/components/view_image_fab.dart';
 import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/ui/full_screen_scope.dart';
@@ -111,8 +111,11 @@ class _PageTranscriptionScreenState extends State<PageTranscriptionScreen> {
       bucket: context.read<PageStorageBucket>(),
       child: FullScreenScope(
         child: Scaffold(
-          appBar: isFullScreen ? null : TranscriptionAppBar(),
-          floatingActionButton: isFullScreen ? null : const ViewImageFab(),
+          // Reading mode hides both bars, so the page gets the whole screen.
+          appBar: isFullScreen ? null : const TranscriptionAppBar(),
+          bottomNavigationBar: isFullScreen
+              ? null
+              : const TranscriptionActionBar(),
           body: Stack(
             children: [
               PageView.builder(

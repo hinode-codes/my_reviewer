@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/move_page_button.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/move_page_action.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/page_action_bar.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/view_transcription_action.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/page_flight_shuttle.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/hero_tags.dart';
-import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/models/zoom.dart';
 import 'package:my_reviewer/src/shared/ui/fading_chrome.dart';
@@ -92,18 +93,27 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
     context.select<PageViewerController, int>((c) => c.loadedRevision);
 
     final currentDoc = _viewerController.docAt(currentIndex);
+    final scrim = colorScheme.scrim.withValues(
+      alpha: DocsUiConstants.viewerChromeScrimAlpha,
+    );
 
     return Scaffold(
       backgroundColor: colorScheme.scrim,
       extendBodyBehindAppBar: true,
-      floatingActionButton: FadingChrome(
+      extendBody: true,
+      // Same fade as the app bar, so tapping the image hides both.
+      bottomNavigationBar: FadingChrome(
         visibility: _chrome,
-        child: const _ViewTranscriptionFab(),
+        child: PageActionBar(
+          backgroundColor: scrim,
+          foregroundColor: colorScheme.onPrimary,
+          actions: const [MovePageAction(), ViewTranscriptionAction()],
+        ),
       ),
       appBar: FadingAppBar(
         visibility: _chrome,
         child: AppBar(
-          backgroundColor: colorScheme.scrim.withValues(alpha: 0.35),
+          backgroundColor: scrim,
           foregroundColor: colorScheme.onPrimary,
           elevation: 0,
           title: Column(
@@ -123,7 +133,6 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
               ),
             ],
           ),
-          actions: const [MovePageButton()],
         ),
       ),
       body: GestureDetector(
@@ -175,41 +184,6 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
           },
         ),
       ),
-    );
-  }
-}
-
-class _ViewTranscriptionFab extends StatelessWidget {
-  const _ViewTranscriptionFab();
-
-  @override
-  Widget build(BuildContext context) {
-    final routeTarget = context.select<PageViewerController, (String, String)?>(
-      (c) {
-        final doc = c.docAt(c.currentIndex);
-        return doc == null ? null : (doc.groupId, doc.id);
-      },
-    );
-
-    return FloatingActionButton.extended(
-      icon: const Icon(Icons.text_fields_outlined),
-      label: Text(t.docs.transcription.actions.view),
-      tooltip: t.docs.transcription.actions.view,
-      // Disabled until the current page is loaded, since the route needs
-      // its id.
-      onPressed: routeTarget == null
-          ? null
-          : () {
-              DocsPageViewerTranscriptionRouteData(
-                groupId: routeTarget.$1,
-                docId: routeTarget.$2,
-                $extra: context
-                    .read<PageViewerController>()
-                    .loaded
-                    .values
-                    .toList(),
-              ).go(context);
-            },
     );
   }
 }
