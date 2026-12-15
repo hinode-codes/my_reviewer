@@ -1,0 +1,1 @@
+enum QuizSubmitStatus { idle, submitting, submitted, failed }

@@ -1,5 +1,8 @@
 {
   "main": {
     "title": "@:common.navigation.learn"
+  },
+  "generate": {
+    "questionCountHint": "Change this in Settings."
   }
 }

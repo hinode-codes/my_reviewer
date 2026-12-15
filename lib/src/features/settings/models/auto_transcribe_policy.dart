@@ -17,6 +17,6 @@ enum AutoTranscribePolicy {
   bool get isSwitchedOn => this == AutoTranscribePolicy.enabled;
 
   /// Policy for a switch control's new value.
-  static AutoTranscribePolicy fromSwitch({required bool isOn}) =>
-      isOn ? AutoTranscribePolicy.enabled : AutoTranscribePolicy.disabled;
+  static AutoTranscribePolicy fromSwitch({required bool isAutoTranscribeOn}) =>
+      isAutoTranscribeOn ? AutoTranscribePolicy.enabled : AutoTranscribePolicy.disabled;
 }

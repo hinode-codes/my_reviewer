@@ -24,6 +24,17 @@
       "section": "Transcription",
       "title": "Auto-transcribe new documents",
       "description": "Start transcribing as soon as a scan is saved"
+    },
+    "learn": {
+      "section": "Learn",
+      "dailyGoal": {
+        "title": "Daily goal",
+        "description": "Questions to answer each day"
+      },
+      "quizQuestionCount": {
+        "title": "Questions per generated quiz",
+        "description": "How many questions are written each time"
+      }
     }
   }
 }

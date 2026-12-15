@@ -1,38 +1,63 @@
-// utils/streak_calculator.dart
-import 'dart:math' as math;
-
-import 'package:my_reviewer/src/features/learn/db/quiz_db_constants.dart';
-
-typedef StreakSummary = ({int current, int longest});
+import "dart:ui";
+import "package:my_reviewer/src/features/learn/db/quiz_db_constants.dart";
 
 abstract final class StreakCalculator {
-  /// [activeDays] are `yyyy-MM-dd`, any order. The current streak stays
-  /// alive through today until the day ends: it counts if the last active
-  /// day is today or yesterday.
-  static StreakSummary compute(
-    Iterable<String> activeDays, {
-    required String today,
+  /// Calculates current and all-time best streaks from `yyyy-MM-dd` active
+  /// days (newest first, as returned by [QuizActivityRepository.watchActiveDays]).
+  static StreakSummary calculate(
+    List<String> activeDaysDesc, {
+    String? today,
   }) {
-    final days = {for (final d in activeDays) QuizDay.parse(d)}.toList()
-      ..sort();
-
-    if (days.isEmpty) {
-      return (current: 0, longest: 0);
+    if (activeDaysDesc.isEmpty) {
+      return StreakSummary.empty;
     }
 
+    final resolvedToday = today ?? QuizDay.today();
+    final yesterday = QuizDay.addDays(resolvedToday, -1);
+
+    // Deduplicate and sort descending in case caller passes unsorted input.
+    final uniqueDesc = activeDaysDesc.toSet().toList()
+      ..sort((a, b) => b.compareTo(a));
+
+    final practisedToday = uniqueDesc.first == resolvedToday;
+
+    // Best streak across all recorded history.
+    var bestStreak = 1;
     var run = 1;
-    var longest = 1;
-    for (var i = 1; i < days.length; i++) {
-      run = days[i].difference(days[i - 1]) == const Duration(days: 1)
-          ? run + 1
-          : 1;
-      longest = math.max(longest, run);
+    for (var i = 1; i < uniqueDesc.length; i++) {
+      final expectedPrev = QuizDay.addDays(uniqueDesc[i - 1], -1);
+      if (uniqueDesc[i] == expectedPrev) {
+        run++;
+        if (run > bestStreak) bestStreak = run;
+      } else {
+        run = 1;
+      }
     }
 
-    // `run` now ends at the last active day.
-    final daysSinceActive = QuizDay.parse(today).difference(days.last).inDays;
-    final isAlive = daysSinceActive <= 1;
+    // Current streak is alive if the latest active day is today or yesterday.
+    final latest = uniqueDesc.first;
+    if (latest != resolvedToday && latest != yesterday) {
+      return StreakSummary(
+        currentStreak: 0,
+        bestStreak: bestStreak,
+        practisedToday: false,
+      );
+    }
 
-    return (current: isAlive ? run : 0, longest: longest);
+    var currentStreak = 1;
+    for (var i = 1; i < uniqueDesc.length; i++) {
+      final expectedPrev = QuizDay.addDays(uniqueDesc[i - 1], -1);
+      if (uniqueDesc[i] == expectedPrev) {
+        currentStreak++;
+      } else {
+        break;
+      }
+    }
+
+    return StreakSummary(
+      currentStreak: currentStreak,
+      bestStreak: bestStreak,
+      practisedToday: practisedToday,
+    );
   }
 }
