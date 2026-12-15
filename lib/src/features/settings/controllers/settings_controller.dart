@@ -10,14 +10,17 @@ class SettingsController extends ChangeNotifier {
   late final AppSettingsService _settingsService;
 
   AutoTranscribePolicy _autoTranscribe = AutoTranscribePolicy.fallback;
+  int _dailyGoal = AppSettingsService.defaultDailyGoal;
 
   bool _disposed = false;
 
   AutoTranscribePolicy get autoTranscribe => _autoTranscribe;
+  int get dailyGoal => _dailyGoal;
 
   Future<void> initialize() async {
     _settingsService = await getIt.getAsync();
     _autoTranscribe = _settingsService.autoTranscribePolicy;
+    _dailyGoal = _settingsService.dailyGoal;
 
     if (!_disposed) {
       notifyListeners();
@@ -36,6 +39,25 @@ class SettingsController extends ChangeNotifier {
     }
 
     await _settingsService.setAutoTranscribePolicy(value);
+  }
+
+  Future<void> setDailyGoal(int value) async {
+    final clamped = value.clamp(
+      AppSettingsService.minDailyGoal,
+      AppSettingsService.maxDailyGoal,
+    );
+
+    if (_dailyGoal == clamped) {
+      return;
+    }
+
+    _dailyGoal = clamped;
+
+    if (!_disposed) {
+      notifyListeners();
+    }
+
+    await _settingsService.setDailyGoal(clamped);
   }
 
   @override

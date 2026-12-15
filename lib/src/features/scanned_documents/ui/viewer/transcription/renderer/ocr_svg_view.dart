@@ -43,7 +43,7 @@ class OcrSvgView extends StatelessWidget {
       palette: palette,
       aspectRatio: safeAspect,
       includeBackground: false,
-      cropToContent: !showStreamingCursor,
+      cropToContent: true,
     );
 
     final layoutByLine = {
@@ -55,6 +55,9 @@ class OcrSvgView extends StatelessWidget {
         : items.where((item) => item.hasIllegible).toList(growable: false);
 
     final lastItem = showStreamingCursor ? items.last : null;
+    final lastLaidOut = lastItem != null
+        ? layoutByLine[lastItem.lineIndex]
+        : null;
     final enableSelection = selectable && !showStreamingCursor;
 
     Widget content = AspectRatio(
@@ -66,46 +69,22 @@ class OcrSvgView extends StatelessWidget {
 
           return Stack(
             fit: StackFit.expand,
+            clipBehavior: Clip.none,
             children: [
               // 1. Visual vector rendering (cropped viewBox)
               SvgPicture.string(layout.svgString, fit: BoxFit.fill),
 
-              // 2. Transparent text layer aligned to the cropped viewBox
+              // 2. Baseline-locked selectable text layer aligned 1:1 with SVG glyphs
               if (enableSelection)
                 for (final entry in layout.textLayouts)
-                  Positioned(
-                    left: (entry.x - layout.viewMinX) * scale,
-                    top: math.max(
-                      0.0,
-                      (entry.baselineY -
-                              layout.viewMinY -
-                              entry.fontSize * 0.85) *
-                          scale,
-                    ),
-                    width: math.max(4.0, entry.boxWidth * scale),
-                    height: math.max(4.0, entry.fontSize * 1.15 * scale),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        entry.item.text!.trim(),
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontSize: entry.fontSize * scale,
-                          color: Colors.transparent,
-                          height: 1.0,
-                        ),
-                      ),
-                    ),
-                  ),
+                  _selectableTextSlot(entry, layout, scale),
 
               // 3. Interactive [illegible] hitboxes (excluded from text selection)
               for (final item in illegibleItems)
                 _illegibleHitbox(
                   context,
                   item: item,
-                  left: layoutByLine[item.lineIndex]?.x ?? item.xmin,
+                  laidOut: layoutByLine[item.lineIndex],
                   layout: layout,
                   scale: scale,
                 ),
@@ -114,16 +93,30 @@ class OcrSvgView extends StatelessWidget {
               if (lastItem != null)
                 Positioned(
                   left: math.min(
-                    (lastItem.xmax - layout.viewMinX) * scale + 2,
+                    ((lastLaidOut != null
+                                    ? lastLaidOut.x + lastLaidOut.boxWidth
+                                    : lastItem.xmax) -
+                                layout.viewMinX) *
+                            scale +
+                        2,
                     width - 4,
                   ),
                   top:
-                      (lastItem.ymin * layout.yScale - layout.viewMinY) * scale,
+                      ((lastLaidOut != null
+                              ? lastLaidOut.baselineY -
+                                    lastLaidOut.fontSize * 0.84
+                              : lastItem.ymin * layout.yScale) -
+                          layout.viewMinY) *
+                      scale,
                   child: SelectionContainer.disabled(
                     child: StreamingCursor(
                       height: math.max(
                         12.0,
-                        (lastItem.ymax - lastItem.ymin) * layout.yScale * scale,
+                        (lastLaidOut != null
+                                ? lastLaidOut.fontSize * 1.12
+                                : (lastItem.ymax - lastItem.ymin) *
+                                      layout.yScale) *
+                            scale,
                       ),
                     ),
                   ),
@@ -134,6 +127,10 @@ class OcrSvgView extends StatelessWidget {
       ),
     );
 
+    if (enableSelection) {
+      content = SelectionArea(child: content);
+    }
+
     if (muted) {
       content = Opacity(opacity: 0.6, child: content);
     }
@@ -141,18 +138,72 @@ class OcrSvgView extends StatelessWidget {
     return content;
   }
 
+  Widget _selectableTextSlot(
+    OcrSvgLaidOutText entry,
+    OcrSvgLayout layout,
+    double scale,
+  ) {
+    final fontPx = math.max(4.0, entry.fontSize * scale);
+    final baselineOffsetPx = fontPx * 0.80;
+    final leftPx = (entry.x - layout.viewMinX) * scale;
+    final baselinePy = (entry.baselineY - layout.viewMinY) * scale;
+
+    Widget textWidget = Text(
+      entry.item.text!.trim(),
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.visible,
+      style: TextStyle(
+        fontFamily: 'sans-serif',
+        fontSize: fontPx,
+        height: 1.0,
+        color: const Color(0x01000000),
+      ),
+    );
+
+    if (entry.constrainWidth) {
+      textWidget = SizedBox(
+        width: math.max(4.0, entry.boxWidth * scale),
+        child: FittedBox(
+          fit: BoxFit.fill,
+          alignment: Alignment.centerLeft,
+          child: textWidget,
+        ),
+      );
+    }
+
+    return Positioned(
+      left: leftPx,
+      top: baselinePy - baselineOffsetPx,
+      child: Baseline(
+        baseline: baselineOffsetPx,
+        baselineType: TextBaseline.alphabetic,
+        child: textWidget,
+      ),
+    );
+  }
+
   Widget _illegibleHitbox(
     BuildContext context, {
     required OcrSvgItem item,
-    required double left,
+    required OcrSvgLaidOutText? laidOut,
     required OcrSvgLayout layout,
     required double scale,
   }) {
+    final left = laidOut?.x ?? item.xmin;
+    final topY = laidOut != null
+        ? (laidOut.baselineY - laidOut.fontSize * 0.85)
+        : item.ymin * layout.yScale;
+    final boxW = laidOut?.boxWidth ?? math.max(0.0, item.xmax - left);
+    final boxH = laidOut != null
+        ? laidOut.fontSize * 1.15
+        : (item.ymax - item.ymin) * layout.yScale;
+
     return Positioned(
       left: (left - layout.viewMinX) * scale,
-      top: (item.ymin * layout.yScale - layout.viewMinY) * scale,
-      width: math.max(0.0, item.xmax - left) * scale,
-      height: (item.ymax - item.ymin) * layout.yScale * scale,
+      top: (topY - layout.viewMinY) * scale,
+      width: boxW * scale,
+      height: boxH * scale,
       child: SelectionContainer.disabled(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,

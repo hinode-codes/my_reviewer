@@ -12,6 +12,8 @@ class OcrSvgItem {
     required this.xmax,
     this.text,
     this.kind,
+    this.size,
+    this.continuation = false,
     this.highlighted = false,
     this.strikethrough = false,
     this.uncertain = false,
@@ -25,6 +27,8 @@ class OcrSvgItem {
   final double xmax;
   final String? text;
   final String? kind; // 'bracket' | 'underline' | 'circle' | 'rule'
+  final String? size; // 'lg' | 'sm' | null (normal)
+  final bool continuation;
   final bool highlighted;
   final bool strikethrough;
   final bool uncertain;
@@ -41,6 +45,11 @@ class OcrSvgLaidOutText {
     required this.fontSize,
     required this.baselineY,
     required this.boxWidth,
+    required this.hitLeft,
+    required this.hitTop,
+    required this.hitRight,
+    required this.hitBottom,
+    this.constrainWidth = false,
   });
 
   final OcrSvgItem item;
@@ -54,8 +63,17 @@ class OcrSvgLaidOutText {
   /// Baseline Y in viewBox units.
   final double baselineY;
 
-  /// Bounding box width in viewBox units (right edge minus [x]).
+  /// Rendered text width in viewBox units.
   final double boxWidth;
+
+  /// Non-overlapping selection/touch bounds in viewBox units.
+  final double hitLeft;
+  final double hitTop;
+  final double hitRight;
+  final double hitBottom;
+
+  /// Whether SVG constrained this text horizontally via `textLength`.
+  final bool constrainWidth;
 }
 
 class OcrSvgLayout {
@@ -84,6 +102,8 @@ class OcrSvgPalette {
   const OcrSvgPalette({
     required this.background,
     required this.defaultInk,
+    required this.tableGridInk,
+    required this.tableGridOpacity,
     required this.red,
     required this.blue,
     required this.green,
@@ -96,9 +116,12 @@ class OcrSvgPalette {
 
   factory OcrSvgPalette.fromTheme(ThemeData theme) {
     final isDark = theme.brightness == Brightness.dark;
+    final defaultInk = _toHex(theme.colorScheme.onSurface);
     return OcrSvgPalette(
       background: _toHex(theme.colorScheme.surface),
-      defaultInk: _toHex(theme.colorScheme.onSurface),
+      defaultInk: defaultInk,
+      tableGridInk: defaultInk,
+      tableGridOpacity: isDark ? 0.26 : 0.22,
       red: isDark ? '#EF5350' : '#C62828',
       blue: isDark ? '#42A5F5' : '#1565C0',
       green: isDark ? '#66BB6A' : '#2E7D32',
@@ -112,6 +135,8 @@ class OcrSvgPalette {
 
   final String background;
   final String defaultInk;
+  final String tableGridInk;
+  final double tableGridOpacity;
   final String red;
   final String blue;
   final String green;
@@ -142,15 +167,22 @@ class OcrSvgBuilder {
   static const double _fullWidth = 1000.0;
 
   /// Padding around the ink bounding box in `0..1000` normalized units.
-  static const double _cropPadding = 16.0;
+  static const double _cropPadding = 22.0;
 
-  /// Lines whose left edges are within this many units (of 1000) are treated
-  /// as one left-aligned column.
-  static const double _leftSnapThreshold = 22.0;
+  /// Vertically proximate items in the same column whose left edges are within
+  /// this threshold (of 1000) snap to a shared left edge without shifting
+  /// items across columns or collapsing intentional indentation.
+  static const double _leftSnapThreshold = 16.0;
+
+  /// Minimum horizontal gap (in `0..1000` viewBox units) enforced between any
+  /// two distinct items on the same row so glyphs never collide.
+  static const double _minHorizontalGap = 14.0;
 
   static final RegExp _invalidXmlChars = RegExp(
     r'[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]',
   );
+
+  static final RegExp _hasDigit = RegExp(r'\d');
 
   static List<OcrSvgItem> parseItems(String jsonl) {
     if (jsonl.isEmpty) return const [];
@@ -183,6 +215,8 @@ class OcrSvgBuilder {
             xmax: math.max(xA, xB),
             text: decoded['t'] as String?,
             kind: decoded['k'] as String?,
+            size: decoded['z'] as String?,
+            continuation: decoded['cont'] == 1,
             highlighted: decoded['h'] == 1,
             strikethrough: decoded['s'] == 1,
             uncertain: decoded['u'] == 1,
@@ -224,43 +258,9 @@ class OcrSvgBuilder {
     final fullHeight = _fullWidth / safeAspect;
     final yScale = fullHeight / 1000.0;
 
-    // 1. Compute the tight ink bounding box across all items + padding.
-    var cropMinX = 0.0;
-    var cropMinY = 0.0;
-    var cropMaxX = 1000.0;
-    var cropMaxY = 1000.0;
-
-    if (cropToContent && items.isNotEmpty) {
-      var minX = double.infinity;
-      var minY = double.infinity;
-      var maxX = double.negativeInfinity;
-      var maxY = double.negativeInfinity;
-
-      for (final item in items) {
-        if (item.xmin < minX) minX = item.xmin;
-        if (item.ymin < minY) minY = item.ymin;
-        if (item.xmax > maxX) maxX = item.xmax;
-        if (item.ymax > maxY) maxY = item.ymax;
-      }
-
-      if (minX.isFinite && maxX > minX && minY.isFinite && maxY > minY) {
-        cropMinX = (minX - _cropPadding).clamp(0.0, 1000.0);
-        cropMaxX = (maxX + _cropPadding).clamp(0.0, 1000.0);
-        cropMinY = (minY - _cropPadding).clamp(0.0, 1000.0);
-        cropMaxY = (maxY + _cropPadding).clamp(0.0, 1000.0);
-      }
-    }
-
-    final xSpan = math.max(10.0, cropMaxX - cropMinX);
-    final ySpan = math.max(10.0, cropMaxY - cropMinY);
-    final croppedAspect = (xSpan / ySpan) * safeAspect;
-
-    final viewMinX = cropMinX;
-    final viewMinY = cropMinY * yScale;
-    final viewWidth = xSpan;
-    final viewHeight = ySpan * yScale;
-
-    // 2. Compute page median line height and draft text layouts.
+    // 1. Compute page median line height and normalize every text item to a
+    //    consistent base font size (honoring explicit `"z"` tiers or true
+    //    multi-line callouts like `MG`).
     final textItems = items
         .where((e) => e.text != null && e.text!.trim().isNotEmpty)
         .toList(growable: false);
@@ -274,6 +274,8 @@ class OcrSvgBuilder {
         ? 24.0
         : rawHeights[rawHeights.length ~/ 2];
 
+    final baseFontSize = (medianH * 0.74).clamp(11.0, 26.0);
+
     final draftLayouts = <_DraftTextLayout>[];
     for (final item in textItems) {
       final text = item.text!.trim();
@@ -282,18 +284,18 @@ class OcrSvgBuilder {
       final rawH = math.max(4.0, y2 - y1);
       final w = math.max(4.0, item.xmax - item.xmin);
 
-      final effectiveH = (rawH >= medianH * 0.65 && rawH <= medianH * 1.45)
-          ? rawH.clamp(medianH * 0.88, medianH * 1.12)
-          : rawH;
+      final isLarge =
+          item.size == 'lg' || (rawH > medianH * 1.75 && text.length <= 6);
+      final isSmall = item.size == 'sm' || rawH < medianH * 0.45;
 
-      final heightBound = effectiveH * 0.76;
+      final targetFont = isLarge
+          ? (baseFontSize * 1.32).clamp(12.0, 36.0)
+          : isSmall
+          ? (baseFontSize * 0.84).clamp(9.0, 22.0)
+          : baseFontSize;
+
+      final effectiveH = isLarge ? rawH : medianH;
       final widthEm = _estimateWidthEm(text);
-      final estimatedWidth = widthEm * heightBound;
-      final overflowsWidth = estimatedWidth > w;
-      final fontSize = overflowsWidth
-          ? (w / widthEm).clamp(3.0, heightBound)
-          : heightBound.clamp(3.0, 72.0);
-
       final baselineY = y2 - (effectiveH * 0.20);
 
       draftLayouts.add(
@@ -303,96 +305,379 @@ class OcrSvgBuilder {
           y1: y1,
           y2: y2,
           boxWidth: w,
-          fontSize: fontSize,
+          heightBound: targetFont,
+          fontSize: targetFont,
           baselineY: baselineY,
-          constrainWidth: overflowsWidth,
+          constrainWidth: false,
           estimatedWidthEm: widthEm,
         ),
       );
     }
 
-    // 3. Snap segments on the same handwritten line onto one shared baseline.
-    final sortedByBaseline = [...draftLayouts]
-      ..sort((a, b) => a.baselineY.compareTo(b.baselineY));
-    final snapThreshold = medianH * 0.32;
+    // 2. Faithful, slope-aware row clustering directly from bounding boxes.
+    //    Groups side-by-side items on the same visual line—including tilted
+    //    3-column rows (`Dextrose powder` | `Glucose / grape sugar` | `Used as
+    //    nutritional supplement`) and wide left-to-right sloped table pairs
+    //    (`Alprazolam` -> `0.25 mg`)—without merging stacked column entries.
+    final sortedByY = [...draftLayouts]
+      ..sort((a, b) {
+        final cmp = a.centerY.compareTo(b.centerY);
+        return cmp != 0 ? cmp : a.x.compareTo(b.x);
+      });
 
     final rows = <List<_DraftTextLayout>>[];
-    var clusterStart = 0;
-    while (clusterStart < sortedByBaseline.length) {
-      final anchorY = sortedByBaseline[clusterStart].baselineY;
-      var clusterEnd = clusterStart + 1;
-      var sumY = anchorY;
+    final assigned = List<bool>.filled(sortedByY.length, false);
 
-      while (clusterEnd < sortedByBaseline.length &&
-          (sortedByBaseline[clusterEnd].baselineY - anchorY).abs() <=
-              snapThreshold) {
-        sumY += sortedByBaseline[clusterEnd].baselineY;
-        clusterEnd++;
-      }
+    for (var i = 0; i < sortedByY.length; i++) {
+      if (assigned[i]) continue;
+      assigned[i] = true;
 
-      final sharedBaseline = sumY / (clusterEnd - clusterStart);
-      final row = <_DraftTextLayout>[];
-      for (var i = clusterStart; i < clusterEnd; i++) {
-        sortedByBaseline[i].baselineY = sharedBaseline;
-        row.add(sortedByBaseline[i]);
-      }
-      row.sort((a, b) => a.x.compareTo(b.x));
-      rows.add(row);
-      clusterStart = clusterEnd;
-    }
+      final row = <_DraftTextLayout>[sortedByY[i]];
 
-    // 4. Snap left edges of aligned columns (paragraphs, lists, table cells).
-    final sortedByX = [...draftLayouts]..sort((a, b) => a.x.compareTo(b.x));
-    var groupStart = 0;
-    while (groupStart < sortedByX.length) {
-      final anchorX = sortedByX[groupStart].x;
-      var groupEnd = groupStart + 1;
+      for (var j = i + 1; j < sortedByY.length; j++) {
+        if (assigned[j]) continue;
+        final cand = sortedByY[j];
 
-      while (groupEnd < sortedByX.length &&
-          sortedByX[groupEnd].x - anchorX <= _leftSnapThreshold) {
-        groupEnd++;
-      }
+        final lowestRowY = row.map((e) => e.centerY).reduce(math.max);
+        if (cand.centerY - lowestRowY > medianH * 1.38) break;
 
-      if (groupEnd - groupStart > 1) {
-        final sharedX = sortedByX[groupStart + (groupEnd - groupStart) ~/ 2].x;
-        for (var i = groupStart; i < groupEnd; i++) {
-          final entry = sortedByX[i];
-          entry.x = sharedX;
-          entry.boxWidth = math.max(4.0, entry.item.xmax - sharedX);
+        // Stacked items in the same column overlap horizontally -> separate rows.
+        final overlapsHorizontally = row.any((existing) {
+          final overlap =
+              math.min(existing.item.xmax, cand.item.xmax) -
+              math.max(existing.item.xmin, cand.item.xmin);
+          return overlap > 4.0;
+        });
+        if (overlapsHorizontally) continue;
+
+        var nearest = row.first;
+        var minDx = double.infinity;
+        for (final existing in row) {
+          final dx = cand.x >= existing.item.xmax
+              ? cand.x - existing.item.xmax
+              : existing.x >= cand.item.xmax
+              ? existing.x - cand.item.xmax
+              : 0.0;
+          if (dx < minDx) {
+            minDx = dx;
+            nearest = existing;
+          }
         }
+        if (!minDx.isFinite) minDx = 0.0;
+
+        final candW = cand.item.xmax - cand.item.xmin;
+        final nearestW = nearest.item.xmax - nearest.item.xmin;
+        final isLeftToRightWideHop =
+            cand.x > nearest.item.xmax &&
+            minDx >= 200.0 &&
+            candW <= 420.0 &&
+            nearestW <= 420.0;
+
+        final maxLocalDelta = isLeftToRightWideHop
+            ? medianH * 1.35
+            : minDx >= 60.0
+            ? medianH * 0.78
+            : medianH * 0.45;
+        final localDelta = (cand.centerY - nearest.centerY).abs();
+
+        final minRowY = row.map((e) => e.centerY).reduce(math.min);
+        final projectedSpanDelta =
+            math.max(lowestRowY, cand.centerY) -
+            math.min(minRowY, cand.centerY);
+
+        if (localDelta > maxLocalDelta || projectedSpanDelta > medianH * 1.55) {
+          continue;
+        }
+
+        // Guard 1: do not pull `cand` into this row if another unassigned item
+        // in `cand`'s column sits closer in Y to `nearest` than `cand` does.
+        var blockedByCloserInSameCol = false;
+        for (var k = i + 1; k < j; k++) {
+          if (assigned[k]) continue;
+          final mid = sortedByY[k];
+          final hOverlap =
+              math.min(mid.item.xmax, cand.item.xmax) -
+              math.max(mid.item.xmin, cand.item.xmin);
+          if (hOverlap > 4.0 &&
+              (mid.centerY - nearest.centerY).abs() < localDelta) {
+            blockedByCloserInSameCol = true;
+            break;
+          }
+        }
+        if (blockedByCloserInSameCol) continue;
+
+        // Guard 2: if `cand` has an unassigned horizontal peer in another
+        // column that is significantly closer to `cand` in Y than `cand` is
+        // to `nearest`, leave `cand` with its own horizontal peer.
+        var belongsToNextRowPeer = false;
+        for (var k = i + 1; k < sortedByY.length; k++) {
+          if (k == j || assigned[k]) continue;
+          final peer = sortedByY[k];
+          final peerHOverlapWithCand =
+              math.min(peer.item.xmax, cand.item.xmax) -
+              math.max(peer.item.xmin, cand.item.xmin);
+          if (peerHOverlapWithCand > 4.0) continue;
+
+          final peerDyToCand = (peer.centerY - cand.centerY).abs();
+          if (peerDyToCand > medianH * 0.45) continue;
+
+          if (peerDyToCand + medianH * 0.25 < localDelta) {
+            final isGentleDownwardTilt =
+                cand.x > peer.x &&
+                cand.centerY < peer.centerY - medianH * 0.08 &&
+                localDelta <= medianH * 0.78;
+            if (!isGentleDownwardTilt) {
+              belongsToNextRowPeer = true;
+              break;
+            }
+          }
+        }
+        if (belongsToNextRowPeer) continue;
+
+        assigned[j] = true;
+        row.add(cand);
       }
 
-      groupStart = groupEnd;
+      row.sort((a, b) => a.x.compareTo(b.x));
+      final sharedBaseline =
+          row.map((e) => e.baselineY).reduce((a, b) => a + b) / row.length;
+      final sharedY1 = row.map((e) => e.y1).reduce(math.min);
+      final sharedY2 = row.map((e) => e.y2).reduce(math.max);
+      for (final item in row) {
+        item.baselineY = sharedBaseline;
+        item.y1 = sharedY1;
+        item.y2 = sharedY2;
+      }
+      rows.add(row);
     }
 
-    // 5. Align borderless multi-column tables and synthesize a header rule if
-    //    no explicit horizontal rule already separates the table header.
-    final syntheticRules = _alignTablesAndSynthesizeHeaderRules(
-      rows: rows,
-      existingItems: items,
-      yScale: yScale,
-      medianH: medianH,
-    );
-
-    // 6. Prevent horizontal collisions between adjacent segments on the same row.
+    // 3. Initial horizontal fit on each row so adjacent cells never collide.
     for (final row in rows) {
-      row.sort((a, b) => a.x.compareTo(b.x));
-      for (var i = 1; i < row.length; i++) {
-        final prev = row[i - 1];
+      for (var i = 0; i < row.length; i++) {
         final curr = row[i];
-        final prevRight = prev.x + prev.renderedWidth;
-        if (curr.x < prevRight + 4.0) {
-          final maxRight = math.max(curr.item.xmax, prevRight + 12.0);
-          curr.x = prevRight + 4.0;
-          curr.boxWidth = math.max(4.0, maxRight - curr.x);
-          if (curr.estimatedWidthEm * curr.fontSize > curr.boxWidth) {
+        final naturalW = curr.estimatedWidthEm * curr.heightBound;
+        final rightLimit = (i + 1 < row.length)
+            ? math.max(curr.x + curr.boxWidth, row[i + 1].x - _minHorizontalGap)
+            : math.max(curr.x + curr.boxWidth, 990.0);
+        final availableW = math.max(4.0, rightLimit - curr.x);
+
+        if (naturalW <= availableW) {
+          curr.fontSize = curr.heightBound;
+          curr.boxWidth = naturalW;
+          curr.constrainWidth = false;
+        } else {
+          final fittedFont = (availableW / curr.estimatedWidthEm).clamp(
+            3.0,
+            curr.heightBound,
+          );
+          curr.fontSize = fittedFont;
+          final fittedW = curr.estimatedWidthEm * fittedFont;
+          if (fittedW <= availableW + 0.5) {
+            curr.boxWidth = fittedW;
+            curr.constrainWidth = false;
+          } else {
+            curr.boxWidth = availableW;
             curr.constrainWidth = true;
           }
         }
       }
     }
 
-    // 7. Emit SVG: background -> clamped highlights -> marks -> text.
+    final laidOutMarks = [
+      for (final item in items)
+        if (item.isMark)
+          _LaidOutMark(
+            item: item,
+            x1: item.xmin,
+            x2: item.xmax,
+            y1: item.ymin * yScale,
+            y2: item.ymax * yScale,
+          ),
+    ];
+
+    // 4. Gently smooth left-edge hand-jitter within `<= 16` units across
+    //    vertically proximate items in the same column without ever moving an
+    //    item across columns or altering font sizes.
+    _snapLocalColumnLeftEdges(
+      rows: rows,
+      laidOutMarks: laidOutMarks,
+      medianH: medianH,
+    );
+
+    // 5. Tidy drawn `"k": "rule"` endpoints so horizontal rules in the same
+    //    ruled block share aligned left & right edges.
+    _tidyDrawnRules(laidOutMarks: laidOutMarks, medianH: medianH);
+
+    // 6. Draw faithful table grid lines in open whitespace channels between
+    //    columns and between rows WITHOUT altering any cell's x or fontSize.
+    final syntheticRules = _drawFaithfulTableLines(
+      rows: rows,
+      laidOutMarks: laidOutMarks,
+      yScale: yScale,
+      medianH: medianH,
+    );
+
+    // 7. Mandatory vertical & horizontal non-overlap pass across all rows and
+    //    rules so nothing ever overlaps or collides.
+    final allMarks = [...laidOutMarks, ...syntheticRules];
+    _enforceVerticalNonOverlap(
+      rows: rows,
+      marks: allMarks,
+      minVerticalGap: medianH * 0.16,
+    );
+
+    for (final row in rows) {
+      row.sort((a, b) => a.x.compareTo(b.x));
+      for (var i = 0; i < row.length; i++) {
+        final curr = row[i];
+        if (i > 0) {
+          final prev = row[i - 1];
+          final prevRight = prev.x + prev.renderedWidth;
+          final minGap = prev.item.kind == 'circle' ? 16.0 : _minHorizontalGap;
+          if (curr.x < prevRight + minGap) {
+            curr.x = prevRight + minGap;
+          }
+        }
+
+        final nextLimit = (i + 1 < row.length)
+            ? math.max(curr.x + 12.0, row[i + 1].x - _minHorizontalGap)
+            : 990.0;
+        final maxW = math.max(4.0, nextLimit - curr.x);
+
+        if (curr.renderedWidth > maxW) {
+          final fittedFont = (maxW / curr.estimatedWidthEm).clamp(
+            3.0,
+            curr.fontSize,
+          );
+          curr.fontSize = fittedFont;
+          final fittedW = curr.estimatedWidthEm * fittedFont;
+          if (fittedW <= maxW + 0.5) {
+            curr.boxWidth = fittedW;
+            curr.constrainWidth = false;
+          } else {
+            curr.boxWidth = maxW;
+            curr.constrainWidth = true;
+          }
+        } else if (!curr.constrainWidth) {
+          curr.boxWidth = curr.renderedWidth;
+        }
+      }
+    }
+
+    // 8. Compute the tight ink bounding box after layout.
+    var viewMinX = 0.0;
+    var viewMinY = 0.0;
+    var viewMaxX = 1000.0;
+    var viewMaxY = fullHeight;
+
+    if (cropToContent && (draftLayouts.isNotEmpty || allMarks.isNotEmpty)) {
+      var minX = double.infinity;
+      var minY = double.infinity;
+      var maxX = double.negativeInfinity;
+      var maxY = double.negativeInfinity;
+
+      for (final entry in draftLayouts) {
+        final top = entry.baselineY - entry.fontSize * 0.92;
+        final bottom = entry.baselineY + entry.fontSize * 0.35;
+        final right = entry.x + entry.renderedWidth;
+        if (entry.x < minX) minX = entry.x;
+        if (top < minY) minY = top;
+        if (right > maxX) maxX = right;
+        if (bottom > maxY) maxY = bottom;
+      }
+
+      for (final mark in allMarks) {
+        if (mark.x1 < minX) minX = mark.x1;
+        if (mark.y1 < minY) minY = mark.y1;
+        if (mark.x2 > maxX) maxX = mark.x2;
+        if (mark.y2 > maxY) maxY = mark.y2;
+      }
+
+      if (minX.isFinite && maxX > minX && minY.isFinite && maxY > minY) {
+        final padY = _cropPadding * yScale;
+        viewMinX = math.max(0.0, minX - _cropPadding);
+        viewMaxX = math.min(1000.0, maxX + _cropPadding);
+        viewMinY = math.max(0.0, minY - padY);
+        viewMaxY = maxY + padY;
+      }
+    }
+
+    final viewWidth = math.max(10.0, viewMaxX - viewMinX);
+    final viewHeight = math.max(10.0, viewMaxY - viewMinY);
+    final croppedAspect = (viewWidth / (viewHeight / yScale)) * safeAspect;
+
+    final layoutByLine = {
+      for (final entry in draftLayouts) entry.item.lineIndex: entry,
+    };
+
+    // 9. Compute non-overlapping full-slot selection hitboxes for every row &
+    //    cell in reading order so touch/drag text selection has zero dead gaps.
+    rows.sort((a, b) => a.first.baselineY.compareTo(b.first.baselineY));
+    final rowTops = <double>[];
+    final rowBottoms = <double>[];
+    for (var r = 0; r < rows.length; r++) {
+      final row = rows[r];
+      final glyphTop = row
+          .map((c) => c.baselineY - c.fontSize * 0.88)
+          .reduce(math.min);
+      final glyphBottom = row
+          .map((c) => c.baselineY + c.fontSize * 0.30)
+          .reduce(math.max);
+
+      final topBound = r == 0
+          ? math.max(viewMinY, glyphTop - medianH * 0.35)
+          : (rows[r - 1]
+                        .map((c) => c.baselineY + c.fontSize * 0.30)
+                        .reduce(math.max) +
+                    glyphTop) /
+                2;
+      final bottomBound = r + 1 == rows.length
+          ? math.min(viewMaxY, glyphBottom + medianH * 0.35)
+          : (glyphBottom +
+                    rows[r + 1]
+                        .map((c) => c.baselineY - c.fontSize * 0.88)
+                        .reduce(math.min)) /
+                2;
+
+      rowTops.add(math.min(glyphTop, topBound));
+      rowBottoms.add(math.max(glyphBottom, bottomBound));
+    }
+
+    final textLayouts = <OcrSvgLaidOutText>[];
+    for (var r = 0; r < rows.length; r++) {
+      final row = rows[r];
+      row.sort((a, b) => a.x.compareTo(b.x));
+      final hitTop = rowTops[r];
+      final hitBottom = rowBottoms[r];
+
+      for (var i = 0; i < row.length; i++) {
+        final entry = row[i];
+        final renderedW = entry.renderedWidth;
+        final hitLeft = i == 0
+            ? math.max(viewMinX, entry.x - 10.0)
+            : (row[i - 1].x + row[i - 1].renderedWidth + entry.x) / 2;
+        final hitRight = i + 1 == row.length
+            ? math.min(viewMaxX, entry.x + renderedW + 10.0)
+            : (entry.x + renderedW + row[i + 1].x) / 2;
+
+        textLayouts.add(
+          OcrSvgLaidOutText(
+            item: entry.item,
+            x: entry.x,
+            fontSize: entry.fontSize,
+            baselineY: entry.baselineY,
+            boxWidth: renderedW,
+            hitLeft: math.min(entry.x, hitLeft),
+            hitTop: hitTop,
+            hitRight: math.max(entry.x + renderedW, hitRight),
+            hitBottom: hitBottom,
+            constrainWidth: entry.constrainWidth,
+          ),
+        );
+      }
+    }
+
+    // 10. Emit SVG: background -> highlights -> marks -> text.
     final out = StringBuffer()
       ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
       ..writeln(
@@ -409,8 +694,6 @@ class OcrSvgBuilder {
       );
     }
 
-    // Highlights clamped to the actual laid-out text bounds so loose OCR boxes
-    // never flood empty space.
     for (final entry in draftLayouts) {
       if (!entry.item.highlighted) continue;
       final renderedW = entry.renderedWidth;
@@ -425,14 +708,21 @@ class OcrSvgBuilder {
       );
     }
 
-    // Drawn marks + synthesized table header rules
-    for (final item in [...items, ...syntheticRules]) {
-      if (!item.isMark) continue;
-      final ink = palette.resolveInk(item.color);
-      final x1 = item.xmin;
-      final x2 = item.xmax;
-      final y1 = item.ymin * yScale;
-      final y2 = item.ymax * yScale;
+    for (final mark in allMarks) {
+      final item = mark.item;
+      final isTableRule =
+          mark.isSyntheticTableRule ||
+          (item.kind == 'rule' && item.color == null);
+      final ink = isTableRule
+          ? palette.tableGridInk
+          : palette.resolveInk(item.color);
+      final opacityAttr = isTableRule
+          ? ' stroke-opacity="${palette.tableGridOpacity}"'
+          : '';
+      final x1 = mark.x1;
+      final x2 = mark.x2;
+      final y1 = mark.y1;
+      final y2 = mark.y2;
       final w = math.max(2.0, x2 - x1);
       final h = math.max(2.0, y2 - y1);
 
@@ -445,10 +735,22 @@ class OcrSvgBuilder {
             'stroke="$ink" stroke-width="${_f(strokeW)}" stroke-linecap="round"/>',
           );
         case 'circle':
-          final rx = math.min(w, h) * 0.35;
+          final laidText = layoutByLine[item.lineIndex];
+          final cx = laidText != null
+              ? laidText.x + laidText.renderedWidth / 2
+              : (x1 + x2) / 2;
+          final cy = laidText != null
+              ? laidText.baselineY - laidText.fontSize * 0.34
+              : (y1 + y2) / 2;
+          final r = laidText != null
+              ? math.max(
+                  (laidText.fontSize * 0.64).clamp(6.0, 12.0),
+                  laidText.renderedWidth * 0.56 + 2.0,
+                )
+              : (math.min(w, h) / 2).clamp(6.0, 13.0);
           out.writeln(
-            '<rect x="${_f(x1)}" y="${_f(y1)}" width="${_f(w)}" height="${_f(h)}" '
-            'rx="${_f(rx)}" fill="none" stroke="$ink" stroke-width="2.4"/>',
+            '<circle cx="${_f(cx)}" cy="${_f(cy)}" r="${_f(r)}" '
+            'fill="none" stroke="$ink" stroke-width="1.6"/>',
           );
         case 'bracket':
           final midX = (x1 + x2) / 2;
@@ -462,41 +764,45 @@ class OcrSvgBuilder {
           );
         case 'rule':
           final isHorizontal = w >= h;
-          final strokeW = (isHorizontal ? h : w).clamp(1.2, 3.0);
+          final strokeW = mark.isSyntheticTableRule
+              ? 1.0
+              : (isHorizontal ? h : w).clamp(1.0, 1.8);
 
           if (isHorizontal) {
             final midY = (y1 + y2) / 2;
             out.writeln(
               '<line x1="${_f(x1)}" y1="${_f(midY)}" x2="${_f(x2)}" y2="${_f(midY)}" '
-              'stroke="$ink" stroke-width="${_f(strokeW)}" stroke-linecap="round"/>',
+              'stroke="$ink"$opacityAttr stroke-width="${_f(strokeW)}" stroke-linecap="round"/>',
             );
           } else {
             final midX = (x1 + x2) / 2;
             out.writeln(
               '<line x1="${_f(midX)}" y1="${_f(y1)}" x2="${_f(midX)}" y2="${_f(y2)}" '
-              'stroke="$ink" stroke-width="${_f(strokeW)}" stroke-linecap="round"/>',
+              'stroke="$ink"$opacityAttr stroke-width="${_f(strokeW)}" stroke-linecap="round"/>',
             );
           }
       }
     }
 
-    // Text in original document order (no dashed underline on `uncertain` so
-    // it cannot be mistaken for a document underline).
-    final textLayouts = <OcrSvgLaidOutText>[];
-    for (final entry in draftLayouts) {
+    final orderedLayouts = [for (final row in rows) ...row];
+    for (final entry in orderedLayouts) {
       final item = entry.item;
       final ink = item.hasIllegible
           ? palette.illegibleBadge
           : palette.resolveInk(item.color);
 
-      final textLengthAttr = entry.constrainWidth
-          ? ' textLength="${_f(entry.boxWidth)}" lengthAdjust="spacingAndGlyphs"'
+      final renderedW = entry.renderedWidth;
+      final isCircledDigit = item.kind == 'circle' && entry.text.length <= 2;
+      final textX = isCircledDigit ? entry.x + renderedW / 2 : entry.x;
+      final anchorAttr = isCircledDigit ? ' text-anchor="middle"' : '';
+      final textLengthAttr = (!isCircledDigit && entry.constrainWidth)
+          ? ' textLength="${_f(renderedW)}" lengthAdjust="spacingAndGlyphs"'
           : '';
 
       out.writeln(
-        '<text x="${_f(entry.x)}" y="${_f(entry.baselineY)}" '
+        '<text x="${_f(textX)}" y="${_f(entry.baselineY)}" '
         'fill="$ink" font-size="${_f(entry.fontSize)}" '
-        'font-family="sans-serif"$textLengthAttr'
+        'font-family="sans-serif"$anchorAttr$textLengthAttr'
         '${item.hasIllegible ? ' font-style="italic"' : ''}>'
         '${_escapeXml(entry.text)}</text>',
       );
@@ -505,20 +811,10 @@ class OcrSvgBuilder {
         final midY = (entry.y1 + entry.y2) / 2;
         out.writeln(
           '<line x1="${_f(entry.x)}" y1="${_f(midY)}" '
-          'x2="${_f(item.xmax)}" y2="${_f(midY)}" '
+          'x2="${_f(entry.x + renderedW)}" y2="${_f(midY)}" '
           'stroke="$ink" stroke-width="2.2" stroke-linecap="round"/>',
         );
       }
-
-      textLayouts.add(
-        OcrSvgLaidOutText(
-          item: item,
-          x: entry.x,
-          fontSize: entry.fontSize,
-          baselineY: entry.baselineY,
-          boxWidth: entry.boxWidth,
-        ),
-      );
     }
 
     out.writeln('</svg>');
@@ -535,25 +831,34 @@ class OcrSvgBuilder {
     );
   }
 
-  /// Detects contiguous multi-column table regions (including borderless tables),
-  /// ignores section banner rows that bridge across columns, snaps cells in each
-  /// column (including centered headers) to the column's left edge, and emits a
-  /// horizontal header rule if missing.
-  static List<OcrSvgItem> _alignTablesAndSynthesizeHeaderRules({
+  /// Draws clean horizontal row dividers and vertical column dividers for
+  /// multi-column tables while keeping every text cell's `x` and `fontSize`
+  /// 100% faithful to its bounding box.
+  static List<_LaidOutMark> _drawFaithfulTableLines({
     required List<List<_DraftTextLayout>> rows,
-    required List<OcrSvgItem> existingItems,
+    required List<_LaidOutMark> laidOutMarks,
     required double yScale,
     required double medianH,
   }) {
-    final synthetic = <OcrSvgItem>[];
-    const minColGap = 35.0;
+    final synthetic = <_LaidOutMark>[];
+    if (rows.length < 2) return synthetic;
 
     bool isMultiColumnRow(List<_DraftTextLayout> row) {
       if (row.length < 2) return false;
+      if (row.any((c) => c.item.highlighted)) return false;
+
+      var separatedPairs = 0;
       for (var i = 1; i < row.length; i++) {
-        if (row[i].x - row[i - 1].item.xmax >= minColGap) {
-          return true;
+        final gap = row[i].x - (row[i - 1].x + row[i - 1].renderedWidth);
+        if (gap >= 24.0) {
+          separatedPairs++;
         }
+      }
+      if (separatedPairs >= 2) return true;
+      if (separatedPairs == 1) {
+        final gap = row[1].x - (row[0].x + row[0].renderedWidth);
+        if (gap >= 36.0) return true;
+        return gap >= _minHorizontalGap && row[0].renderedWidth >= 180.0;
       }
       return false;
     }
@@ -565,155 +870,280 @@ class OcrSvgBuilder {
         continue;
       }
 
-      final blockStart = r;
+      var blockMinX = rows[r].map((c) => c.x).reduce(math.min);
+      var blockMaxX = rows[r]
+          .map((c) => c.x + c.renderedWidth)
+          .reduce(math.max);
+
+      var blockStart = r;
       var blockEnd = r + 1;
       while (blockEnd < rows.length) {
+        final nextRow = rows[blockEnd];
+        if (nextRow.any((c) => c.item.highlighted)) break;
+
         final prevBottom = rows[blockEnd - 1].map((e) => e.y2).reduce(math.max);
-        final nextTop = rows[blockEnd].map((e) => e.y1).reduce(math.min);
-        if (nextTop - prevBottom > medianH * 2.4) break;
-        if (!isMultiColumnRow(rows[blockEnd]) && rows[blockEnd].length > 1) {
+        final nextTop = nextRow.map((e) => e.y1).reduce(math.min);
+        if (nextTop - prevBottom > medianH * 2.2) break;
+
+        final rowMinX = nextRow.map((c) => c.x).reduce(math.min);
+        final rowMaxX = nextRow
+            .map((c) => c.x + c.renderedWidth)
+            .reduce(math.max);
+        final rowSpan = rowMaxX - rowMinX;
+        final hasWideProseCell = nextRow.any((c) => c.renderedWidth > 430.0);
+        if (hasWideProseCell ||
+            (nextRow.length == 1 && rowSpan > (blockMaxX - blockMinX) * 0.72)) {
           break;
+        }
+
+        if (rowMaxX < blockMinX - 25.0 || rowMinX > blockMaxX + 25.0) {
+          break;
+        }
+
+        if (isMultiColumnRow(nextRow)) {
+          blockMinX = math.min(blockMinX, rowMinX);
+          blockMaxX = math.max(blockMaxX, rowMaxX);
         }
         blockEnd++;
       }
 
       final tableRows = rows.sublist(blockStart, blockEnd);
-      if (tableRows.where(isMultiColumnRow).length >= 2) {
-        // Build column horizontal bands from body rows first (rows after row 0)
-        // so a centered section banner at row 0 cannot skew column boundaries.
-        final seedRows = tableRows.length > 2
-            ? tableRows.sublist(1)
-            : tableRows;
-        final seedCells = [for (final row in seedRows) ...row]
-          ..sort((a, b) => a.x.compareTo(b.x));
+      if (tableRows.where(isMultiColumnRow).length < 2) {
+        r = blockEnd;
+        continue;
+      }
 
-        final columns = <List<_DraftTextLayout>>[];
-        for (final cell in seedCells) {
-          List<_DraftTextLayout>? matchedCol;
-          for (final col in columns) {
-            final colMinX = col.map((c) => c.x).reduce(math.min);
-            final colMaxX = col.map((c) => c.item.xmax).reduce(math.max);
-            final cellCenter = (cell.x + cell.item.xmax) / 2;
-            final insideBand =
-                cellCenter >= colMinX - 15.0 && cellCenter <= colMaxX + 15.0;
-            final leftAligned = (cell.x - colMinX).abs() <= 35.0;
-            if (insideBand || leftAligned) {
-              matchedCol = col;
-              break;
-            }
-          }
-          if (matchedCol != null) {
-            matchedCol.add(cell);
+      // 1. Find open vertical whitespace channels across ALL cells in the table
+      //    block without ever moving any text cell. Merging overlapping cell
+      //    ink intervals guarantees no vertical line ever crosses a glyph.
+      final allIntervals = [
+        for (final row in tableRows)
+          for (final cell in row)
+            (left: cell.x, right: cell.x + cell.renderedWidth),
+      ]..sort((a, b) => a.left.compareTo(b.left));
+
+      final mergedEnvelopes = <({double left, double right})>[];
+      for (final interval in allIntervals) {
+        if (mergedEnvelopes.isEmpty) {
+          mergedEnvelopes.add(interval);
+        } else {
+          final last = mergedEnvelopes.last;
+          if (interval.left <= last.right + 16.0) {
+            mergedEnvelopes[mergedEnvelopes.length - 1] = (
+              left: last.left,
+              right: math.max(last.right, interval.right),
+            );
           } else {
-            columns.add([cell]);
+            mergedEnvelopes.add(interval);
           }
         }
+      }
 
-        // Only keep real columns that contain at least 2 cells.
-        final validCols = columns.where((c) => c.length >= 2).toList();
-        if (validCols.length >= 2) {
-          // Check whether row 0's cells each fit cleanly into a distinct
-          // column (column headers) vs. bridging across columns (section banner).
-          var headerRowIdx = 0;
-          if (tableRows.length > 2) {
-            final firstRow = tableRows.first;
-            final matchedColIndices = <int>{};
-            var allFitCleanly = true;
+      final tableMinX = math.max(0.0, mergedEnvelopes.first.left - 8.0);
+      final tableMaxX = math.min(1000.0, mergedEnvelopes.last.right + 10.0);
+      final leftEdgeThreshold = mergedEnvelopes.first.right + 12.0;
 
-            for (final cell in firstRow) {
-              final cellCenter = (cell.x + cell.item.xmax) / 2;
-              var matchCount = 0;
-              var matchedIdx = -1;
-              for (var cIdx = 0; cIdx < validCols.length; cIdx++) {
-                final colMinX = validCols[cIdx]
-                    .map((c) => c.x)
-                    .reduce(math.min);
-                final colMaxX = validCols[cIdx]
-                    .map((c) => c.item.xmax)
-                    .reduce(math.max);
-                final overlaps = cell.x <= colMaxX && cell.item.xmax >= colMinX;
-                final centerInBand =
-                    cellCenter >= colMinX - 20.0 &&
-                    cellCenter <= colMaxX + 20.0;
-                if (overlaps && centerInBand) {
-                  matchCount++;
-                  matchedIdx = cIdx;
-                }
-              }
-              if (matchCount == 1) {
-                matchedColIndices.add(matchedIdx);
-              } else {
-                allFitCleanly = false;
-                break;
-              }
-            }
+      // 2. Identify record-starting rows and add subtle vertical breathing room
+      //    so horizontal rules sit cleanly in open air between rows.
+      final firstRowHasDigits = tableRows.first.any(
+        (c) => _hasDigit.hasMatch(c.text),
+      );
+      final hasHeaderRow =
+          isMultiColumnRow(tableRows.first) &&
+          !firstRowHasDigits &&
+          tableRows.first.first.x <= leftEdgeThreshold;
 
-            if (allFitCleanly && matchedColIndices.length >= 2) {
-              for (final cell in firstRow) {
-                final cellCenter = (cell.x + cell.item.xmax) / 2;
-                for (final col in validCols) {
-                  final colMinX = col.map((c) => c.x).reduce(math.min);
-                  final colMaxX = col.map((c) => c.item.xmax).reduce(math.max);
-                  if (cellCenter >= colMinX - 20.0 &&
-                      cellCenter <= colMaxX + 20.0) {
-                    col.add(cell);
-                    break;
-                  }
-                }
-              }
-            } else {
-              // Row 0 is a section banner above the table; row 1 is the header.
-              headerRowIdx = 1;
+      bool rowIntervalsOverlap(
+        List<_DraftTextLayout> a,
+        List<_DraftTextLayout> b,
+      ) {
+        for (final ca in a) {
+          final aLeft = ca.x;
+          final aRight = ca.x + ca.renderedWidth;
+          for (final cb in b) {
+            final bLeft = cb.x;
+            final bRight = cb.x + cb.renderedWidth;
+            if (math.min(aRight, bRight) - math.max(aLeft, bLeft) > 8.0) {
+              return true;
             }
           }
+        }
+        return false;
+      }
 
-          // Snap every cell in each column (including centered headers) to the
-          // left-biased median (25th percentile) so body left edges win over
-          // indented/centered headers.
-          for (final col in validCols) {
-            final sortedXs = [for (final c in col) c.x]..sort();
-            final targetX = sortedXs[sortedXs.length ~/ 4];
-            for (final c in col) {
-              c.x = targetX;
-              c.boxWidth = math.max(4.0, c.item.xmax - targetX);
+      final recordStartIndices = <int>[
+        if (hasHeaderRow && tableRows.length > 1) 1,
+      ];
+      final scanStart = hasHeaderRow ? 2 : 1;
+      for (var i = scanStart; i < tableRows.length; i++) {
+        final currRow = tableRows[i];
+        final prevRow = tableRows[i - 1];
+        if (currRow.any((c) => c.item.continuation)) continue;
+
+        final startsInLeftCol = currRow.first.x <= leftEdgeThreshold;
+        if (startsInLeftCol) {
+          final firstWord = currRow.first.text;
+          final startsLowercase =
+              firstWord.isNotEmpty &&
+              firstWord[0].toLowerCase() == firstWord[0] &&
+              firstWord[0].toUpperCase() != firstWord[0];
+          if (!startsLowercase) {
+            recordStartIndices.add(i);
+          }
+        } else if (rowIntervalsOverlap(currRow, prevRow)) {
+          recordStartIndices.add(i);
+        }
+      }
+
+      final tableOrigTopY = tableRows.first.map((c) => c.y1).reduce(math.min);
+      final tableOrigBottomY = tableRows.last.map((c) => c.y2).reduce(math.max);
+      final origRowBounds = [
+        for (final row in tableRows)
+          (
+            y1: row.map((c) => c.y1).reduce(math.min),
+            y2: row.map((c) => c.y2).reduce(math.max),
+          ),
+      ];
+
+      final rowShifts = List<double>.filled(tableRows.length, 0.0);
+      var cumShiftY = 0.0;
+      for (var i = 0; i < tableRows.length; i++) {
+        if (hasHeaderRow && i == 1) {
+          cumShiftY += medianH * 0.24;
+        } else if (i >= 1 && recordStartIndices.contains(i)) {
+          cumShiftY += medianH * 0.16;
+        }
+        rowShifts[i] = cumShiftY;
+        if (cumShiftY > 0) {
+          for (final cell in tableRows[i]) {
+            cell.shiftY(cumShiftY);
+          }
+        }
+      }
+
+      final postTableShiftY = cumShiftY + medianH * 0.20;
+      for (var after = blockEnd; after < rows.length; after++) {
+        for (final cell in rows[after]) {
+          cell.shiftY(postTableShiftY);
+        }
+      }
+
+      for (final mark in laidOutMarks) {
+        final markMidY = (mark.y1 + mark.y2) / 2;
+        if (mark.y1 >= tableOrigBottomY - 2.0) {
+          mark.y1 += postTableShiftY;
+          mark.y2 += postTableShiftY;
+        } else if (mark.y2 > tableOrigTopY - 2.0) {
+          var bestRow = 0;
+          var bestDist = double.infinity;
+          for (var i = 0; i < origRowBounds.length; i++) {
+            final b = origRowBounds[i];
+            final dist = markMidY < b.y1
+                ? b.y1 - markMidY
+                : markMidY > b.y2
+                ? markMidY - b.y2
+                : 0.0;
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestRow = i;
             }
           }
+          final delta = rowShifts[bestRow];
+          mark.y1 += delta;
+          mark.y2 += delta;
+        }
+      }
 
-          // Draw a horizontal header separator beneath the column-header row
-          // if none already exists.
-          if (headerRowIdx + 1 < tableRows.length) {
-            final headerRow = tableRows[headerRowIdx];
-            final nextRow = tableRows[headerRowIdx + 1];
-            final headerBottomY = headerRow.map((c) => c.y2).reduce(math.max);
-            final nextTopY = nextRow.map((c) => c.y1).reduce(math.min);
-            final ruleY = ((headerBottomY + nextTopY) / 2) / yScale;
+      final tableTopY = tableRows.first.map((c) => c.y1).reduce(math.min) - 4.0;
+      final tableBottomY =
+          tableRows.last.map((c) => c.y2).reduce(math.max) + medianH * 0.18;
 
-            final tableCells = [for (final col in validCols) ...col];
-            final tableMinX = tableCells.map((c) => c.x).reduce(math.min);
-            final tableMaxX = tableCells
-                .map((c) => c.item.xmax)
-                .reduce(math.max);
+      // Align existing drawn horizontal rules inside this table to [tableMinX, tableMaxX]
+      // so drawn rules and grid lines share exact endpoints.
+      for (final mark in laidOutMarks) {
+        if (mark.item.kind != 'rule') continue;
+        final isHorizontal = (mark.x2 - mark.x1) > (mark.y2 - mark.y1);
+        if (!isHorizontal) continue;
+        final midY = (mark.y1 + mark.y2) / 2;
+        if (midY >= tableTopY - medianH * 0.5 &&
+            midY <= tableBottomY + medianH * 0.5) {
+          mark.x1 = tableMinX;
+          mark.x2 = tableMaxX;
+        }
+      }
 
-            final hasExistingRule = existingItems.any(
-              (it) =>
-                  it.kind == 'rule' &&
-                  (it.xmax - it.xmin) > (it.ymax - it.ymin) &&
-                  (it.ymin - ruleY).abs() <= (medianH / yScale),
-            );
+      bool hasHorizontalRuleNear(double y) => laidOutMarks.any(
+        (m) =>
+            m.item.kind == 'rule' &&
+            (m.x2 - m.x1) > (m.y2 - m.y1) &&
+            ((m.y1 + m.y2) / 2 - y).abs() <= medianH * 0.30,
+      );
 
-            if (!hasExistingRule) {
-              synthetic.add(
-                OcrSvgItem(
-                  lineIndex: -1,
-                  ymin: ruleY - 0.8,
-                  xmin: tableMinX,
-                  ymax: ruleY + 0.8,
-                  xmax: tableMaxX,
-                  kind: 'rule',
-                ),
-              );
-            }
+      for (final recIdx in recordStartIndices) {
+        final prevBottom = tableRows[recIdx - 1]
+            .map((c) => c.y2)
+            .reduce(math.max);
+        final currTop = tableRows[recIdx].map((c) => c.y1).reduce(math.min);
+        final ruleY = (prevBottom + currTop) / 2;
+        if (!hasHorizontalRuleNear(ruleY)) {
+          synthetic.add(
+            _syntheticRule(
+              x1: tableMinX,
+              y1: ruleY - 0.5,
+              x2: tableMaxX,
+              y2: ruleY + 0.5,
+              yScale: yScale,
+            ),
+          );
+        }
+      }
+
+      if (!hasHorizontalRuleNear(tableBottomY)) {
+        synthetic.add(
+          _syntheticRule(
+            x1: tableMinX,
+            y1: tableBottomY - 0.5,
+            x2: tableMaxX,
+            y2: tableBottomY + 0.5,
+            yScale: yScale,
+          ),
+        );
+      }
+
+      // 3. Draw vertical column dividers in open whitespace channels.
+      final existingVerticalRules = [
+        for (final m in laidOutMarks)
+          if (m.item.kind == 'rule' &&
+              (m.y2 - m.y1) > (m.x2 - m.x1) &&
+              m.y2 >= tableTopY - medianH &&
+              m.y1 <= tableBottomY + medianH)
+            m,
+      ];
+
+      for (var envIdx = 0; envIdx < mergedEnvelopes.length - 1; envIdx++) {
+        final channelLeft = mergedEnvelopes[envIdx].right;
+        final channelRight = mergedEnvelopes[envIdx + 1].left;
+        if (channelRight - channelLeft < 14.0) continue;
+
+        final dividerX = (channelLeft + channelRight) / 2;
+        final nearbyDrawn = existingVerticalRules.where(
+          (m) => ((m.x1 + m.x2) / 2 - dividerX).abs() <= 28.0,
+        );
+        if (nearbyDrawn.isNotEmpty) {
+          for (final m in nearbyDrawn) {
+            m.y1 = math.min(m.y1, tableTopY);
+            m.y2 = math.max(m.y2, tableBottomY);
           }
+        } else {
+          synthetic.add(
+            _syntheticRule(
+              x1: dividerX - 0.5,
+              y1: tableTopY,
+              x2: dividerX + 0.5,
+              y2: tableBottomY,
+              yScale: yScale,
+            ),
+          );
         }
       }
 
@@ -721,6 +1151,222 @@ class OcrSvgBuilder {
     }
 
     return synthetic;
+  }
+
+  static _LaidOutMark _syntheticRule({
+    required double x1,
+    required double y1,
+    required double x2,
+    required double y2,
+    required double yScale,
+  }) {
+    return _LaidOutMark(
+      item: OcrSvgItem(
+        lineIndex: -1,
+        ymin: y1 / yScale,
+        xmin: x1,
+        ymax: y2 / yScale,
+        xmax: x2,
+        kind: 'rule',
+      ),
+      x1: x1,
+      y1: y1,
+      x2: x2,
+      y2: y2,
+      isSyntheticTableRule: true,
+    );
+  }
+
+  /// Snaps left edges among vertically proximate items in the same column
+  /// (`|dx| <= 16.0`) without moving items across columns or collapsing
+  /// intentional indentation.
+  static void _snapLocalColumnLeftEdges({
+    required List<List<_DraftTextLayout>> rows,
+    required List<_LaidOutMark> laidOutMarks,
+    required double medianH,
+  }) {
+    if (rows.length < 2) return;
+
+    final horizontalRules = [
+      for (final m in laidOutMarks)
+        if (m.item.kind == 'rule' && (m.x2 - m.x1) > (m.y2 - m.y1)) m,
+    ];
+
+    bool hasRuleBetween(double yTop, double yBottom, double x) =>
+        horizontalRules.any((r) {
+          final ry = (r.y1 + r.y2) / 2;
+          return ry > yTop && ry < yBottom && x >= r.x1 - 10 && x <= r.x2 + 10;
+        });
+
+    final allCells = [
+      for (final row in rows)
+        for (final cell in row)
+          if (!(row.length == 1 && cell.item.highlighted)) cell,
+    ]..sort((a, b) => a.centerY.compareTo(b.centerY));
+
+    final visited = <int>{};
+    for (var i = 0; i < allCells.length; i++) {
+      final anchor = allCells[i];
+      if (visited.contains(anchor.item.lineIndex)) continue;
+
+      final cluster = <_DraftTextLayout>[anchor];
+      var prevY = anchor.centerY;
+
+      for (var j = i + 1; j < allCells.length; j++) {
+        final cand = allCells[j];
+        if (visited.contains(cand.item.lineIndex)) continue;
+        if (cand.centerY - prevY > medianH * 2.8) break;
+        if ((cand.centerY - prevY).abs() < medianH * 0.25) continue;
+        if (hasRuleBetween(prevY, cand.centerY, anchor.x)) break;
+
+        if ((cand.x - anchor.x).abs() <= _leftSnapThreshold) {
+          cluster.add(cand);
+          prevY = cand.centerY;
+        }
+      }
+
+      if (cluster.length >= 2) {
+        final sortedXs = [for (final c in cluster) c.x]..sort();
+        final sharedX = sortedXs[sortedXs.length ~/ 2];
+        for (final c in cluster) {
+          c.x = sharedX;
+          visited.add(c.item.lineIndex);
+        }
+      }
+    }
+  }
+
+  /// Aligns left/right endpoints of stacked drawn horizontal `"k": "rule"` lines
+  /// that belong to the same table so hand-drawn rule ends line up cleanly.
+  static void _tidyDrawnRules({
+    required List<_LaidOutMark> laidOutMarks,
+    required double medianH,
+  }) {
+    final hRules = [
+      for (final m in laidOutMarks)
+        if (m.item.kind == 'rule' && (m.x2 - m.x1) > (m.y2 - m.y1)) m,
+    ]..sort((a, b) => a.y1.compareTo(b.y1));
+
+    if (hRules.length < 2) return;
+
+    final visited = <int>{};
+    for (var i = 0; i < hRules.length; i++) {
+      if (visited.contains(i)) continue;
+      final group = <int>[i];
+      var prevY = (hRules[i].y1 + hRules[i].y2) / 2;
+
+      for (var j = i + 1; j < hRules.length; j++) {
+        if (visited.contains(j)) continue;
+        final currY = (hRules[j].y1 + hRules[j].y2) / 2;
+        if (currY - prevY > medianH * 4.5) break;
+
+        final overlap =
+            math.min(hRules[i].x2, hRules[j].x2) -
+            math.max(hRules[i].x1, hRules[j].x1);
+        final minSpan = math.min(
+          hRules[i].x2 - hRules[i].x1,
+          hRules[j].x2 - hRules[j].x1,
+        );
+        if (overlap >= minSpan * 0.75 &&
+            (hRules[j].x1 - hRules[i].x1).abs() <= 35.0 &&
+            (hRules[j].x2 - hRules[i].x2).abs() <= 35.0) {
+          group.add(j);
+          prevY = currY;
+        }
+      }
+
+      if (group.length >= 2) {
+        final lefts = [for (final idx in group) hRules[idx].x1]..sort();
+        final rights = [for (final idx in group) hRules[idx].x2]..sort();
+        final sharedLeft = lefts[lefts.length ~/ 2];
+        final sharedRight = rights[rights.length ~/ 2];
+        for (final idx in group) {
+          hRules[idx].x1 = sharedLeft;
+          hRules[idx].x2 = sharedRight;
+          visited.add(idx);
+        }
+      }
+    }
+  }
+
+  /// Ensures consecutive rows never overlap vertically and keeps horizontal
+  /// rules centered cleanly between rows rather than slicing text.
+  static void _enforceVerticalNonOverlap({
+    required List<List<_DraftTextLayout>> rows,
+    required List<_LaidOutMark> marks,
+    required double minVerticalGap,
+  }) {
+    if (rows.length < 2) return;
+    rows.sort((a, b) => a.first.baselineY.compareTo(b.first.baselineY));
+
+    for (var r = 1; r < rows.length; r++) {
+      final prevRow = rows[r - 1];
+      final currRow = rows[r];
+
+      final prevBottom = prevRow
+          .map((c) => c.baselineY + c.fontSize * 0.26)
+          .reduce(math.max);
+      final currTop = currRow
+          .map((c) => c.baselineY - c.fontSize * 0.82)
+          .reduce(math.min);
+
+      if (currTop < prevBottom + minVerticalGap) {
+        final shiftY = (prevBottom + minVerticalGap) - currTop;
+        final prevMidY =
+            prevRow
+                .map((c) => c.baselineY - c.fontSize * 0.30)
+                .reduce((a, b) => a + b) /
+            prevRow.length;
+
+        for (var k = r; k < rows.length; k++) {
+          for (final cell in rows[k]) {
+            cell.shiftY(shiftY);
+          }
+        }
+        for (final mark in marks) {
+          final isHorizontal = (mark.x2 - mark.x1) >= (mark.y2 - mark.y1);
+          if (isHorizontal) {
+            final midY = (mark.y1 + mark.y2) / 2;
+            if (midY > prevMidY) {
+              mark.y1 += shiftY;
+              mark.y2 += shiftY;
+            }
+          } else {
+            if (mark.y1 >= currTop - 2.0) {
+              mark.y1 += shiftY;
+              mark.y2 += shiftY;
+            } else if (mark.y2 > currTop + 2.0) {
+              mark.y2 += shiftY;
+            }
+          }
+        }
+      }
+    }
+
+    for (var r = 1; r < rows.length; r++) {
+      final prevBottom = rows[r - 1]
+          .map((c) => c.baselineY + c.fontSize * 0.24)
+          .reduce(math.max);
+      final currTop = rows[r]
+          .map((c) => c.baselineY - c.fontSize * 0.80)
+          .reduce(math.min);
+      if (currTop <= prevBottom) continue;
+
+      for (final mark in marks) {
+        if (mark.item.kind != 'rule') continue;
+        final isHorizontal = (mark.x2 - mark.x1) >= (mark.y2 - mark.y1);
+        if (!isHorizontal) continue;
+        final midY = (mark.y1 + mark.y2) / 2;
+        if (midY >= prevBottom - 3.0 && midY <= currTop + 3.0) {
+          if (midY < prevBottom + 2.5 || midY > currTop - 2.5) {
+            final halfH = (mark.y2 - mark.y1) / 2;
+            final targetY = (prevBottom + currTop) / 2;
+            mark.y1 = targetY - halfH;
+            mark.y2 = targetY + halfH;
+          }
+        }
+      }
+    }
   }
 
   static double _estimateWidthEm(String text) {
@@ -870,6 +1516,24 @@ class OcrSvgBuilder {
       .replaceAll("'", '&apos;');
 }
 
+class _LaidOutMark {
+  _LaidOutMark({
+    required this.item,
+    required this.x1,
+    required this.y1,
+    required this.x2,
+    required this.y2,
+    this.isSyntheticTableRule = false,
+  });
+
+  final OcrSvgItem item;
+  final bool isSyntheticTableRule;
+  double x1;
+  double y1;
+  double x2;
+  double y2;
+}
+
 class _DraftTextLayout {
   _DraftTextLayout({
     required this.item,
@@ -877,6 +1541,7 @@ class _DraftTextLayout {
     required this.y1,
     required this.y2,
     required this.boxWidth,
+    required this.heightBound,
     required this.fontSize,
     required this.baselineY,
     required this.constrainWidth,
@@ -885,17 +1550,25 @@ class _DraftTextLayout {
 
   final OcrSvgItem item;
   final String text;
-  final double y1;
-  final double y2;
-  final double fontSize;
+  final double heightBound;
   final double estimatedWidthEm;
 
+  double y1;
+  double y2;
+  double fontSize;
   bool constrainWidth;
   double x;
   double boxWidth;
   double baselineY;
 
-  double get renderedWidth => constrainWidth
-      ? boxWidth
-      : math.min(boxWidth, estimatedWidthEm * fontSize + 6.0);
+  double get centerY => (y1 + y2) / 2;
+
+  double get renderedWidth =>
+      constrainWidth ? boxWidth : estimatedWidthEm * fontSize;
+
+  void shiftY(double delta) {
+    y1 += delta;
+    y2 += delta;
+    baselineY += delta;
+  }
 }

@@ -1,5 +1,16 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/deck_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/question_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/quiz_activity_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/quiz_attempt_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/quiz_category_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/models/attempts_db_model.dart';
+import 'package:my_reviewer/src/features/learn/db/models/decks_db_model.dart';
+import 'package:my_reviewer/src/features/learn/db/models/question_options_db_model.dart';
+import 'package:my_reviewer/src/features/learn/db/models/questions_db_model.dart';
+import 'package:my_reviewer/src/features/learn/db/models/quiz_categories_db_model.dart';
+import 'package:my_reviewer/src/features/learn/db/quiz_schema.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_groups_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_transcription_dao.dart';
@@ -12,6 +23,7 @@ import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:my_reviewer/src/shared/db/models/folders_db_model.dart';
+import "package:my_reviewer/src/features/learn/models/quiz_enums.dart";
 
 part "app_database.g.dart";
 
@@ -24,12 +36,25 @@ part "app_database.g.dart";
     ScannedDocumentTranscriptionsDbModel,
     JobsDbModel,
     FoldersDbModel,
+    QuizCategoriesDbModel,
+    QuestionsDbModel,
+    QuestionOptionsDbModel,
+    DecksDbModel,
+    DeckCoversDbModel,
+    DeckQuestionsDbModel,
+    AttemptsDbModel,
+    AttemptAnswersDbModel,
   ],
   daos: [
     ScannedDocumentGroupsDao,
     ScannedDocumentDao,
     ScannedDocumentTranscriptionDao,
     JobDao,
+    QuizCategoryDao,
+    QuestionDao,
+    DeckDao,
+    QuizAttemptDao,
+    QuizActivityDao,
   ],
   views: [ScannedDocumentGroupCount],
 )
@@ -37,14 +62,19 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+      await createQuizIndexes(this);
     },
-    onUpgrade: (m, from, to) async {},
+    onUpgrade: (m, from, to) async {
+      if (from < 3) {
+        await createQuizSchema(m, this);
+      }
+    },
   );
 
   static QueryExecutor _openConnection() {

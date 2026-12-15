@@ -1,0 +1,131 @@
+// lib/src/features/learn/repositories/quiz_attempt_repository.dart
+import 'package:drift/drift.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/quiz_attempt_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/quiz_db_constants.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_attempt.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
+import 'package:my_reviewer/src/features/learn/repositories/learn_row_mappers.dart';
+import 'package:my_reviewer/src/shared/db/app_database.dart';
+import 'package:my_reviewer/src/shared/utils/strings.dart';
+
+class QuizAttemptRepository {
+  QuizAttemptRepository(this._attemptDao);
+
+  final QuizAttemptDao _attemptDao;
+
+  /// Starts a new attempt attributed to the calendar day at [startedAt] using
+  /// [QuizDay.utcOffsetMinutes].
+  Future<QuizAttempt> startAttempt({
+    required String deckId,
+    required AttemptMode mode,
+    DateTime? startedAt,
+    int? utcOffsetMinutes,
+  }) async {
+    final id = generateId();
+    final start = startedAt ?? DateTime.now();
+    final offset = utcOffsetMinutes ?? QuizDay.utcOffsetMinutes;
+
+    await _attemptDao.insertAttempt(
+      AttemptsDbModelCompanion.insert(
+        id: Value(id),
+        deckId: Value(deckId),
+        mode: mode,
+        startedAt: start,
+        utcOffsetMinutes: offset,
+      ),
+    );
+
+    return QuizAttempt(
+      id: id,
+      deckId: deckId,
+      mode: mode,
+      status: AttemptStatus.inProgress,
+      startedAt: start,
+      utcOffsetMinutes: offset,
+    );
+  }
+
+  /// Loads the latest in-progress session for [deckId] and [mode], if any.
+  Future<AttemptSession?> getInProgressSession(
+    String deckId,
+    AttemptMode mode,
+  ) async {
+    final row = await _attemptDao.getInProgress(deckId, mode);
+    if (row == null) return null;
+
+    final answers = await getAnswers(row.id);
+    return AttemptSession(attempt: row.toDomain(), answers: answers);
+  }
+
+  /// Resumes an existing in-progress session for [deckId] + [mode] or starts
+  /// a fresh one.
+  Future<AttemptSession> startOrResumeSession({
+    required String deckId,
+    required AttemptMode mode,
+  }) async {
+    final existing = await getInProgressSession(deckId, mode);
+    if (existing != null) return existing;
+
+    final attempt = await startAttempt(deckId: deckId, mode: mode);
+    return AttemptSession(attempt: attempt, answers: const []);
+  }
+
+  /// Records a single question outcome for [attemptId]. Note: skipped outcomes
+  /// are persisted for session progress but excluded from activity and streaks.
+  Future<AttemptAnswer> recordAnswer({
+    required String attemptId,
+    required String questionId,
+    String? selectedOptionId,
+    required AnswerOutcome outcome,
+    int timeMs = 0,
+    DateTime? answeredAt,
+  }) async {
+    final id = generateId();
+    final timestamp = answeredAt ?? DateTime.now();
+
+    await _attemptDao.recordAnswer(
+      AttemptAnswersDbModelCompanion.insert(
+        id: Value(id),
+        attemptId: attemptId,
+        questionId: Value(questionId),
+        selectedOptionId: Value(selectedOptionId),
+        outcome: outcome,
+        timeMs: Value(timeMs),
+        answeredAt: timestamp,
+      ),
+    );
+
+    return AttemptAnswer(
+      id: id,
+      attemptId: attemptId,
+      questionId: questionId,
+      selectedOptionId: selectedOptionId,
+      outcome: outcome,
+      timeMs: timeMs,
+      answeredAt: timestamp,
+    );
+  }
+
+  Future<List<AttemptAnswer>> getAnswers(String attemptId) async {
+    final rows = await _attemptDao.getAnswers(attemptId);
+    return [for (final row in rows) row.toDomain()];
+  }
+
+  Future<bool> completeAttempt(String attemptId, {DateTime? finishedAt}) async {
+    final updated = await _attemptDao.closeAttempt(
+      attemptId,
+      status: AttemptStatus.completed,
+      finishedAt: finishedAt ?? DateTime.now(),
+    );
+    return updated > 0;
+  }
+
+  Future<bool> abandonAttempt(String attemptId, {DateTime? finishedAt}) async {
+    final updated = await _attemptDao.closeAttempt(
+      attemptId,
+      status: AttemptStatus.abandoned,
+      finishedAt: finishedAt ?? DateTime.now(),
+    );
+    return updated > 0;
+  }
+}

@@ -16,21 +16,39 @@ class AppSettingsService {
   final SharedPreferencesAsync _prefs;
 
   static const _autoTranscribePolicyKey = 'auto_transcribe_policy';
+  static const _dailyGoalKey = 'daily_goal_questions';
+
+  static const defaultDailyGoal = 10;
+  static const minDailyGoal = 1;
+  static const maxDailyGoal = 100;
 
   AutoTranscribePolicy _autoTranscribePolicy = AutoTranscribePolicy.fallback;
   AutoTranscribePolicy get autoTranscribePolicy => _autoTranscribePolicy;
 
+  int _dailyGoal = defaultDailyGoal;
+  int get dailyGoal => _dailyGoal;
+
   Future<void> initialize() async {
     final stored = await _prefs.getString(_autoTranscribePolicyKey);
+    final storedGoal = await _prefs.getInt(_dailyGoalKey);
 
     _autoTranscribePolicy = AutoTranscribePolicy.values.firstWhere(
       (policy) => policy.name == stored,
       orElse: () => AutoTranscribePolicy.fallback,
+    );
+    _dailyGoal = (storedGoal ?? defaultDailyGoal).clamp(
+      minDailyGoal,
+      maxDailyGoal,
     );
   }
 
   Future<void> setAutoTranscribePolicy(AutoTranscribePolicy policy) async {
     _autoTranscribePolicy = policy;
     _prefs.setString(_autoTranscribePolicyKey, policy.name);
+  }
+
+  Future<void> setDailyGoal(int goal) async {
+    _dailyGoal = goal.clamp(minDailyGoal, maxDailyGoal);
+    await _prefs.setInt(_dailyGoalKey, _dailyGoal);
   }
 }

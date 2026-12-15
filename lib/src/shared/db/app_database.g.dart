@@ -2428,6 +2428,3365 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
   }
 }
 
+class $QuizCategoriesDbModelTable extends QuizCategoriesDbModel
+    with TableInfo<$QuizCategoriesDbModelTable, QuizCategoriesDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuizCategoriesDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => generateId(),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 255,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quiz_categories_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuizCategoriesDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {name},
+  ];
+  @override
+  QuizCategoriesDbModelData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuizCategoriesDbModelData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $QuizCategoriesDbModelTable createAlias(String alias) {
+    return $QuizCategoriesDbModelTable(attachedDatabase, alias);
+  }
+}
+
+class QuizCategoriesDbModelData extends DataClass
+    implements Insertable<QuizCategoriesDbModelData> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final String name;
+  const QuizCategoriesDbModelData({
+    required this.id,
+    required this.createdAt,
+    this.updatedAt,
+    required this.name,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  QuizCategoriesDbModelCompanion toCompanion(bool nullToAbsent) {
+    return QuizCategoriesDbModelCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      name: Value(name),
+    );
+  }
+
+  factory QuizCategoriesDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuizCategoriesDbModelData(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  QuizCategoriesDbModelData copyWith({
+    String? id,
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    String? name,
+  }) => QuizCategoriesDbModelData(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    name: name ?? this.name,
+  );
+  QuizCategoriesDbModelData copyWithCompanion(
+    QuizCategoriesDbModelCompanion data,
+  ) {
+    return QuizCategoriesDbModelData(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizCategoriesDbModelData(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, createdAt, updatedAt, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuizCategoriesDbModelData &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.name == this.name);
+}
+
+class QuizCategoriesDbModelCompanion
+    extends UpdateCompanion<QuizCategoriesDbModelData> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<String> name;
+  final Value<int> rowid;
+  const QuizCategoriesDbModelCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.name = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuizCategoriesDbModelCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required String name,
+    this.rowid = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<QuizCategoriesDbModelData> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? name,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (name != null) 'name': name,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuizCategoriesDbModelCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<String>? name,
+    Value<int>? rowid,
+  }) {
+    return QuizCategoriesDbModelCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      name: name ?? this.name,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizCategoriesDbModelCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('name: $name, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuestionsDbModelTable extends QuestionsDbModel
+    with TableInfo<$QuestionsDbModelTable, QuestionsDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestionsDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => generateId(),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES quiz_categories_db_model (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _sourceDocIdMeta = const VerificationMeta(
+    'sourceDocId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDocId = GeneratedColumn<String>(
+    'source_doc_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES scanned_documents_db_model (id) ON DELETE SET NULL',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<QuestionKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<QuestionKind>($QuestionsDbModelTable.$converterkind);
+  @override
+  late final GeneratedColumnWithTypeConverter<QuestionDifficulty, String>
+  difficulty =
+      GeneratedColumn<String>(
+        'difficulty',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(QuestionDifficulty.medium.name),
+      ).withConverter<QuestionDifficulty>(
+        $QuestionsDbModelTable.$converterdifficulty,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<QuestionOrigin, String> origin =
+      GeneratedColumn<String>(
+        'origin',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<QuestionOrigin>($QuestionsDbModelTable.$converterorigin);
+  static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
+  @override
+  late final GeneratedColumn<String> prompt = GeneratedColumn<String>(
+    'prompt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _explanationMeta = const VerificationMeta(
+    'explanation',
+  );
+  @override
+  late final GeneratedColumn<String> explanation = GeneratedColumn<String>(
+    'explanation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dedupeKeyMeta = const VerificationMeta(
+    'dedupeKey',
+  );
+  @override
+  late final GeneratedColumn<String> dedupeKey = GeneratedColumn<String>(
+    'dedupe_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    categoryId,
+    sourceDocId,
+    kind,
+    difficulty,
+    origin,
+    prompt,
+    explanation,
+    dedupeKey,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'questions_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestionsDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('source_doc_id')) {
+      context.handle(
+        _sourceDocIdMeta,
+        sourceDocId.isAcceptableOrUnknown(
+          data['source_doc_id']!,
+          _sourceDocIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('prompt')) {
+      context.handle(
+        _promptMeta,
+        prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_promptMeta);
+    }
+    if (data.containsKey('explanation')) {
+      context.handle(
+        _explanationMeta,
+        explanation.isAcceptableOrUnknown(
+          data['explanation']!,
+          _explanationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dedupe_key')) {
+      context.handle(
+        _dedupeKeyMeta,
+        dedupeKey.isAcceptableOrUnknown(data['dedupe_key']!, _dedupeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dedupeKeyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuestionsDbModelData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestionsDbModelData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      sourceDocId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_doc_id'],
+      ),
+      kind: $QuestionsDbModelTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      difficulty: $QuestionsDbModelTable.$converterdifficulty.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}difficulty'],
+        )!,
+      ),
+      origin: $QuestionsDbModelTable.$converterorigin.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}origin'],
+        )!,
+      ),
+      prompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prompt'],
+      )!,
+      explanation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}explanation'],
+      ),
+      dedupeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dedupe_key'],
+      )!,
+    );
+  }
+
+  @override
+  $QuestionsDbModelTable createAlias(String alias) {
+    return $QuestionsDbModelTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<QuestionKind, String, String> $converterkind =
+      const EnumNameConverter<QuestionKind>(QuestionKind.values);
+  static JsonTypeConverter2<QuestionDifficulty, String, String>
+  $converterdifficulty = const EnumNameConverter<QuestionDifficulty>(
+    QuestionDifficulty.values,
+  );
+  static JsonTypeConverter2<QuestionOrigin, String, String> $converterorigin =
+      const EnumNameConverter<QuestionOrigin>(QuestionOrigin.values);
+}
+
+class QuestionsDbModelData extends DataClass
+    implements Insertable<QuestionsDbModelData> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final String? categoryId;
+
+  /// Only provenance for generated questions. Deleting the page keeps the question.
+  final String? sourceDocId;
+  final QuestionKind kind;
+  final QuestionDifficulty difficulty;
+  final QuestionOrigin origin;
+  final String prompt;
+  final String? explanation;
+
+  /// Normalized prompt + options (see QuestionDedupeKey). Unique, so
+  /// importing or generating the same question twice cannot duplicate it.
+  final String dedupeKey;
+  const QuestionsDbModelData({
+    required this.id,
+    required this.createdAt,
+    this.updatedAt,
+    this.categoryId,
+    this.sourceDocId,
+    required this.kind,
+    required this.difficulty,
+    required this.origin,
+    required this.prompt,
+    this.explanation,
+    required this.dedupeKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || sourceDocId != null) {
+      map['source_doc_id'] = Variable<String>(sourceDocId);
+    }
+    {
+      map['kind'] = Variable<String>(
+        $QuestionsDbModelTable.$converterkind.toSql(kind),
+      );
+    }
+    {
+      map['difficulty'] = Variable<String>(
+        $QuestionsDbModelTable.$converterdifficulty.toSql(difficulty),
+      );
+    }
+    {
+      map['origin'] = Variable<String>(
+        $QuestionsDbModelTable.$converterorigin.toSql(origin),
+      );
+    }
+    map['prompt'] = Variable<String>(prompt);
+    if (!nullToAbsent || explanation != null) {
+      map['explanation'] = Variable<String>(explanation);
+    }
+    map['dedupe_key'] = Variable<String>(dedupeKey);
+    return map;
+  }
+
+  QuestionsDbModelCompanion toCompanion(bool nullToAbsent) {
+    return QuestionsDbModelCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      sourceDocId: sourceDocId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDocId),
+      kind: Value(kind),
+      difficulty: Value(difficulty),
+      origin: Value(origin),
+      prompt: Value(prompt),
+      explanation: explanation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(explanation),
+      dedupeKey: Value(dedupeKey),
+    );
+  }
+
+  factory QuestionsDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestionsDbModelData(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      sourceDocId: serializer.fromJson<String?>(json['sourceDocId']),
+      kind: $QuestionsDbModelTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      difficulty: $QuestionsDbModelTable.$converterdifficulty.fromJson(
+        serializer.fromJson<String>(json['difficulty']),
+      ),
+      origin: $QuestionsDbModelTable.$converterorigin.fromJson(
+        serializer.fromJson<String>(json['origin']),
+      ),
+      prompt: serializer.fromJson<String>(json['prompt']),
+      explanation: serializer.fromJson<String?>(json['explanation']),
+      dedupeKey: serializer.fromJson<String>(json['dedupeKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'sourceDocId': serializer.toJson<String?>(sourceDocId),
+      'kind': serializer.toJson<String>(
+        $QuestionsDbModelTable.$converterkind.toJson(kind),
+      ),
+      'difficulty': serializer.toJson<String>(
+        $QuestionsDbModelTable.$converterdifficulty.toJson(difficulty),
+      ),
+      'origin': serializer.toJson<String>(
+        $QuestionsDbModelTable.$converterorigin.toJson(origin),
+      ),
+      'prompt': serializer.toJson<String>(prompt),
+      'explanation': serializer.toJson<String?>(explanation),
+      'dedupeKey': serializer.toJson<String>(dedupeKey),
+    };
+  }
+
+  QuestionsDbModelData copyWith({
+    String? id,
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    Value<String?> sourceDocId = const Value.absent(),
+    QuestionKind? kind,
+    QuestionDifficulty? difficulty,
+    QuestionOrigin? origin,
+    String? prompt,
+    Value<String?> explanation = const Value.absent(),
+    String? dedupeKey,
+  }) => QuestionsDbModelData(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    sourceDocId: sourceDocId.present ? sourceDocId.value : this.sourceDocId,
+    kind: kind ?? this.kind,
+    difficulty: difficulty ?? this.difficulty,
+    origin: origin ?? this.origin,
+    prompt: prompt ?? this.prompt,
+    explanation: explanation.present ? explanation.value : this.explanation,
+    dedupeKey: dedupeKey ?? this.dedupeKey,
+  );
+  QuestionsDbModelData copyWithCompanion(QuestionsDbModelCompanion data) {
+    return QuestionsDbModelData(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      sourceDocId: data.sourceDocId.present
+          ? data.sourceDocId.value
+          : this.sourceDocId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      difficulty: data.difficulty.present
+          ? data.difficulty.value
+          : this.difficulty,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      prompt: data.prompt.present ? data.prompt.value : this.prompt,
+      explanation: data.explanation.present
+          ? data.explanation.value
+          : this.explanation,
+      dedupeKey: data.dedupeKey.present ? data.dedupeKey.value : this.dedupeKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionsDbModelData(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('sourceDocId: $sourceDocId, ')
+          ..write('kind: $kind, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('origin: $origin, ')
+          ..write('prompt: $prompt, ')
+          ..write('explanation: $explanation, ')
+          ..write('dedupeKey: $dedupeKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    categoryId,
+    sourceDocId,
+    kind,
+    difficulty,
+    origin,
+    prompt,
+    explanation,
+    dedupeKey,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestionsDbModelData &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.categoryId == this.categoryId &&
+          other.sourceDocId == this.sourceDocId &&
+          other.kind == this.kind &&
+          other.difficulty == this.difficulty &&
+          other.origin == this.origin &&
+          other.prompt == this.prompt &&
+          other.explanation == this.explanation &&
+          other.dedupeKey == this.dedupeKey);
+}
+
+class QuestionsDbModelCompanion extends UpdateCompanion<QuestionsDbModelData> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<String?> categoryId;
+  final Value<String?> sourceDocId;
+  final Value<QuestionKind> kind;
+  final Value<QuestionDifficulty> difficulty;
+  final Value<QuestionOrigin> origin;
+  final Value<String> prompt;
+  final Value<String?> explanation;
+  final Value<String> dedupeKey;
+  final Value<int> rowid;
+  const QuestionsDbModelCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.sourceDocId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.prompt = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.dedupeKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuestionsDbModelCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.sourceDocId = const Value.absent(),
+    required QuestionKind kind,
+    this.difficulty = const Value.absent(),
+    required QuestionOrigin origin,
+    required String prompt,
+    this.explanation = const Value.absent(),
+    required String dedupeKey,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       origin = Value(origin),
+       prompt = Value(prompt),
+       dedupeKey = Value(dedupeKey);
+  static Insertable<QuestionsDbModelData> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? categoryId,
+    Expression<String>? sourceDocId,
+    Expression<String>? kind,
+    Expression<String>? difficulty,
+    Expression<String>? origin,
+    Expression<String>? prompt,
+    Expression<String>? explanation,
+    Expression<String>? dedupeKey,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (categoryId != null) 'category_id': categoryId,
+      if (sourceDocId != null) 'source_doc_id': sourceDocId,
+      if (kind != null) 'kind': kind,
+      if (difficulty != null) 'difficulty': difficulty,
+      if (origin != null) 'origin': origin,
+      if (prompt != null) 'prompt': prompt,
+      if (explanation != null) 'explanation': explanation,
+      if (dedupeKey != null) 'dedupe_key': dedupeKey,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuestionsDbModelCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<String?>? categoryId,
+    Value<String?>? sourceDocId,
+    Value<QuestionKind>? kind,
+    Value<QuestionDifficulty>? difficulty,
+    Value<QuestionOrigin>? origin,
+    Value<String>? prompt,
+    Value<String?>? explanation,
+    Value<String>? dedupeKey,
+    Value<int>? rowid,
+  }) {
+    return QuestionsDbModelCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      categoryId: categoryId ?? this.categoryId,
+      sourceDocId: sourceDocId ?? this.sourceDocId,
+      kind: kind ?? this.kind,
+      difficulty: difficulty ?? this.difficulty,
+      origin: origin ?? this.origin,
+      prompt: prompt ?? this.prompt,
+      explanation: explanation ?? this.explanation,
+      dedupeKey: dedupeKey ?? this.dedupeKey,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (sourceDocId.present) {
+      map['source_doc_id'] = Variable<String>(sourceDocId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $QuestionsDbModelTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (difficulty.present) {
+      map['difficulty'] = Variable<String>(
+        $QuestionsDbModelTable.$converterdifficulty.toSql(difficulty.value),
+      );
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(
+        $QuestionsDbModelTable.$converterorigin.toSql(origin.value),
+      );
+    }
+    if (prompt.present) {
+      map['prompt'] = Variable<String>(prompt.value);
+    }
+    if (explanation.present) {
+      map['explanation'] = Variable<String>(explanation.value);
+    }
+    if (dedupeKey.present) {
+      map['dedupe_key'] = Variable<String>(dedupeKey.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionsDbModelCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('sourceDocId: $sourceDocId, ')
+          ..write('kind: $kind, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('origin: $origin, ')
+          ..write('prompt: $prompt, ')
+          ..write('explanation: $explanation, ')
+          ..write('dedupeKey: $dedupeKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuestionOptionsDbModelTable extends QuestionOptionsDbModel
+    with TableInfo<$QuestionOptionsDbModelTable, QuestionOptionsDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestionOptionsDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => generateId(),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES questions_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<OptionRole, String> role =
+      GeneratedColumn<String>(
+        'role',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<OptionRole>($QuestionOptionsDbModelTable.$converterrole);
+  @override
+  List<GeneratedColumn> get $columns => [id, questionId, position, label, role];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'question_options_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestionOptionsDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {questionId, position},
+  ];
+  @override
+  QuestionOptionsDbModelData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestionOptionsDbModelData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      role: $QuestionOptionsDbModelTable.$converterrole.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}role'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $QuestionOptionsDbModelTable createAlias(String alias) {
+    return $QuestionOptionsDbModelTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<OptionRole, String, String> $converterrole =
+      const EnumNameConverter<OptionRole>(OptionRole.values);
+}
+
+class QuestionOptionsDbModelData extends DataClass
+    implements Insertable<QuestionOptionsDbModelData> {
+  final String id;
+  final String questionId;
+  final int position;
+  final String label;
+  final OptionRole role;
+  const QuestionOptionsDbModelData({
+    required this.id,
+    required this.questionId,
+    required this.position,
+    required this.label,
+    required this.role,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['question_id'] = Variable<String>(questionId);
+    map['position'] = Variable<int>(position);
+    map['label'] = Variable<String>(label);
+    {
+      map['role'] = Variable<String>(
+        $QuestionOptionsDbModelTable.$converterrole.toSql(role),
+      );
+    }
+    return map;
+  }
+
+  QuestionOptionsDbModelCompanion toCompanion(bool nullToAbsent) {
+    return QuestionOptionsDbModelCompanion(
+      id: Value(id),
+      questionId: Value(questionId),
+      position: Value(position),
+      label: Value(label),
+      role: Value(role),
+    );
+  }
+
+  factory QuestionOptionsDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestionOptionsDbModelData(
+      id: serializer.fromJson<String>(json['id']),
+      questionId: serializer.fromJson<String>(json['questionId']),
+      position: serializer.fromJson<int>(json['position']),
+      label: serializer.fromJson<String>(json['label']),
+      role: $QuestionOptionsDbModelTable.$converterrole.fromJson(
+        serializer.fromJson<String>(json['role']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'questionId': serializer.toJson<String>(questionId),
+      'position': serializer.toJson<int>(position),
+      'label': serializer.toJson<String>(label),
+      'role': serializer.toJson<String>(
+        $QuestionOptionsDbModelTable.$converterrole.toJson(role),
+      ),
+    };
+  }
+
+  QuestionOptionsDbModelData copyWith({
+    String? id,
+    String? questionId,
+    int? position,
+    String? label,
+    OptionRole? role,
+  }) => QuestionOptionsDbModelData(
+    id: id ?? this.id,
+    questionId: questionId ?? this.questionId,
+    position: position ?? this.position,
+    label: label ?? this.label,
+    role: role ?? this.role,
+  );
+  QuestionOptionsDbModelData copyWithCompanion(
+    QuestionOptionsDbModelCompanion data,
+  ) {
+    return QuestionOptionsDbModelData(
+      id: data.id.present ? data.id.value : this.id,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      position: data.position.present ? data.position.value : this.position,
+      label: data.label.present ? data.label.value : this.label,
+      role: data.role.present ? data.role.value : this.role,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionOptionsDbModelData(')
+          ..write('id: $id, ')
+          ..write('questionId: $questionId, ')
+          ..write('position: $position, ')
+          ..write('label: $label, ')
+          ..write('role: $role')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, questionId, position, label, role);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestionOptionsDbModelData &&
+          other.id == this.id &&
+          other.questionId == this.questionId &&
+          other.position == this.position &&
+          other.label == this.label &&
+          other.role == this.role);
+}
+
+class QuestionOptionsDbModelCompanion
+    extends UpdateCompanion<QuestionOptionsDbModelData> {
+  final Value<String> id;
+  final Value<String> questionId;
+  final Value<int> position;
+  final Value<String> label;
+  final Value<OptionRole> role;
+  final Value<int> rowid;
+  const QuestionOptionsDbModelCompanion({
+    this.id = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.label = const Value.absent(),
+    this.role = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuestionOptionsDbModelCompanion.insert({
+    this.id = const Value.absent(),
+    required String questionId,
+    required int position,
+    required String label,
+    required OptionRole role,
+    this.rowid = const Value.absent(),
+  }) : questionId = Value(questionId),
+       position = Value(position),
+       label = Value(label),
+       role = Value(role);
+  static Insertable<QuestionOptionsDbModelData> custom({
+    Expression<String>? id,
+    Expression<String>? questionId,
+    Expression<int>? position,
+    Expression<String>? label,
+    Expression<String>? role,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (questionId != null) 'question_id': questionId,
+      if (position != null) 'position': position,
+      if (label != null) 'label': label,
+      if (role != null) 'role': role,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuestionOptionsDbModelCompanion copyWith({
+    Value<String>? id,
+    Value<String>? questionId,
+    Value<int>? position,
+    Value<String>? label,
+    Value<OptionRole>? role,
+    Value<int>? rowid,
+  }) {
+    return QuestionOptionsDbModelCompanion(
+      id: id ?? this.id,
+      questionId: questionId ?? this.questionId,
+      position: position ?? this.position,
+      label: label ?? this.label,
+      role: role ?? this.role,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(
+        $QuestionOptionsDbModelTable.$converterrole.toSql(role.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionOptionsDbModelCompanion(')
+          ..write('id: $id, ')
+          ..write('questionId: $questionId, ')
+          ..write('position: $position, ')
+          ..write('label: $label, ')
+          ..write('role: $role, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DecksDbModelTable extends DecksDbModel
+    with TableInfo<$DecksDbModelTable, DecksDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DecksDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => generateId(),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 255,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DeckOrigin, String> origin =
+      GeneratedColumn<String>(
+        'origin',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DeckOrigin>($DecksDbModelTable.$converterorigin);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    name,
+    description,
+    origin,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'decks_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DecksDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DecksDbModelData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DecksDbModelData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      origin: $DecksDbModelTable.$converterorigin.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}origin'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $DecksDbModelTable createAlias(String alias) {
+    return $DecksDbModelTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<DeckOrigin, String, String> $converterorigin =
+      const EnumNameConverter<DeckOrigin>(DeckOrigin.values);
+}
+
+class DecksDbModelData extends DataClass
+    implements Insertable<DecksDbModelData> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final String name;
+  final String? description;
+  final DeckOrigin origin;
+  const DecksDbModelData({
+    required this.id,
+    required this.createdAt,
+    this.updatedAt,
+    required this.name,
+    this.description,
+    required this.origin,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    {
+      map['origin'] = Variable<String>(
+        $DecksDbModelTable.$converterorigin.toSql(origin),
+      );
+    }
+    return map;
+  }
+
+  DecksDbModelCompanion toCompanion(bool nullToAbsent) {
+    return DecksDbModelCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      name: Value(name),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      origin: Value(origin),
+    );
+  }
+
+  factory DecksDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DecksDbModelData(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String?>(json['description']),
+      origin: $DecksDbModelTable.$converterorigin.fromJson(
+        serializer.fromJson<String>(json['origin']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String?>(description),
+      'origin': serializer.toJson<String>(
+        $DecksDbModelTable.$converterorigin.toJson(origin),
+      ),
+    };
+  }
+
+  DecksDbModelData copyWith({
+    String? id,
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    String? name,
+    Value<String?> description = const Value.absent(),
+    DeckOrigin? origin,
+  }) => DecksDbModelData(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    name: name ?? this.name,
+    description: description.present ? description.value : this.description,
+    origin: origin ?? this.origin,
+  );
+  DecksDbModelData copyWithCompanion(DecksDbModelCompanion data) {
+    return DecksDbModelData(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      origin: data.origin.present ? data.origin.value : this.origin,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DecksDbModelData(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('origin: $origin')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, name, description, origin);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DecksDbModelData &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.origin == this.origin);
+}
+
+class DecksDbModelCompanion extends UpdateCompanion<DecksDbModelData> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<String> name;
+  final Value<String?> description;
+  final Value<DeckOrigin> origin;
+  final Value<int> rowid;
+  const DecksDbModelCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DecksDbModelCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required String name,
+    this.description = const Value.absent(),
+    required DeckOrigin origin,
+    this.rowid = const Value.absent(),
+  }) : name = Value(name),
+       origin = Value(origin);
+  static Insertable<DecksDbModelData> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? origin,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (origin != null) 'origin': origin,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DecksDbModelCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<String>? name,
+    Value<String?>? description,
+    Value<DeckOrigin>? origin,
+    Value<int>? rowid,
+  }) {
+    return DecksDbModelCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      origin: origin ?? this.origin,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(
+        $DecksDbModelTable.$converterorigin.toSql(origin.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DecksDbModelCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('origin: $origin, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DeckCoversDbModelTable extends DeckCoversDbModel
+    with TableInfo<$DeckCoversDbModelTable, DeckCoversDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeckCoversDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
+  @override
+  late final GeneratedColumn<String> deckId = GeneratedColumn<String>(
+    'deck_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES decks_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DeckCoverKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DeckCoverKind>($DeckCoversDbModelTable.$converterkind);
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [deckId, kind, reference];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'deck_covers_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeckCoversDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('deck_id')) {
+      context.handle(
+        _deckIdMeta,
+        deckId.isAcceptableOrUnknown(data['deck_id']!, _deckIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deckIdMeta);
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_referenceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deckId};
+  @override
+  DeckCoversDbModelData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeckCoversDbModelData(
+      deckId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deck_id'],
+      )!,
+      kind: $DeckCoversDbModelTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      )!,
+    );
+  }
+
+  @override
+  $DeckCoversDbModelTable createAlias(String alias) {
+    return $DeckCoversDbModelTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<DeckCoverKind, String, String> $converterkind =
+      const EnumNameConverter<DeckCoverKind>(DeckCoverKind.values);
+}
+
+class DeckCoversDbModelData extends DataClass
+    implements Insertable<DeckCoversDbModelData> {
+  final String deckId;
+  final DeckCoverKind kind;
+
+  /// Icon key for icon, app-relative file path for image.
+  final String reference;
+  const DeckCoversDbModelData({
+    required this.deckId,
+    required this.kind,
+    required this.reference,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['deck_id'] = Variable<String>(deckId);
+    {
+      map['kind'] = Variable<String>(
+        $DeckCoversDbModelTable.$converterkind.toSql(kind),
+      );
+    }
+    map['reference'] = Variable<String>(reference);
+    return map;
+  }
+
+  DeckCoversDbModelCompanion toCompanion(bool nullToAbsent) {
+    return DeckCoversDbModelCompanion(
+      deckId: Value(deckId),
+      kind: Value(kind),
+      reference: Value(reference),
+    );
+  }
+
+  factory DeckCoversDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeckCoversDbModelData(
+      deckId: serializer.fromJson<String>(json['deckId']),
+      kind: $DeckCoversDbModelTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      reference: serializer.fromJson<String>(json['reference']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deckId': serializer.toJson<String>(deckId),
+      'kind': serializer.toJson<String>(
+        $DeckCoversDbModelTable.$converterkind.toJson(kind),
+      ),
+      'reference': serializer.toJson<String>(reference),
+    };
+  }
+
+  DeckCoversDbModelData copyWith({
+    String? deckId,
+    DeckCoverKind? kind,
+    String? reference,
+  }) => DeckCoversDbModelData(
+    deckId: deckId ?? this.deckId,
+    kind: kind ?? this.kind,
+    reference: reference ?? this.reference,
+  );
+  DeckCoversDbModelData copyWithCompanion(DeckCoversDbModelCompanion data) {
+    return DeckCoversDbModelData(
+      deckId: data.deckId.present ? data.deckId.value : this.deckId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      reference: data.reference.present ? data.reference.value : this.reference,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckCoversDbModelData(')
+          ..write('deckId: $deckId, ')
+          ..write('kind: $kind, ')
+          ..write('reference: $reference')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(deckId, kind, reference);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeckCoversDbModelData &&
+          other.deckId == this.deckId &&
+          other.kind == this.kind &&
+          other.reference == this.reference);
+}
+
+class DeckCoversDbModelCompanion
+    extends UpdateCompanion<DeckCoversDbModelData> {
+  final Value<String> deckId;
+  final Value<DeckCoverKind> kind;
+  final Value<String> reference;
+  final Value<int> rowid;
+  const DeckCoversDbModelCompanion({
+    this.deckId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeckCoversDbModelCompanion.insert({
+    required String deckId,
+    required DeckCoverKind kind,
+    required String reference,
+    this.rowid = const Value.absent(),
+  }) : deckId = Value(deckId),
+       kind = Value(kind),
+       reference = Value(reference);
+  static Insertable<DeckCoversDbModelData> custom({
+    Expression<String>? deckId,
+    Expression<String>? kind,
+    Expression<String>? reference,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deckId != null) 'deck_id': deckId,
+      if (kind != null) 'kind': kind,
+      if (reference != null) 'reference': reference,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeckCoversDbModelCompanion copyWith({
+    Value<String>? deckId,
+    Value<DeckCoverKind>? kind,
+    Value<String>? reference,
+    Value<int>? rowid,
+  }) {
+    return DeckCoversDbModelCompanion(
+      deckId: deckId ?? this.deckId,
+      kind: kind ?? this.kind,
+      reference: reference ?? this.reference,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $DeckCoversDbModelTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckCoversDbModelCompanion(')
+          ..write('deckId: $deckId, ')
+          ..write('kind: $kind, ')
+          ..write('reference: $reference, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DeckQuestionsDbModelTable extends DeckQuestionsDbModel
+    with TableInfo<$DeckQuestionsDbModelTable, DeckQuestionsDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeckQuestionsDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
+  @override
+  late final GeneratedColumn<String> deckId = GeneratedColumn<String>(
+    'deck_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES decks_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES questions_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [deckId, questionId, position];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'deck_questions_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeckQuestionsDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('deck_id')) {
+      context.handle(
+        _deckIdMeta,
+        deckId.isAcceptableOrUnknown(data['deck_id']!, _deckIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deckIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deckId, questionId};
+  @override
+  DeckQuestionsDbModelData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeckQuestionsDbModelData(
+      deckId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deck_id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
+  }
+
+  @override
+  $DeckQuestionsDbModelTable createAlias(String alias) {
+    return $DeckQuestionsDbModelTable(attachedDatabase, alias);
+  }
+}
+
+class DeckQuestionsDbModelData extends DataClass
+    implements Insertable<DeckQuestionsDbModelData> {
+  final String deckId;
+  final String questionId;
+  final int position;
+  const DeckQuestionsDbModelData({
+    required this.deckId,
+    required this.questionId,
+    required this.position,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['deck_id'] = Variable<String>(deckId);
+    map['question_id'] = Variable<String>(questionId);
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  DeckQuestionsDbModelCompanion toCompanion(bool nullToAbsent) {
+    return DeckQuestionsDbModelCompanion(
+      deckId: Value(deckId),
+      questionId: Value(questionId),
+      position: Value(position),
+    );
+  }
+
+  factory DeckQuestionsDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeckQuestionsDbModelData(
+      deckId: serializer.fromJson<String>(json['deckId']),
+      questionId: serializer.fromJson<String>(json['questionId']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deckId': serializer.toJson<String>(deckId),
+      'questionId': serializer.toJson<String>(questionId),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  DeckQuestionsDbModelData copyWith({
+    String? deckId,
+    String? questionId,
+    int? position,
+  }) => DeckQuestionsDbModelData(
+    deckId: deckId ?? this.deckId,
+    questionId: questionId ?? this.questionId,
+    position: position ?? this.position,
+  );
+  DeckQuestionsDbModelData copyWithCompanion(
+    DeckQuestionsDbModelCompanion data,
+  ) {
+    return DeckQuestionsDbModelData(
+      deckId: data.deckId.present ? data.deckId.value : this.deckId,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckQuestionsDbModelData(')
+          ..write('deckId: $deckId, ')
+          ..write('questionId: $questionId, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(deckId, questionId, position);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeckQuestionsDbModelData &&
+          other.deckId == this.deckId &&
+          other.questionId == this.questionId &&
+          other.position == this.position);
+}
+
+class DeckQuestionsDbModelCompanion
+    extends UpdateCompanion<DeckQuestionsDbModelData> {
+  final Value<String> deckId;
+  final Value<String> questionId;
+  final Value<int> position;
+  final Value<int> rowid;
+  const DeckQuestionsDbModelCompanion({
+    this.deckId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeckQuestionsDbModelCompanion.insert({
+    required String deckId,
+    required String questionId,
+    required int position,
+    this.rowid = const Value.absent(),
+  }) : deckId = Value(deckId),
+       questionId = Value(questionId),
+       position = Value(position);
+  static Insertable<DeckQuestionsDbModelData> custom({
+    Expression<String>? deckId,
+    Expression<String>? questionId,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deckId != null) 'deck_id': deckId,
+      if (questionId != null) 'question_id': questionId,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeckQuestionsDbModelCompanion copyWith({
+    Value<String>? deckId,
+    Value<String>? questionId,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return DeckQuestionsDbModelCompanion(
+      deckId: deckId ?? this.deckId,
+      questionId: questionId ?? this.questionId,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckQuestionsDbModelCompanion(')
+          ..write('deckId: $deckId, ')
+          ..write('questionId: $questionId, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AttemptsDbModelTable extends AttemptsDbModel
+    with TableInfo<$AttemptsDbModelTable, AttemptsDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AttemptsDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => generateId(),
+  );
+  static const VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
+  @override
+  late final GeneratedColumn<String> deckId = GeneratedColumn<String>(
+    'deck_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES decks_db_model (id) ON DELETE SET NULL',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AttemptMode, String> mode =
+      GeneratedColumn<String>(
+        'mode',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AttemptMode>($AttemptsDbModelTable.$convertermode);
+  @override
+  late final GeneratedColumnWithTypeConverter<AttemptStatus, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(AttemptStatus.inProgress.name),
+      ).withConverter<AttemptStatus>($AttemptsDbModelTable.$converterstatus);
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finishedAtMeta = const VerificationMeta(
+    'finishedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> finishedAt = GeneratedColumn<DateTime>(
+    'finished_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta(
+    'utcOffsetMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> utcOffsetMinutes = GeneratedColumn<int>(
+    'utc_offset_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    deckId,
+    mode,
+    status,
+    startedAt,
+    finishedAt,
+    utcOffsetMinutes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'attempts_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AttemptsDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('deck_id')) {
+      context.handle(
+        _deckIdMeta,
+        deckId.isAcceptableOrUnknown(data['deck_id']!, _deckIdMeta),
+      );
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('finished_at')) {
+      context.handle(
+        _finishedAtMeta,
+        finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
+      );
+    }
+    if (data.containsKey('utc_offset_minutes')) {
+      context.handle(
+        _utcOffsetMinutesMeta,
+        utcOffsetMinutes.isAcceptableOrUnknown(
+          data['utc_offset_minutes']!,
+          _utcOffsetMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_utcOffsetMinutesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AttemptsDbModelData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AttemptsDbModelData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      deckId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deck_id'],
+      ),
+      mode: $AttemptsDbModelTable.$convertermode.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}mode'],
+        )!,
+      ),
+      status: $AttemptsDbModelTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      finishedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}finished_at'],
+      ),
+      utcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_minutes'],
+      )!,
+    );
+  }
+
+  @override
+  $AttemptsDbModelTable createAlias(String alias) {
+    return $AttemptsDbModelTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AttemptMode, String, String> $convertermode =
+      const EnumNameConverter<AttemptMode>(AttemptMode.values);
+  static JsonTypeConverter2<AttemptStatus, String, String> $converterstatus =
+      const EnumNameConverter<AttemptStatus>(AttemptStatus.values);
+}
+
+class AttemptsDbModelData extends DataClass
+    implements Insertable<AttemptsDbModelData> {
+  final String id;
+
+  /// Null once the deck is deleted; the history stays.
+  final String? deckId;
+  final AttemptMode mode;
+  final AttemptStatus status;
+  final DateTime startedAt;
+  final DateTime? finishedAt;
+
+  /// Offset from UTC when the attempt started. Calendar days are computed
+  /// from it, so past days never move when the timezone does.
+  final int utcOffsetMinutes;
+  const AttemptsDbModelData({
+    required this.id,
+    this.deckId,
+    required this.mode,
+    required this.status,
+    required this.startedAt,
+    this.finishedAt,
+    required this.utcOffsetMinutes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || deckId != null) {
+      map['deck_id'] = Variable<String>(deckId);
+    }
+    {
+      map['mode'] = Variable<String>(
+        $AttemptsDbModelTable.$convertermode.toSql(mode),
+      );
+    }
+    {
+      map['status'] = Variable<String>(
+        $AttemptsDbModelTable.$converterstatus.toSql(status),
+      );
+    }
+    map['started_at'] = Variable<DateTime>(startedAt);
+    if (!nullToAbsent || finishedAt != null) {
+      map['finished_at'] = Variable<DateTime>(finishedAt);
+    }
+    map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes);
+    return map;
+  }
+
+  AttemptsDbModelCompanion toCompanion(bool nullToAbsent) {
+    return AttemptsDbModelCompanion(
+      id: Value(id),
+      deckId: deckId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deckId),
+      mode: Value(mode),
+      status: Value(status),
+      startedAt: Value(startedAt),
+      finishedAt: finishedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finishedAt),
+      utcOffsetMinutes: Value(utcOffsetMinutes),
+    );
+  }
+
+  factory AttemptsDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AttemptsDbModelData(
+      id: serializer.fromJson<String>(json['id']),
+      deckId: serializer.fromJson<String?>(json['deckId']),
+      mode: $AttemptsDbModelTable.$convertermode.fromJson(
+        serializer.fromJson<String>(json['mode']),
+      ),
+      status: $AttemptsDbModelTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
+      utcOffsetMinutes: serializer.fromJson<int>(json['utcOffsetMinutes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'deckId': serializer.toJson<String?>(deckId),
+      'mode': serializer.toJson<String>(
+        $AttemptsDbModelTable.$convertermode.toJson(mode),
+      ),
+      'status': serializer.toJson<String>(
+        $AttemptsDbModelTable.$converterstatus.toJson(status),
+      ),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'finishedAt': serializer.toJson<DateTime?>(finishedAt),
+      'utcOffsetMinutes': serializer.toJson<int>(utcOffsetMinutes),
+    };
+  }
+
+  AttemptsDbModelData copyWith({
+    String? id,
+    Value<String?> deckId = const Value.absent(),
+    AttemptMode? mode,
+    AttemptStatus? status,
+    DateTime? startedAt,
+    Value<DateTime?> finishedAt = const Value.absent(),
+    int? utcOffsetMinutes,
+  }) => AttemptsDbModelData(
+    id: id ?? this.id,
+    deckId: deckId.present ? deckId.value : this.deckId,
+    mode: mode ?? this.mode,
+    status: status ?? this.status,
+    startedAt: startedAt ?? this.startedAt,
+    finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
+    utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+  );
+  AttemptsDbModelData copyWithCompanion(AttemptsDbModelCompanion data) {
+    return AttemptsDbModelData(
+      id: data.id.present ? data.id.value : this.id,
+      deckId: data.deckId.present ? data.deckId.value : this.deckId,
+      mode: data.mode.present ? data.mode.value : this.mode,
+      status: data.status.present ? data.status.value : this.status,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      finishedAt: data.finishedAt.present
+          ? data.finishedAt.value
+          : this.finishedAt,
+      utcOffsetMinutes: data.utcOffsetMinutes.present
+          ? data.utcOffsetMinutes.value
+          : this.utcOffsetMinutes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttemptsDbModelData(')
+          ..write('id: $id, ')
+          ..write('deckId: $deckId, ')
+          ..write('mode: $mode, ')
+          ..write('status: $status, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    deckId,
+    mode,
+    status,
+    startedAt,
+    finishedAt,
+    utcOffsetMinutes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AttemptsDbModelData &&
+          other.id == this.id &&
+          other.deckId == this.deckId &&
+          other.mode == this.mode &&
+          other.status == this.status &&
+          other.startedAt == this.startedAt &&
+          other.finishedAt == this.finishedAt &&
+          other.utcOffsetMinutes == this.utcOffsetMinutes);
+}
+
+class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
+  final Value<String> id;
+  final Value<String?> deckId;
+  final Value<AttemptMode> mode;
+  final Value<AttemptStatus> status;
+  final Value<DateTime> startedAt;
+  final Value<DateTime?> finishedAt;
+  final Value<int> utcOffsetMinutes;
+  final Value<int> rowid;
+  const AttemptsDbModelCompanion({
+    this.id = const Value.absent(),
+    this.deckId = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.status = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.finishedAt = const Value.absent(),
+    this.utcOffsetMinutes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AttemptsDbModelCompanion.insert({
+    this.id = const Value.absent(),
+    this.deckId = const Value.absent(),
+    required AttemptMode mode,
+    this.status = const Value.absent(),
+    required DateTime startedAt,
+    this.finishedAt = const Value.absent(),
+    required int utcOffsetMinutes,
+    this.rowid = const Value.absent(),
+  }) : mode = Value(mode),
+       startedAt = Value(startedAt),
+       utcOffsetMinutes = Value(utcOffsetMinutes);
+  static Insertable<AttemptsDbModelData> custom({
+    Expression<String>? id,
+    Expression<String>? deckId,
+    Expression<String>? mode,
+    Expression<String>? status,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? finishedAt,
+    Expression<int>? utcOffsetMinutes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (deckId != null) 'deck_id': deckId,
+      if (mode != null) 'mode': mode,
+      if (status != null) 'status': status,
+      if (startedAt != null) 'started_at': startedAt,
+      if (finishedAt != null) 'finished_at': finishedAt,
+      if (utcOffsetMinutes != null) 'utc_offset_minutes': utcOffsetMinutes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AttemptsDbModelCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? deckId,
+    Value<AttemptMode>? mode,
+    Value<AttemptStatus>? status,
+    Value<DateTime>? startedAt,
+    Value<DateTime?>? finishedAt,
+    Value<int>? utcOffsetMinutes,
+    Value<int>? rowid,
+  }) {
+    return AttemptsDbModelCompanion(
+      id: id ?? this.id,
+      deckId: deckId ?? this.deckId,
+      mode: mode ?? this.mode,
+      status: status ?? this.status,
+      startedAt: startedAt ?? this.startedAt,
+      finishedAt: finishedAt ?? this.finishedAt,
+      utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    if (mode.present) {
+      map['mode'] = Variable<String>(
+        $AttemptsDbModelTable.$convertermode.toSql(mode.value),
+      );
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(
+        $AttemptsDbModelTable.$converterstatus.toSql(status.value),
+      );
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (finishedAt.present) {
+      map['finished_at'] = Variable<DateTime>(finishedAt.value);
+    }
+    if (utcOffsetMinutes.present) {
+      map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttemptsDbModelCompanion(')
+          ..write('id: $id, ')
+          ..write('deckId: $deckId, ')
+          ..write('mode: $mode, ')
+          ..write('status: $status, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AttemptAnswersDbModelTable extends AttemptAnswersDbModel
+    with TableInfo<$AttemptAnswersDbModelTable, AttemptAnswersDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AttemptAnswersDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => generateId(),
+  );
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta(
+    'attemptId',
+  );
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES attempts_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES questions_db_model (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _selectedOptionIdMeta = const VerificationMeta(
+    'selectedOptionId',
+  );
+  @override
+  late final GeneratedColumn<String> selectedOptionId = GeneratedColumn<String>(
+    'selected_option_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES question_options_db_model (id) ON DELETE SET NULL',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AnswerOutcome, String> outcome =
+      GeneratedColumn<String>(
+        'outcome',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AnswerOutcome>(
+        $AttemptAnswersDbModelTable.$converteroutcome,
+      );
+  static const VerificationMeta _timeMsMeta = const VerificationMeta('timeMs');
+  @override
+  late final GeneratedColumn<int> timeMs = GeneratedColumn<int>(
+    'time_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _answeredAtMeta = const VerificationMeta(
+    'answeredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> answeredAt = GeneratedColumn<DateTime>(
+    'answered_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    attemptId,
+    questionId,
+    selectedOptionId,
+    outcome,
+    timeMs,
+    answeredAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'attempt_answers_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AttemptAnswersDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('attempt_id')) {
+      context.handle(
+        _attemptIdMeta,
+        attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    }
+    if (data.containsKey('selected_option_id')) {
+      context.handle(
+        _selectedOptionIdMeta,
+        selectedOptionId.isAcceptableOrUnknown(
+          data['selected_option_id']!,
+          _selectedOptionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('time_ms')) {
+      context.handle(
+        _timeMsMeta,
+        timeMs.isAcceptableOrUnknown(data['time_ms']!, _timeMsMeta),
+      );
+    }
+    if (data.containsKey('answered_at')) {
+      context.handle(
+        _answeredAtMeta,
+        answeredAt.isAcceptableOrUnknown(data['answered_at']!, _answeredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_answeredAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {attemptId, questionId},
+  ];
+  @override
+  AttemptAnswersDbModelData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AttemptAnswersDbModelData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      attemptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attempt_id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      ),
+      selectedOptionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}selected_option_id'],
+      ),
+      outcome: $AttemptAnswersDbModelTable.$converteroutcome.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}outcome'],
+        )!,
+      ),
+      timeMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}time_ms'],
+      )!,
+      answeredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}answered_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AttemptAnswersDbModelTable createAlias(String alias) {
+    return $AttemptAnswersDbModelTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AnswerOutcome, String, String> $converteroutcome =
+      const EnumNameConverter<AnswerOutcome>(AnswerOutcome.values);
+}
+
+class AttemptAnswersDbModelData extends DataClass
+    implements Insertable<AttemptAnswersDbModelData> {
+  final String id;
+  final String attemptId;
+  final String? questionId;
+  final String? selectedOptionId;
+  final AnswerOutcome outcome;
+  final int timeMs;
+  final DateTime answeredAt;
+  const AttemptAnswersDbModelData({
+    required this.id,
+    required this.attemptId,
+    this.questionId,
+    this.selectedOptionId,
+    required this.outcome,
+    required this.timeMs,
+    required this.answeredAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['attempt_id'] = Variable<String>(attemptId);
+    if (!nullToAbsent || questionId != null) {
+      map['question_id'] = Variable<String>(questionId);
+    }
+    if (!nullToAbsent || selectedOptionId != null) {
+      map['selected_option_id'] = Variable<String>(selectedOptionId);
+    }
+    {
+      map['outcome'] = Variable<String>(
+        $AttemptAnswersDbModelTable.$converteroutcome.toSql(outcome),
+      );
+    }
+    map['time_ms'] = Variable<int>(timeMs);
+    map['answered_at'] = Variable<DateTime>(answeredAt);
+    return map;
+  }
+
+  AttemptAnswersDbModelCompanion toCompanion(bool nullToAbsent) {
+    return AttemptAnswersDbModelCompanion(
+      id: Value(id),
+      attemptId: Value(attemptId),
+      questionId: questionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(questionId),
+      selectedOptionId: selectedOptionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(selectedOptionId),
+      outcome: Value(outcome),
+      timeMs: Value(timeMs),
+      answeredAt: Value(answeredAt),
+    );
+  }
+
+  factory AttemptAnswersDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AttemptAnswersDbModelData(
+      id: serializer.fromJson<String>(json['id']),
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      questionId: serializer.fromJson<String?>(json['questionId']),
+      selectedOptionId: serializer.fromJson<String?>(json['selectedOptionId']),
+      outcome: $AttemptAnswersDbModelTable.$converteroutcome.fromJson(
+        serializer.fromJson<String>(json['outcome']),
+      ),
+      timeMs: serializer.fromJson<int>(json['timeMs']),
+      answeredAt: serializer.fromJson<DateTime>(json['answeredAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'attemptId': serializer.toJson<String>(attemptId),
+      'questionId': serializer.toJson<String?>(questionId),
+      'selectedOptionId': serializer.toJson<String?>(selectedOptionId),
+      'outcome': serializer.toJson<String>(
+        $AttemptAnswersDbModelTable.$converteroutcome.toJson(outcome),
+      ),
+      'timeMs': serializer.toJson<int>(timeMs),
+      'answeredAt': serializer.toJson<DateTime>(answeredAt),
+    };
+  }
+
+  AttemptAnswersDbModelData copyWith({
+    String? id,
+    String? attemptId,
+    Value<String?> questionId = const Value.absent(),
+    Value<String?> selectedOptionId = const Value.absent(),
+    AnswerOutcome? outcome,
+    int? timeMs,
+    DateTime? answeredAt,
+  }) => AttemptAnswersDbModelData(
+    id: id ?? this.id,
+    attemptId: attemptId ?? this.attemptId,
+    questionId: questionId.present ? questionId.value : this.questionId,
+    selectedOptionId: selectedOptionId.present
+        ? selectedOptionId.value
+        : this.selectedOptionId,
+    outcome: outcome ?? this.outcome,
+    timeMs: timeMs ?? this.timeMs,
+    answeredAt: answeredAt ?? this.answeredAt,
+  );
+  AttemptAnswersDbModelData copyWithCompanion(
+    AttemptAnswersDbModelCompanion data,
+  ) {
+    return AttemptAnswersDbModelData(
+      id: data.id.present ? data.id.value : this.id,
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      selectedOptionId: data.selectedOptionId.present
+          ? data.selectedOptionId.value
+          : this.selectedOptionId,
+      outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      timeMs: data.timeMs.present ? data.timeMs.value : this.timeMs,
+      answeredAt: data.answeredAt.present
+          ? data.answeredAt.value
+          : this.answeredAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttemptAnswersDbModelData(')
+          ..write('id: $id, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('questionId: $questionId, ')
+          ..write('selectedOptionId: $selectedOptionId, ')
+          ..write('outcome: $outcome, ')
+          ..write('timeMs: $timeMs, ')
+          ..write('answeredAt: $answeredAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    attemptId,
+    questionId,
+    selectedOptionId,
+    outcome,
+    timeMs,
+    answeredAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AttemptAnswersDbModelData &&
+          other.id == this.id &&
+          other.attemptId == this.attemptId &&
+          other.questionId == this.questionId &&
+          other.selectedOptionId == this.selectedOptionId &&
+          other.outcome == this.outcome &&
+          other.timeMs == this.timeMs &&
+          other.answeredAt == this.answeredAt);
+}
+
+class AttemptAnswersDbModelCompanion
+    extends UpdateCompanion<AttemptAnswersDbModelData> {
+  final Value<String> id;
+  final Value<String> attemptId;
+  final Value<String?> questionId;
+  final Value<String?> selectedOptionId;
+  final Value<AnswerOutcome> outcome;
+  final Value<int> timeMs;
+  final Value<DateTime> answeredAt;
+  final Value<int> rowid;
+  const AttemptAnswersDbModelCompanion({
+    this.id = const Value.absent(),
+    this.attemptId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.selectedOptionId = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.timeMs = const Value.absent(),
+    this.answeredAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AttemptAnswersDbModelCompanion.insert({
+    this.id = const Value.absent(),
+    required String attemptId,
+    this.questionId = const Value.absent(),
+    this.selectedOptionId = const Value.absent(),
+    required AnswerOutcome outcome,
+    this.timeMs = const Value.absent(),
+    required DateTime answeredAt,
+    this.rowid = const Value.absent(),
+  }) : attemptId = Value(attemptId),
+       outcome = Value(outcome),
+       answeredAt = Value(answeredAt);
+  static Insertable<AttemptAnswersDbModelData> custom({
+    Expression<String>? id,
+    Expression<String>? attemptId,
+    Expression<String>? questionId,
+    Expression<String>? selectedOptionId,
+    Expression<String>? outcome,
+    Expression<int>? timeMs,
+    Expression<DateTime>? answeredAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (questionId != null) 'question_id': questionId,
+      if (selectedOptionId != null) 'selected_option_id': selectedOptionId,
+      if (outcome != null) 'outcome': outcome,
+      if (timeMs != null) 'time_ms': timeMs,
+      if (answeredAt != null) 'answered_at': answeredAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AttemptAnswersDbModelCompanion copyWith({
+    Value<String>? id,
+    Value<String>? attemptId,
+    Value<String?>? questionId,
+    Value<String?>? selectedOptionId,
+    Value<AnswerOutcome>? outcome,
+    Value<int>? timeMs,
+    Value<DateTime>? answeredAt,
+    Value<int>? rowid,
+  }) {
+    return AttemptAnswersDbModelCompanion(
+      id: id ?? this.id,
+      attemptId: attemptId ?? this.attemptId,
+      questionId: questionId ?? this.questionId,
+      selectedOptionId: selectedOptionId ?? this.selectedOptionId,
+      outcome: outcome ?? this.outcome,
+      timeMs: timeMs ?? this.timeMs,
+      answeredAt: answeredAt ?? this.answeredAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (selectedOptionId.present) {
+      map['selected_option_id'] = Variable<String>(selectedOptionId.value);
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(
+        $AttemptAnswersDbModelTable.$converteroutcome.toSql(outcome.value),
+      );
+    }
+    if (timeMs.present) {
+      map['time_ms'] = Variable<int>(timeMs.value);
+    }
+    if (answeredAt.present) {
+      map['answered_at'] = Variable<DateTime>(answeredAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttemptAnswersDbModelCompanion(')
+          ..write('id: $id, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('questionId: $questionId, ')
+          ..write('selectedOptionId: $selectedOptionId, ')
+          ..write('outcome: $outcome, ')
+          ..write('timeMs: $timeMs, ')
+          ..write('answeredAt: $answeredAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class ScannedDocumentGroupCountData extends DataClass {
   final String id;
   final int? docCount;
@@ -2564,11 +5923,52 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   scannedDocumentTranscriptionsDbModel =
       $ScannedDocumentTranscriptionsDbModelTable(this);
   late final $JobsDbModelTable jobsDbModel = $JobsDbModelTable(this);
+  late final $QuizCategoriesDbModelTable quizCategoriesDbModel =
+      $QuizCategoriesDbModelTable(this);
+  late final $QuestionsDbModelTable questionsDbModel = $QuestionsDbModelTable(
+    this,
+  );
+  late final $QuestionOptionsDbModelTable questionOptionsDbModel =
+      $QuestionOptionsDbModelTable(this);
+  late final $DecksDbModelTable decksDbModel = $DecksDbModelTable(this);
+  late final $DeckCoversDbModelTable deckCoversDbModel =
+      $DeckCoversDbModelTable(this);
+  late final $DeckQuestionsDbModelTable deckQuestionsDbModel =
+      $DeckQuestionsDbModelTable(this);
+  late final $AttemptsDbModelTable attemptsDbModel = $AttemptsDbModelTable(
+    this,
+  );
+  late final $AttemptAnswersDbModelTable attemptAnswersDbModel =
+      $AttemptAnswersDbModelTable(this);
   late final $ScannedDocumentGroupCountView scannedDocumentGroupCount =
       $ScannedDocumentGroupCountView(this);
   late final Index jobsRunnableIdx = Index(
     'jobs_runnable_idx',
     'CREATE INDEX jobs_runnable_idx ON jobs_db_model (status, run_after, created_at)',
+  );
+  late final Index questionsCategoryIdx = Index(
+    'questions_category_idx',
+    'CREATE INDEX questions_category_idx ON questions_db_model (category_id)',
+  );
+  late final Index questionsSourceDocIdx = Index(
+    'questions_source_doc_idx',
+    'CREATE INDEX questions_source_doc_idx ON questions_db_model (source_doc_id)',
+  );
+  late final Index deckQuestionsQuestionIdx = Index(
+    'deck_questions_question_idx',
+    'CREATE INDEX deck_questions_question_idx ON deck_questions_db_model (question_id)',
+  );
+  late final Index attemptsStartedAtIdx = Index(
+    'attempts_started_at_idx',
+    'CREATE INDEX attempts_started_at_idx ON attempts_db_model (started_at)',
+  );
+  late final Index attemptsDeckIdx = Index(
+    'attempts_deck_idx',
+    'CREATE INDEX attempts_deck_idx ON attempts_db_model (deck_id)',
+  );
+  late final Index attemptAnswersQuestionIdx = Index(
+    'attempt_answers_question_idx',
+    'CREATE INDEX attempt_answers_question_idx ON attempt_answers_db_model (question_id)',
   );
   late final ScannedDocumentGroupsDao scannedDocumentGroupsDao =
       ScannedDocumentGroupsDao(this as AppDatabase);
@@ -2578,6 +5978,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final ScannedDocumentTranscriptionDao scannedDocumentTranscriptionDao =
       ScannedDocumentTranscriptionDao(this as AppDatabase);
   late final JobDao jobDao = JobDao(this as AppDatabase);
+  late final QuizCategoryDao quizCategoryDao = QuizCategoryDao(
+    this as AppDatabase,
+  );
+  late final QuestionDao questionDao = QuestionDao(this as AppDatabase);
+  late final DeckDao deckDao = DeckDao(this as AppDatabase);
+  late final QuizAttemptDao quizAttemptDao = QuizAttemptDao(
+    this as AppDatabase,
+  );
+  late final QuizActivityDao quizActivityDao = QuizActivityDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2588,8 +5999,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     scannedDocumentsDbModel,
     scannedDocumentTranscriptionsDbModel,
     jobsDbModel,
+    quizCategoriesDbModel,
+    questionsDbModel,
+    questionOptionsDbModel,
+    decksDbModel,
+    deckCoversDbModel,
+    deckQuestionsDbModel,
+    attemptsDbModel,
+    attemptAnswersDbModel,
     scannedDocumentGroupCount,
     jobsRunnableIdx,
+    questionsCategoryIdx,
+    questionsSourceDocIdx,
+    deckQuestionsQuestionIdx,
+    attemptsStartedAtIdx,
+    attemptsDeckIdx,
+    attemptAnswersQuestionIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2631,6 +6056,84 @@ abstract class _$AppDatabase extends GeneratedDatabase {
           'scanned_document_transcriptions_db_model',
           kind: UpdateKind.delete,
         ),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'quiz_categories_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('questions_db_model', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'scanned_documents_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('questions_db_model', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('question_options_db_model', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'decks_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('deck_covers_db_model', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'decks_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('deck_questions_db_model', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('deck_questions_db_model', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'decks_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('attempts_db_model', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'attempts_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('attempt_answers_db_model', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('attempt_answers_db_model', kind: UpdateKind.update),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'question_options_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('attempt_answers_db_model', kind: UpdateKind.update),
       ],
     ),
   ]);
@@ -3609,6 +7112,27 @@ final class $$ScannedDocumentsDbModelTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$QuestionsDbModelTable, List<QuestionsDbModelData>>
+  _questionsDbModelRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.questionsDbModel,
+    aliasName:
+        'scanned_documents_db_model__id__questions_db_model__source_doc_id',
+  );
+
+  $$QuestionsDbModelTableProcessedTableManager get questionsDbModelRefs {
+    final manager = $$QuestionsDbModelTableTableManager(
+      $_db,
+      $_db.questionsDbModel,
+    ).filter((f) => f.sourceDocId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _questionsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ScannedDocumentsDbModelTableFilterComposer
@@ -3695,6 +7219,31 @@ class $$ScannedDocumentsDbModelTableFilterComposer
                     $removeJoinBuilderFromRootComposer,
               ),
         );
+    return f(composer);
+  }
+
+  Expression<bool> questionsDbModelRefs(
+    Expression<bool> Function($$QuestionsDbModelTableFilterComposer f) f,
+  ) {
+    final $$QuestionsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.sourceDocId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -3834,6 +7383,31 @@ class $$ScannedDocumentsDbModelTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> questionsDbModelRefs<T extends Object>(
+    Expression<T> Function($$QuestionsDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$QuestionsDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.sourceDocId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ScannedDocumentsDbModelTableTableManager
@@ -3855,6 +7429,7 @@ class $$ScannedDocumentsDbModelTableTableManager
           PrefetchHooks Function({
             bool groupId,
             bool scannedDocumentTranscriptionsDbModelRefs,
+            bool questionsDbModelRefs,
           })
         > {
   $$ScannedDocumentsDbModelTableTableManager(
@@ -3930,12 +7505,14 @@ class $$ScannedDocumentsDbModelTableTableManager
               ({
                 groupId = false,
                 scannedDocumentTranscriptionsDbModelRefs = false,
+                questionsDbModelRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (scannedDocumentTranscriptionsDbModelRefs)
                       db.scannedDocumentTranscriptionsDbModel,
+                    if (questionsDbModelRefs) db.questionsDbModel,
                   ],
                   addJoins:
                       <
@@ -3994,6 +7571,27 @@ class $$ScannedDocumentsDbModelTableTableManager
                           referencedColumn: 'doc_id',
                           typedResults: items,
                         ),
+                      if (questionsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ScannedDocumentsDbModelData,
+                          $ScannedDocumentsDbModelTable,
+                          QuestionsDbModelData,
+                          $QuestionsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$ScannedDocumentsDbModelTableReferences
+                                  ._questionsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ScannedDocumentsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).questionsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'source_doc_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4017,6 +7615,7 @@ typedef $$ScannedDocumentsDbModelTableProcessedTableManager =
       PrefetchHooks Function({
         bool groupId,
         bool scannedDocumentTranscriptionsDbModelRefs,
+        bool questionsDbModelRefs,
       })
     >;
 typedef $$ScannedDocumentTranscriptionsDbModelTableCreateCompanionBuilder =
@@ -4787,6 +8386,3890 @@ typedef $$JobsDbModelTableProcessedTableManager =
       JobsDbModelData,
       PrefetchHooks Function()
     >;
+typedef $$QuizCategoriesDbModelTableCreateCompanionBuilder =
+    QuizCategoriesDbModelCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      required String name,
+      Value<int> rowid,
+    });
+typedef $$QuizCategoriesDbModelTableUpdateCompanionBuilder =
+    QuizCategoriesDbModelCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<String> name,
+      Value<int> rowid,
+    });
+
+final class $$QuizCategoriesDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $QuizCategoriesDbModelTable,
+          QuizCategoriesDbModelData
+        > {
+  $$QuizCategoriesDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$QuestionsDbModelTable, List<QuestionsDbModelData>>
+  _questionsDbModelRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.questionsDbModel,
+    aliasName: 'quiz_categories_db_model__id__questions_db_model__category_id',
+  );
+
+  $$QuestionsDbModelTableProcessedTableManager get questionsDbModelRefs {
+    final manager = $$QuestionsDbModelTableTableManager(
+      $_db,
+      $_db.questionsDbModel,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _questionsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$QuizCategoriesDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $QuizCategoriesDbModelTable> {
+  $$QuizCategoriesDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> questionsDbModelRefs(
+    Expression<bool> Function($$QuestionsDbModelTableFilterComposer f) f,
+  ) {
+    final $$QuestionsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$QuizCategoriesDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuizCategoriesDbModelTable> {
+  $$QuizCategoriesDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuizCategoriesDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuizCategoriesDbModelTable> {
+  $$QuizCategoriesDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  Expression<T> questionsDbModelRefs<T extends Object>(
+    Expression<T> Function($$QuestionsDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$QuestionsDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$QuizCategoriesDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuizCategoriesDbModelTable,
+          QuizCategoriesDbModelData,
+          $$QuizCategoriesDbModelTableFilterComposer,
+          $$QuizCategoriesDbModelTableOrderingComposer,
+          $$QuizCategoriesDbModelTableAnnotationComposer,
+          $$QuizCategoriesDbModelTableCreateCompanionBuilder,
+          $$QuizCategoriesDbModelTableUpdateCompanionBuilder,
+          (QuizCategoriesDbModelData, $$QuizCategoriesDbModelTableReferences),
+          QuizCategoriesDbModelData,
+          PrefetchHooks Function({bool questionsDbModelRefs})
+        > {
+  $$QuizCategoriesDbModelTableTableManager(
+    _$AppDatabase db,
+    $QuizCategoriesDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuizCategoriesDbModelTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$QuizCategoriesDbModelTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$QuizCategoriesDbModelTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuizCategoriesDbModelCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                name: name,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                required String name,
+                Value<int> rowid = const Value.absent(),
+              }) => QuizCategoriesDbModelCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                name: name,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $QuizCategoriesDbModelTable,
+                    QuizCategoriesDbModelData
+                  >(table),
+                  $$QuizCategoriesDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({questionsDbModelRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (questionsDbModelRefs) db.questionsDbModel,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (questionsDbModelRefs)
+                    await $_getPrefetchedDataByColumns<
+                      QuizCategoriesDbModelData,
+                      $QuizCategoriesDbModelTable,
+                      QuestionsDbModelData,
+                      $QuestionsDbModelTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$QuizCategoriesDbModelTableReferences
+                          ._questionsDbModelRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$QuizCategoriesDbModelTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).questionsDbModelRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'category_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$QuizCategoriesDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuizCategoriesDbModelTable,
+      QuizCategoriesDbModelData,
+      $$QuizCategoriesDbModelTableFilterComposer,
+      $$QuizCategoriesDbModelTableOrderingComposer,
+      $$QuizCategoriesDbModelTableAnnotationComposer,
+      $$QuizCategoriesDbModelTableCreateCompanionBuilder,
+      $$QuizCategoriesDbModelTableUpdateCompanionBuilder,
+      (QuizCategoriesDbModelData, $$QuizCategoriesDbModelTableReferences),
+      QuizCategoriesDbModelData,
+      PrefetchHooks Function({bool questionsDbModelRefs})
+    >;
+typedef $$QuestionsDbModelTableCreateCompanionBuilder =
+    QuestionsDbModelCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<String?> categoryId,
+      Value<String?> sourceDocId,
+      required QuestionKind kind,
+      Value<QuestionDifficulty> difficulty,
+      required QuestionOrigin origin,
+      required String prompt,
+      Value<String?> explanation,
+      required String dedupeKey,
+      Value<int> rowid,
+    });
+typedef $$QuestionsDbModelTableUpdateCompanionBuilder =
+    QuestionsDbModelCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<String?> categoryId,
+      Value<String?> sourceDocId,
+      Value<QuestionKind> kind,
+      Value<QuestionDifficulty> difficulty,
+      Value<QuestionOrigin> origin,
+      Value<String> prompt,
+      Value<String?> explanation,
+      Value<String> dedupeKey,
+      Value<int> rowid,
+    });
+
+final class $$QuestionsDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $QuestionsDbModelTable,
+          QuestionsDbModelData
+        > {
+  $$QuestionsDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuizCategoriesDbModelTable _categoryIdTable(_$AppDatabase db) =>
+      db.quizCategoriesDbModel.createAlias(
+        'questions_db_model__category_id__quiz_categories_db_model__id',
+      );
+
+  $$QuizCategoriesDbModelTableProcessedTableManager? get categoryId {
+    final $_column = $_itemColumn<String>('category_id');
+    if ($_column == null) return null;
+    final manager = $$QuizCategoriesDbModelTableTableManager(
+      $_db,
+      $_db.quizCategoriesDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ScannedDocumentsDbModelTable _sourceDocIdTable(_$AppDatabase db) =>
+      db.scannedDocumentsDbModel.createAlias(
+        'questions_db_model__source_doc_id__scanned_documents_db_model__id',
+      );
+
+  $$ScannedDocumentsDbModelTableProcessedTableManager? get sourceDocId {
+    final $_column = $_itemColumn<String>('source_doc_id');
+    if ($_column == null) return null;
+    final manager = $$ScannedDocumentsDbModelTableTableManager(
+      $_db,
+      $_db.scannedDocumentsDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceDocIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $QuestionOptionsDbModelTable,
+    List<QuestionOptionsDbModelData>
+  >
+  _questionOptionsDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.questionOptionsDbModel,
+        aliasName:
+            'questions_db_model__id__question_options_db_model__question_id',
+      );
+
+  $$QuestionOptionsDbModelTableProcessedTableManager
+  get questionOptionsDbModelRefs {
+    final manager = $$QuestionOptionsDbModelTableTableManager(
+      $_db,
+      $_db.questionOptionsDbModel,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _questionOptionsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $DeckQuestionsDbModelTable,
+    List<DeckQuestionsDbModelData>
+  >
+  _deckQuestionsDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.deckQuestionsDbModel,
+        aliasName:
+            'questions_db_model__id__deck_questions_db_model__question_id',
+      );
+
+  $$DeckQuestionsDbModelTableProcessedTableManager
+  get deckQuestionsDbModelRefs {
+    final manager = $$DeckQuestionsDbModelTableTableManager(
+      $_db,
+      $_db.deckQuestionsDbModel,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _deckQuestionsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $AttemptAnswersDbModelTable,
+    List<AttemptAnswersDbModelData>
+  >
+  _attemptAnswersDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.attemptAnswersDbModel,
+        aliasName:
+            'questions_db_model__id__attempt_answers_db_model__question_id',
+      );
+
+  $$AttemptAnswersDbModelTableProcessedTableManager
+  get attemptAnswersDbModelRefs {
+    final manager = $$AttemptAnswersDbModelTableTableManager(
+      $_db,
+      $_db.attemptAnswersDbModel,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _attemptAnswersDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$QuestionsDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $QuestionsDbModelTable> {
+  $$QuestionsDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<QuestionKind, QuestionKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<QuestionDifficulty, QuestionDifficulty, String>
+  get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<QuestionOrigin, QuestionOrigin, String>
+  get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get prompt => $composableBuilder(
+    column: $table.prompt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dedupeKey => $composableBuilder(
+    column: $table.dedupeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuizCategoriesDbModelTableFilterComposer get categoryId {
+    final $$QuizCategoriesDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.categoryId,
+          referencedTable: $db.quizCategoriesDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuizCategoriesDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.quizCategoriesDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$ScannedDocumentsDbModelTableFilterComposer get sourceDocId {
+    final $$ScannedDocumentsDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.sourceDocId,
+          referencedTable: $db.scannedDocumentsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScannedDocumentsDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.scannedDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  Expression<bool> questionOptionsDbModelRefs(
+    Expression<bool> Function($$QuestionOptionsDbModelTableFilterComposer f) f,
+  ) {
+    final $$QuestionOptionsDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.questionOptionsDbModel,
+          getReferencedColumn: (t) => t.questionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuestionOptionsDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.questionOptionsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> deckQuestionsDbModelRefs(
+    Expression<bool> Function($$DeckQuestionsDbModelTableFilterComposer f) f,
+  ) {
+    final $$DeckQuestionsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.deckQuestionsDbModel,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckQuestionsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.deckQuestionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> attemptAnswersDbModelRefs(
+    Expression<bool> Function($$AttemptAnswersDbModelTableFilterComposer f) f,
+  ) {
+    final $$AttemptAnswersDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attemptAnswersDbModel,
+          getReferencedColumn: (t) => t.questionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttemptAnswersDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.attemptAnswersDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$QuestionsDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuestionsDbModelTable> {
+  $$QuestionsDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prompt => $composableBuilder(
+    column: $table.prompt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dedupeKey => $composableBuilder(
+    column: $table.dedupeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuizCategoriesDbModelTableOrderingComposer get categoryId {
+    final $$QuizCategoriesDbModelTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.categoryId,
+          referencedTable: $db.quizCategoriesDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuizCategoriesDbModelTableOrderingComposer(
+                $db: $db,
+                $table: $db.quizCategoriesDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$ScannedDocumentsDbModelTableOrderingComposer get sourceDocId {
+    final $$ScannedDocumentsDbModelTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.sourceDocId,
+          referencedTable: $db.scannedDocumentsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScannedDocumentsDbModelTableOrderingComposer(
+                $db: $db,
+                $table: $db.scannedDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$QuestionsDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuestionsDbModelTable> {
+  $$QuestionsDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<QuestionKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<QuestionDifficulty, String> get difficulty =>
+      $composableBuilder(
+        column: $table.difficulty,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<QuestionOrigin, String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<String> get prompt =>
+      $composableBuilder(column: $table.prompt, builder: (column) => column);
+
+  GeneratedColumn<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dedupeKey =>
+      $composableBuilder(column: $table.dedupeKey, builder: (column) => column);
+
+  $$QuizCategoriesDbModelTableAnnotationComposer get categoryId {
+    final $$QuizCategoriesDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.categoryId,
+          referencedTable: $db.quizCategoriesDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuizCategoriesDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.quizCategoriesDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$ScannedDocumentsDbModelTableAnnotationComposer get sourceDocId {
+    final $$ScannedDocumentsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.sourceDocId,
+          referencedTable: $db.scannedDocumentsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScannedDocumentsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scannedDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  Expression<T> questionOptionsDbModelRefs<T extends Object>(
+    Expression<T> Function($$QuestionOptionsDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$QuestionOptionsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.questionOptionsDbModel,
+          getReferencedColumn: (t) => t.questionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuestionOptionsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.questionOptionsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> deckQuestionsDbModelRefs<T extends Object>(
+    Expression<T> Function($$DeckQuestionsDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$DeckQuestionsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.deckQuestionsDbModel,
+          getReferencedColumn: (t) => t.questionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DeckQuestionsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.deckQuestionsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> attemptAnswersDbModelRefs<T extends Object>(
+    Expression<T> Function($$AttemptAnswersDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$AttemptAnswersDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attemptAnswersDbModel,
+          getReferencedColumn: (t) => t.questionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttemptAnswersDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.attemptAnswersDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$QuestionsDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuestionsDbModelTable,
+          QuestionsDbModelData,
+          $$QuestionsDbModelTableFilterComposer,
+          $$QuestionsDbModelTableOrderingComposer,
+          $$QuestionsDbModelTableAnnotationComposer,
+          $$QuestionsDbModelTableCreateCompanionBuilder,
+          $$QuestionsDbModelTableUpdateCompanionBuilder,
+          (QuestionsDbModelData, $$QuestionsDbModelTableReferences),
+          QuestionsDbModelData,
+          PrefetchHooks Function({
+            bool categoryId,
+            bool sourceDocId,
+            bool questionOptionsDbModelRefs,
+            bool deckQuestionsDbModelRefs,
+            bool attemptAnswersDbModelRefs,
+          })
+        > {
+  $$QuestionsDbModelTableTableManager(
+    _$AppDatabase db,
+    $QuestionsDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuestionsDbModelTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuestionsDbModelTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuestionsDbModelTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> sourceDocId = const Value.absent(),
+                Value<QuestionKind> kind = const Value.absent(),
+                Value<QuestionDifficulty> difficulty = const Value.absent(),
+                Value<QuestionOrigin> origin = const Value.absent(),
+                Value<String> prompt = const Value.absent(),
+                Value<String?> explanation = const Value.absent(),
+                Value<String> dedupeKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionsDbModelCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                categoryId: categoryId,
+                sourceDocId: sourceDocId,
+                kind: kind,
+                difficulty: difficulty,
+                origin: origin,
+                prompt: prompt,
+                explanation: explanation,
+                dedupeKey: dedupeKey,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> sourceDocId = const Value.absent(),
+                required QuestionKind kind,
+                Value<QuestionDifficulty> difficulty = const Value.absent(),
+                required QuestionOrigin origin,
+                required String prompt,
+                Value<String?> explanation = const Value.absent(),
+                required String dedupeKey,
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionsDbModelCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                categoryId: categoryId,
+                sourceDocId: sourceDocId,
+                kind: kind,
+                difficulty: difficulty,
+                origin: origin,
+                prompt: prompt,
+                explanation: explanation,
+                dedupeKey: dedupeKey,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuestionsDbModelTable, QuestionsDbModelData>(
+                    table,
+                  ),
+                  $$QuestionsDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                categoryId = false,
+                sourceDocId = false,
+                questionOptionsDbModelRefs = false,
+                deckQuestionsDbModelRefs = false,
+                attemptAnswersDbModelRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (questionOptionsDbModelRefs) db.questionOptionsDbModel,
+                    if (deckQuestionsDbModelRefs) db.deckQuestionsDbModel,
+                    if (attemptAnswersDbModelRefs) db.attemptAnswersDbModel,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (categoryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.categoryId,
+                            referencedTable: $$QuestionsDbModelTableReferences
+                                ._categoryIdTable(db),
+                            referencedColumn: $$QuestionsDbModelTableReferences
+                                ._categoryIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (sourceDocId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourceDocId,
+                            referencedTable: $$QuestionsDbModelTableReferences
+                                ._sourceDocIdTable(db),
+                            referencedColumn: $$QuestionsDbModelTableReferences
+                                ._sourceDocIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (questionOptionsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          QuestionsDbModelData,
+                          $QuestionsDbModelTable,
+                          QuestionOptionsDbModelData,
+                          $QuestionOptionsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsDbModelTableReferences
+                              ._questionOptionsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).questionOptionsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'question_id',
+                          typedResults: items,
+                        ),
+                      if (deckQuestionsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          QuestionsDbModelData,
+                          $QuestionsDbModelTable,
+                          DeckQuestionsDbModelData,
+                          $DeckQuestionsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsDbModelTableReferences
+                              ._deckQuestionsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).deckQuestionsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'question_id',
+                          typedResults: items,
+                        ),
+                      if (attemptAnswersDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          QuestionsDbModelData,
+                          $QuestionsDbModelTable,
+                          AttemptAnswersDbModelData,
+                          $AttemptAnswersDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsDbModelTableReferences
+                              ._attemptAnswersDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attemptAnswersDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'question_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$QuestionsDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuestionsDbModelTable,
+      QuestionsDbModelData,
+      $$QuestionsDbModelTableFilterComposer,
+      $$QuestionsDbModelTableOrderingComposer,
+      $$QuestionsDbModelTableAnnotationComposer,
+      $$QuestionsDbModelTableCreateCompanionBuilder,
+      $$QuestionsDbModelTableUpdateCompanionBuilder,
+      (QuestionsDbModelData, $$QuestionsDbModelTableReferences),
+      QuestionsDbModelData,
+      PrefetchHooks Function({
+        bool categoryId,
+        bool sourceDocId,
+        bool questionOptionsDbModelRefs,
+        bool deckQuestionsDbModelRefs,
+        bool attemptAnswersDbModelRefs,
+      })
+    >;
+typedef $$QuestionOptionsDbModelTableCreateCompanionBuilder =
+    QuestionOptionsDbModelCompanion Function({
+      Value<String> id,
+      required String questionId,
+      required int position,
+      required String label,
+      required OptionRole role,
+      Value<int> rowid,
+    });
+typedef $$QuestionOptionsDbModelTableUpdateCompanionBuilder =
+    QuestionOptionsDbModelCompanion Function({
+      Value<String> id,
+      Value<String> questionId,
+      Value<int> position,
+      Value<String> label,
+      Value<OptionRole> role,
+      Value<int> rowid,
+    });
+
+final class $$QuestionOptionsDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $QuestionOptionsDbModelTable,
+          QuestionOptionsDbModelData
+        > {
+  $$QuestionOptionsDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuestionsDbModelTable _questionIdTable(_$AppDatabase db) =>
+      db.questionsDbModel.createAlias(
+        'question_options_db_model__question_id__questions_db_model__id',
+      );
+
+  $$QuestionsDbModelTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<String>('question_id')!;
+
+    final manager = $$QuestionsDbModelTableTableManager(
+      $_db,
+      $_db.questionsDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $AttemptAnswersDbModelTable,
+    List<AttemptAnswersDbModelData>
+  >
+  _attemptAnswersDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.attemptAnswersDbModel,
+        aliasName: 'question_options_db_model__id__attempt_answers_db_model__selected_option_id',
+      );
+
+  $$AttemptAnswersDbModelTableProcessedTableManager
+  get attemptAnswersDbModelRefs {
+    final manager =
+        $$AttemptAnswersDbModelTableTableManager(
+          $_db,
+          $_db.attemptAnswersDbModel,
+        ).filter(
+          (f) => f.selectedOptionId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _attemptAnswersDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$QuestionOptionsDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $QuestionOptionsDbModelTable> {
+  $$QuestionOptionsDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<OptionRole, OptionRole, String> get role =>
+      $composableBuilder(
+        column: $table.role,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$QuestionsDbModelTableFilterComposer get questionId {
+    final $$QuestionsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> attemptAnswersDbModelRefs(
+    Expression<bool> Function($$AttemptAnswersDbModelTableFilterComposer f) f,
+  ) {
+    final $$AttemptAnswersDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attemptAnswersDbModel,
+          getReferencedColumn: (t) => t.selectedOptionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttemptAnswersDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.attemptAnswersDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$QuestionOptionsDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuestionOptionsDbModelTable> {
+  $$QuestionOptionsDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuestionsDbModelTableOrderingComposer get questionId {
+    final $$QuestionsDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionOptionsDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuestionOptionsDbModelTable> {
+  $$QuestionOptionsDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<OptionRole, String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  $$QuestionsDbModelTableAnnotationComposer get questionId {
+    final $$QuestionsDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> attemptAnswersDbModelRefs<T extends Object>(
+    Expression<T> Function($$AttemptAnswersDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$AttemptAnswersDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attemptAnswersDbModel,
+          getReferencedColumn: (t) => t.selectedOptionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttemptAnswersDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.attemptAnswersDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$QuestionOptionsDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuestionOptionsDbModelTable,
+          QuestionOptionsDbModelData,
+          $$QuestionOptionsDbModelTableFilterComposer,
+          $$QuestionOptionsDbModelTableOrderingComposer,
+          $$QuestionOptionsDbModelTableAnnotationComposer,
+          $$QuestionOptionsDbModelTableCreateCompanionBuilder,
+          $$QuestionOptionsDbModelTableUpdateCompanionBuilder,
+          (QuestionOptionsDbModelData, $$QuestionOptionsDbModelTableReferences),
+          QuestionOptionsDbModelData,
+          PrefetchHooks Function({
+            bool questionId,
+            bool attemptAnswersDbModelRefs,
+          })
+        > {
+  $$QuestionOptionsDbModelTableTableManager(
+    _$AppDatabase db,
+    $QuestionOptionsDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuestionOptionsDbModelTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$QuestionOptionsDbModelTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$QuestionOptionsDbModelTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<OptionRole> role = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionOptionsDbModelCompanion(
+                id: id,
+                questionId: questionId,
+                position: position,
+                label: label,
+                role: role,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String questionId,
+                required int position,
+                required String label,
+                required OptionRole role,
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionOptionsDbModelCompanion.insert(
+                id: id,
+                questionId: questionId,
+                position: position,
+                label: label,
+                role: role,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $QuestionOptionsDbModelTable,
+                    QuestionOptionsDbModelData
+                  >(table),
+                  $$QuestionOptionsDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({questionId = false, attemptAnswersDbModelRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (attemptAnswersDbModelRefs) db.attemptAnswersDbModel,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (questionId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.questionId,
+                            referencedTable:
+                                $$QuestionOptionsDbModelTableReferences
+                                    ._questionIdTable(db),
+                            referencedColumn:
+                                $$QuestionOptionsDbModelTableReferences
+                                    ._questionIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (attemptAnswersDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          QuestionOptionsDbModelData,
+                          $QuestionOptionsDbModelTable,
+                          AttemptAnswersDbModelData,
+                          $AttemptAnswersDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$QuestionOptionsDbModelTableReferences
+                                  ._attemptAnswersDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionOptionsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attemptAnswersDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'selected_option_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$QuestionOptionsDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuestionOptionsDbModelTable,
+      QuestionOptionsDbModelData,
+      $$QuestionOptionsDbModelTableFilterComposer,
+      $$QuestionOptionsDbModelTableOrderingComposer,
+      $$QuestionOptionsDbModelTableAnnotationComposer,
+      $$QuestionOptionsDbModelTableCreateCompanionBuilder,
+      $$QuestionOptionsDbModelTableUpdateCompanionBuilder,
+      (QuestionOptionsDbModelData, $$QuestionOptionsDbModelTableReferences),
+      QuestionOptionsDbModelData,
+      PrefetchHooks Function({bool questionId, bool attemptAnswersDbModelRefs})
+    >;
+typedef $$DecksDbModelTableCreateCompanionBuilder =
+    DecksDbModelCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      required String name,
+      Value<String?> description,
+      required DeckOrigin origin,
+      Value<int> rowid,
+    });
+typedef $$DecksDbModelTableUpdateCompanionBuilder =
+    DecksDbModelCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<String> name,
+      Value<String?> description,
+      Value<DeckOrigin> origin,
+      Value<int> rowid,
+    });
+
+final class $$DecksDbModelTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $DecksDbModelTable, DecksDbModelData> {
+  $$DecksDbModelTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<
+    $DeckCoversDbModelTable,
+    List<DeckCoversDbModelData>
+  >
+  _deckCoversDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.deckCoversDbModel,
+        aliasName: 'decks_db_model__id__deck_covers_db_model__deck_id',
+      );
+
+  $$DeckCoversDbModelTableProcessedTableManager get deckCoversDbModelRefs {
+    final manager = $$DeckCoversDbModelTableTableManager(
+      $_db,
+      $_db.deckCoversDbModel,
+    ).filter((f) => f.deckId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _deckCoversDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $DeckQuestionsDbModelTable,
+    List<DeckQuestionsDbModelData>
+  >
+  _deckQuestionsDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.deckQuestionsDbModel,
+        aliasName: 'decks_db_model__id__deck_questions_db_model__deck_id',
+      );
+
+  $$DeckQuestionsDbModelTableProcessedTableManager
+  get deckQuestionsDbModelRefs {
+    final manager = $$DeckQuestionsDbModelTableTableManager(
+      $_db,
+      $_db.deckQuestionsDbModel,
+    ).filter((f) => f.deckId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _deckQuestionsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AttemptsDbModelTable, List<AttemptsDbModelData>>
+  _attemptsDbModelRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.attemptsDbModel,
+    aliasName: 'decks_db_model__id__attempts_db_model__deck_id',
+  );
+
+  $$AttemptsDbModelTableProcessedTableManager get attemptsDbModelRefs {
+    final manager = $$AttemptsDbModelTableTableManager(
+      $_db,
+      $_db.attemptsDbModel,
+    ).filter((f) => f.deckId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _attemptsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DecksDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $DecksDbModelTable> {
+  $$DecksDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DeckOrigin, DeckOrigin, String> get origin =>
+      $composableBuilder(
+        column: $table.origin,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  Expression<bool> deckCoversDbModelRefs(
+    Expression<bool> Function($$DeckCoversDbModelTableFilterComposer f) f,
+  ) {
+    final $$DeckCoversDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.deckCoversDbModel,
+      getReferencedColumn: (t) => t.deckId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckCoversDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.deckCoversDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> deckQuestionsDbModelRefs(
+    Expression<bool> Function($$DeckQuestionsDbModelTableFilterComposer f) f,
+  ) {
+    final $$DeckQuestionsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.deckQuestionsDbModel,
+      getReferencedColumn: (t) => t.deckId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckQuestionsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.deckQuestionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> attemptsDbModelRefs(
+    Expression<bool> Function($$AttemptsDbModelTableFilterComposer f) f,
+  ) {
+    final $$AttemptsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attemptsDbModel,
+      getReferencedColumn: (t) => t.deckId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttemptsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.attemptsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DecksDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $DecksDbModelTable> {
+  $$DecksDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DecksDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DecksDbModelTable> {
+  $$DecksDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DeckOrigin, String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  Expression<T> deckCoversDbModelRefs<T extends Object>(
+    Expression<T> Function($$DeckCoversDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$DeckCoversDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.deckCoversDbModel,
+          getReferencedColumn: (t) => t.deckId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DeckCoversDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.deckCoversDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> deckQuestionsDbModelRefs<T extends Object>(
+    Expression<T> Function($$DeckQuestionsDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$DeckQuestionsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.deckQuestionsDbModel,
+          getReferencedColumn: (t) => t.deckId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DeckQuestionsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.deckQuestionsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> attemptsDbModelRefs<T extends Object>(
+    Expression<T> Function($$AttemptsDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$AttemptsDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attemptsDbModel,
+      getReferencedColumn: (t) => t.deckId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttemptsDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.attemptsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DecksDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DecksDbModelTable,
+          DecksDbModelData,
+          $$DecksDbModelTableFilterComposer,
+          $$DecksDbModelTableOrderingComposer,
+          $$DecksDbModelTableAnnotationComposer,
+          $$DecksDbModelTableCreateCompanionBuilder,
+          $$DecksDbModelTableUpdateCompanionBuilder,
+          (DecksDbModelData, $$DecksDbModelTableReferences),
+          DecksDbModelData,
+          PrefetchHooks Function({
+            bool deckCoversDbModelRefs,
+            bool deckQuestionsDbModelRefs,
+            bool attemptsDbModelRefs,
+          })
+        > {
+  $$DecksDbModelTableTableManager(_$AppDatabase db, $DecksDbModelTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DecksDbModelTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DecksDbModelTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DecksDbModelTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<DeckOrigin> origin = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DecksDbModelCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                name: name,
+                description: description,
+                origin: origin,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                required String name,
+                Value<String?> description = const Value.absent(),
+                required DeckOrigin origin,
+                Value<int> rowid = const Value.absent(),
+              }) => DecksDbModelCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                name: name,
+                description: description,
+                origin: origin,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DecksDbModelTable, DecksDbModelData>(table),
+                  $$DecksDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                deckCoversDbModelRefs = false,
+                deckQuestionsDbModelRefs = false,
+                attemptsDbModelRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (deckCoversDbModelRefs) db.deckCoversDbModel,
+                    if (deckQuestionsDbModelRefs) db.deckQuestionsDbModel,
+                    if (attemptsDbModelRefs) db.attemptsDbModel,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (deckCoversDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DecksDbModelData,
+                          $DecksDbModelTable,
+                          DeckCoversDbModelData,
+                          $DeckCoversDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DecksDbModelTableReferences
+                              ._deckCoversDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DecksDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).deckCoversDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'deck_id',
+                          typedResults: items,
+                        ),
+                      if (deckQuestionsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DecksDbModelData,
+                          $DecksDbModelTable,
+                          DeckQuestionsDbModelData,
+                          $DeckQuestionsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DecksDbModelTableReferences
+                              ._deckQuestionsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DecksDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).deckQuestionsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'deck_id',
+                          typedResults: items,
+                        ),
+                      if (attemptsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DecksDbModelData,
+                          $DecksDbModelTable,
+                          AttemptsDbModelData,
+                          $AttemptsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DecksDbModelTableReferences
+                              ._attemptsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DecksDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attemptsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'deck_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$DecksDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DecksDbModelTable,
+      DecksDbModelData,
+      $$DecksDbModelTableFilterComposer,
+      $$DecksDbModelTableOrderingComposer,
+      $$DecksDbModelTableAnnotationComposer,
+      $$DecksDbModelTableCreateCompanionBuilder,
+      $$DecksDbModelTableUpdateCompanionBuilder,
+      (DecksDbModelData, $$DecksDbModelTableReferences),
+      DecksDbModelData,
+      PrefetchHooks Function({
+        bool deckCoversDbModelRefs,
+        bool deckQuestionsDbModelRefs,
+        bool attemptsDbModelRefs,
+      })
+    >;
+typedef $$DeckCoversDbModelTableCreateCompanionBuilder =
+    DeckCoversDbModelCompanion Function({
+      required String deckId,
+      required DeckCoverKind kind,
+      required String reference,
+      Value<int> rowid,
+    });
+typedef $$DeckCoversDbModelTableUpdateCompanionBuilder =
+    DeckCoversDbModelCompanion Function({
+      Value<String> deckId,
+      Value<DeckCoverKind> kind,
+      Value<String> reference,
+      Value<int> rowid,
+    });
+
+final class $$DeckCoversDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DeckCoversDbModelTable,
+          DeckCoversDbModelData
+        > {
+  $$DeckCoversDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DecksDbModelTable _deckIdTable(_$AppDatabase db) => db.decksDbModel
+      .createAlias('deck_covers_db_model__deck_id__decks_db_model__id');
+
+  $$DecksDbModelTableProcessedTableManager get deckId {
+    final $_column = $_itemColumn<String>('deck_id')!;
+
+    final manager = $$DecksDbModelTableTableManager(
+      $_db,
+      $_db.decksDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deckIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DeckCoversDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $DeckCoversDbModelTable> {
+  $$DeckCoversDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<DeckCoverKind, DeckCoverKind, String>
+  get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DecksDbModelTableFilterComposer get deckId {
+    final $$DecksDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeckCoversDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeckCoversDbModelTable> {
+  $$DeckCoversDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DecksDbModelTableOrderingComposer get deckId {
+    final $$DecksDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeckCoversDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeckCoversDbModelTable> {
+  $$DeckCoversDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<DeckCoverKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  $$DecksDbModelTableAnnotationComposer get deckId {
+    final $$DecksDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeckCoversDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeckCoversDbModelTable,
+          DeckCoversDbModelData,
+          $$DeckCoversDbModelTableFilterComposer,
+          $$DeckCoversDbModelTableOrderingComposer,
+          $$DeckCoversDbModelTableAnnotationComposer,
+          $$DeckCoversDbModelTableCreateCompanionBuilder,
+          $$DeckCoversDbModelTableUpdateCompanionBuilder,
+          (DeckCoversDbModelData, $$DeckCoversDbModelTableReferences),
+          DeckCoversDbModelData,
+          PrefetchHooks Function({bool deckId})
+        > {
+  $$DeckCoversDbModelTableTableManager(
+    _$AppDatabase db,
+    $DeckCoversDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeckCoversDbModelTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeckCoversDbModelTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeckCoversDbModelTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> deckId = const Value.absent(),
+                Value<DeckCoverKind> kind = const Value.absent(),
+                Value<String> reference = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeckCoversDbModelCompanion(
+                deckId: deckId,
+                kind: kind,
+                reference: reference,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String deckId,
+                required DeckCoverKind kind,
+                required String reference,
+                Value<int> rowid = const Value.absent(),
+              }) => DeckCoversDbModelCompanion.insert(
+                deckId: deckId,
+                kind: kind,
+                reference: reference,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeckCoversDbModelTable, DeckCoversDbModelData>(
+                    table,
+                  ),
+                  $$DeckCoversDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({deckId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (deckId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.deckId,
+                        referencedTable: $$DeckCoversDbModelTableReferences
+                            ._deckIdTable(db),
+                        referencedColumn: $$DeckCoversDbModelTableReferences
+                            ._deckIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DeckCoversDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeckCoversDbModelTable,
+      DeckCoversDbModelData,
+      $$DeckCoversDbModelTableFilterComposer,
+      $$DeckCoversDbModelTableOrderingComposer,
+      $$DeckCoversDbModelTableAnnotationComposer,
+      $$DeckCoversDbModelTableCreateCompanionBuilder,
+      $$DeckCoversDbModelTableUpdateCompanionBuilder,
+      (DeckCoversDbModelData, $$DeckCoversDbModelTableReferences),
+      DeckCoversDbModelData,
+      PrefetchHooks Function({bool deckId})
+    >;
+typedef $$DeckQuestionsDbModelTableCreateCompanionBuilder =
+    DeckQuestionsDbModelCompanion Function({
+      required String deckId,
+      required String questionId,
+      required int position,
+      Value<int> rowid,
+    });
+typedef $$DeckQuestionsDbModelTableUpdateCompanionBuilder =
+    DeckQuestionsDbModelCompanion Function({
+      Value<String> deckId,
+      Value<String> questionId,
+      Value<int> position,
+      Value<int> rowid,
+    });
+
+final class $$DeckQuestionsDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DeckQuestionsDbModelTable,
+          DeckQuestionsDbModelData
+        > {
+  $$DeckQuestionsDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DecksDbModelTable _deckIdTable(_$AppDatabase db) => db.decksDbModel
+      .createAlias('deck_questions_db_model__deck_id__decks_db_model__id');
+
+  $$DecksDbModelTableProcessedTableManager get deckId {
+    final $_column = $_itemColumn<String>('deck_id')!;
+
+    final manager = $$DecksDbModelTableTableManager(
+      $_db,
+      $_db.decksDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deckIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $QuestionsDbModelTable _questionIdTable(_$AppDatabase db) =>
+      db.questionsDbModel.createAlias(
+        'deck_questions_db_model__question_id__questions_db_model__id',
+      );
+
+  $$QuestionsDbModelTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<String>('question_id')!;
+
+    final manager = $$QuestionsDbModelTableTableManager(
+      $_db,
+      $_db.questionsDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DeckQuestionsDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $DeckQuestionsDbModelTable> {
+  $$DeckQuestionsDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DecksDbModelTableFilterComposer get deckId {
+    final $$DecksDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsDbModelTableFilterComposer get questionId {
+    final $$QuestionsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeckQuestionsDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeckQuestionsDbModelTable> {
+  $$DeckQuestionsDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DecksDbModelTableOrderingComposer get deckId {
+    final $$DecksDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsDbModelTableOrderingComposer get questionId {
+    final $$QuestionsDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeckQuestionsDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeckQuestionsDbModelTable> {
+  $$DeckQuestionsDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  $$DecksDbModelTableAnnotationComposer get deckId {
+    final $$DecksDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsDbModelTableAnnotationComposer get questionId {
+    final $$QuestionsDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeckQuestionsDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeckQuestionsDbModelTable,
+          DeckQuestionsDbModelData,
+          $$DeckQuestionsDbModelTableFilterComposer,
+          $$DeckQuestionsDbModelTableOrderingComposer,
+          $$DeckQuestionsDbModelTableAnnotationComposer,
+          $$DeckQuestionsDbModelTableCreateCompanionBuilder,
+          $$DeckQuestionsDbModelTableUpdateCompanionBuilder,
+          (DeckQuestionsDbModelData, $$DeckQuestionsDbModelTableReferences),
+          DeckQuestionsDbModelData,
+          PrefetchHooks Function({bool deckId, bool questionId})
+        > {
+  $$DeckQuestionsDbModelTableTableManager(
+    _$AppDatabase db,
+    $DeckQuestionsDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeckQuestionsDbModelTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeckQuestionsDbModelTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DeckQuestionsDbModelTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> deckId = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeckQuestionsDbModelCompanion(
+                deckId: deckId,
+                questionId: questionId,
+                position: position,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String deckId,
+                required String questionId,
+                required int position,
+                Value<int> rowid = const Value.absent(),
+              }) => DeckQuestionsDbModelCompanion.insert(
+                deckId: deckId,
+                questionId: questionId,
+                position: position,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $DeckQuestionsDbModelTable,
+                    DeckQuestionsDbModelData
+                  >(table),
+                  $$DeckQuestionsDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({deckId = false, questionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (deckId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.deckId,
+                        referencedTable: $$DeckQuestionsDbModelTableReferences
+                            ._deckIdTable(db),
+                        referencedColumn: $$DeckQuestionsDbModelTableReferences
+                            ._deckIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (questionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.questionId,
+                        referencedTable: $$DeckQuestionsDbModelTableReferences
+                            ._questionIdTable(db),
+                        referencedColumn: $$DeckQuestionsDbModelTableReferences
+                            ._questionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DeckQuestionsDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeckQuestionsDbModelTable,
+      DeckQuestionsDbModelData,
+      $$DeckQuestionsDbModelTableFilterComposer,
+      $$DeckQuestionsDbModelTableOrderingComposer,
+      $$DeckQuestionsDbModelTableAnnotationComposer,
+      $$DeckQuestionsDbModelTableCreateCompanionBuilder,
+      $$DeckQuestionsDbModelTableUpdateCompanionBuilder,
+      (DeckQuestionsDbModelData, $$DeckQuestionsDbModelTableReferences),
+      DeckQuestionsDbModelData,
+      PrefetchHooks Function({bool deckId, bool questionId})
+    >;
+typedef $$AttemptsDbModelTableCreateCompanionBuilder =
+    AttemptsDbModelCompanion Function({
+      Value<String> id,
+      Value<String?> deckId,
+      required AttemptMode mode,
+      Value<AttemptStatus> status,
+      required DateTime startedAt,
+      Value<DateTime?> finishedAt,
+      required int utcOffsetMinutes,
+      Value<int> rowid,
+    });
+typedef $$AttemptsDbModelTableUpdateCompanionBuilder =
+    AttemptsDbModelCompanion Function({
+      Value<String> id,
+      Value<String?> deckId,
+      Value<AttemptMode> mode,
+      Value<AttemptStatus> status,
+      Value<DateTime> startedAt,
+      Value<DateTime?> finishedAt,
+      Value<int> utcOffsetMinutes,
+      Value<int> rowid,
+    });
+
+final class $$AttemptsDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AttemptsDbModelTable,
+          AttemptsDbModelData
+        > {
+  $$AttemptsDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DecksDbModelTable _deckIdTable(_$AppDatabase db) => db.decksDbModel
+      .createAlias('attempts_db_model__deck_id__decks_db_model__id');
+
+  $$DecksDbModelTableProcessedTableManager? get deckId {
+    final $_column = $_itemColumn<String>('deck_id');
+    if ($_column == null) return null;
+    final manager = $$DecksDbModelTableTableManager(
+      $_db,
+      $_db.decksDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deckIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $AttemptAnswersDbModelTable,
+    List<AttemptAnswersDbModelData>
+  >
+  _attemptAnswersDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.attemptAnswersDbModel,
+        aliasName:
+            'attempts_db_model__id__attempt_answers_db_model__attempt_id',
+      );
+
+  $$AttemptAnswersDbModelTableProcessedTableManager
+  get attemptAnswersDbModelRefs {
+    final manager = $$AttemptAnswersDbModelTableTableManager(
+      $_db,
+      $_db.attemptAnswersDbModel,
+    ).filter((f) => f.attemptId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _attemptAnswersDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$AttemptsDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $AttemptsDbModelTable> {
+  $$AttemptsDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AttemptMode, AttemptMode, String> get mode =>
+      $composableBuilder(
+        column: $table.mode,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<AttemptStatus, AttemptStatus, String>
+  get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DecksDbModelTableFilterComposer get deckId {
+    final $$DecksDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> attemptAnswersDbModelRefs(
+    Expression<bool> Function($$AttemptAnswersDbModelTableFilterComposer f) f,
+  ) {
+    final $$AttemptAnswersDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attemptAnswersDbModel,
+          getReferencedColumn: (t) => t.attemptId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttemptAnswersDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.attemptAnswersDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$AttemptsDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $AttemptsDbModelTable> {
+  $$AttemptsDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DecksDbModelTableOrderingComposer get deckId {
+    final $$DecksDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttemptsDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AttemptsDbModelTable> {
+  $$AttemptsDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AttemptMode, String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AttemptStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  $$DecksDbModelTableAnnotationComposer get deckId {
+    final $$DecksDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> attemptAnswersDbModelRefs<T extends Object>(
+    Expression<T> Function($$AttemptAnswersDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$AttemptAnswersDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attemptAnswersDbModel,
+          getReferencedColumn: (t) => t.attemptId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttemptAnswersDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.attemptAnswersDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$AttemptsDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AttemptsDbModelTable,
+          AttemptsDbModelData,
+          $$AttemptsDbModelTableFilterComposer,
+          $$AttemptsDbModelTableOrderingComposer,
+          $$AttemptsDbModelTableAnnotationComposer,
+          $$AttemptsDbModelTableCreateCompanionBuilder,
+          $$AttemptsDbModelTableUpdateCompanionBuilder,
+          (AttemptsDbModelData, $$AttemptsDbModelTableReferences),
+          AttemptsDbModelData,
+          PrefetchHooks Function({bool deckId, bool attemptAnswersDbModelRefs})
+        > {
+  $$AttemptsDbModelTableTableManager(
+    _$AppDatabase db,
+    $AttemptsDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AttemptsDbModelTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AttemptsDbModelTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AttemptsDbModelTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> deckId = const Value.absent(),
+                Value<AttemptMode> mode = const Value.absent(),
+                Value<AttemptStatus> status = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> finishedAt = const Value.absent(),
+                Value<int> utcOffsetMinutes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AttemptsDbModelCompanion(
+                id: id,
+                deckId: deckId,
+                mode: mode,
+                status: status,
+                startedAt: startedAt,
+                finishedAt: finishedAt,
+                utcOffsetMinutes: utcOffsetMinutes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> deckId = const Value.absent(),
+                required AttemptMode mode,
+                Value<AttemptStatus> status = const Value.absent(),
+                required DateTime startedAt,
+                Value<DateTime?> finishedAt = const Value.absent(),
+                required int utcOffsetMinutes,
+                Value<int> rowid = const Value.absent(),
+              }) => AttemptsDbModelCompanion.insert(
+                id: id,
+                deckId: deckId,
+                mode: mode,
+                status: status,
+                startedAt: startedAt,
+                finishedAt: finishedAt,
+                utcOffsetMinutes: utcOffsetMinutes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AttemptsDbModelTable, AttemptsDbModelData>(
+                    table,
+                  ),
+                  $$AttemptsDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({deckId = false, attemptAnswersDbModelRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (attemptAnswersDbModelRefs) db.attemptAnswersDbModel,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (deckId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.deckId,
+                            referencedTable: $$AttemptsDbModelTableReferences
+                                ._deckIdTable(db),
+                            referencedColumn: $$AttemptsDbModelTableReferences
+                                ._deckIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (attemptAnswersDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AttemptsDbModelData,
+                          $AttemptsDbModelTable,
+                          AttemptAnswersDbModelData,
+                          $AttemptAnswersDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AttemptsDbModelTableReferences
+                              ._attemptAnswersDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AttemptsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attemptAnswersDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'attempt_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$AttemptsDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AttemptsDbModelTable,
+      AttemptsDbModelData,
+      $$AttemptsDbModelTableFilterComposer,
+      $$AttemptsDbModelTableOrderingComposer,
+      $$AttemptsDbModelTableAnnotationComposer,
+      $$AttemptsDbModelTableCreateCompanionBuilder,
+      $$AttemptsDbModelTableUpdateCompanionBuilder,
+      (AttemptsDbModelData, $$AttemptsDbModelTableReferences),
+      AttemptsDbModelData,
+      PrefetchHooks Function({bool deckId, bool attemptAnswersDbModelRefs})
+    >;
+typedef $$AttemptAnswersDbModelTableCreateCompanionBuilder =
+    AttemptAnswersDbModelCompanion Function({
+      Value<String> id,
+      required String attemptId,
+      Value<String?> questionId,
+      Value<String?> selectedOptionId,
+      required AnswerOutcome outcome,
+      Value<int> timeMs,
+      required DateTime answeredAt,
+      Value<int> rowid,
+    });
+typedef $$AttemptAnswersDbModelTableUpdateCompanionBuilder =
+    AttemptAnswersDbModelCompanion Function({
+      Value<String> id,
+      Value<String> attemptId,
+      Value<String?> questionId,
+      Value<String?> selectedOptionId,
+      Value<AnswerOutcome> outcome,
+      Value<int> timeMs,
+      Value<DateTime> answeredAt,
+      Value<int> rowid,
+    });
+
+final class $$AttemptAnswersDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AttemptAnswersDbModelTable,
+          AttemptAnswersDbModelData
+        > {
+  $$AttemptAnswersDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AttemptsDbModelTable _attemptIdTable(_$AppDatabase db) =>
+      db.attemptsDbModel.createAlias(
+        'attempt_answers_db_model__attempt_id__attempts_db_model__id',
+      );
+
+  $$AttemptsDbModelTableProcessedTableManager get attemptId {
+    final $_column = $_itemColumn<String>('attempt_id')!;
+
+    final manager = $$AttemptsDbModelTableTableManager(
+      $_db,
+      $_db.attemptsDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attemptIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $QuestionsDbModelTable _questionIdTable(_$AppDatabase db) =>
+      db.questionsDbModel.createAlias(
+        'attempt_answers_db_model__question_id__questions_db_model__id',
+      );
+
+  $$QuestionsDbModelTableProcessedTableManager? get questionId {
+    final $_column = $_itemColumn<String>('question_id');
+    if ($_column == null) return null;
+    final manager = $$QuestionsDbModelTableTableManager(
+      $_db,
+      $_db.questionsDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $QuestionOptionsDbModelTable _selectedOptionIdTable(
+    _$AppDatabase db,
+  ) => db.questionOptionsDbModel.createAlias(
+    'attempt_answers_db_model__selected_option_id__question_options_db_model__id',
+  );
+
+  $$QuestionOptionsDbModelTableProcessedTableManager? get selectedOptionId {
+    final $_column = $_itemColumn<String>('selected_option_id');
+    if ($_column == null) return null;
+    final manager = $$QuestionOptionsDbModelTableTableManager(
+      $_db,
+      $_db.questionOptionsDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_selectedOptionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AttemptAnswersDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $AttemptAnswersDbModelTable> {
+  $$AttemptAnswersDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AnswerOutcome, AnswerOutcome, String>
+  get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get timeMs => $composableBuilder(
+    column: $table.timeMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AttemptsDbModelTableFilterComposer get attemptId {
+    final $$AttemptsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.attemptsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttemptsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.attemptsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsDbModelTableFilterComposer get questionId {
+    final $$QuestionsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionOptionsDbModelTableFilterComposer get selectedOptionId {
+    final $$QuestionOptionsDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.selectedOptionId,
+          referencedTable: $db.questionOptionsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuestionOptionsDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.questionOptionsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$AttemptAnswersDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $AttemptAnswersDbModelTable> {
+  $$AttemptAnswersDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timeMs => $composableBuilder(
+    column: $table.timeMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AttemptsDbModelTableOrderingComposer get attemptId {
+    final $$AttemptsDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.attemptsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttemptsDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.attemptsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsDbModelTableOrderingComposer get questionId {
+    final $$QuestionsDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionOptionsDbModelTableOrderingComposer get selectedOptionId {
+    final $$QuestionOptionsDbModelTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.selectedOptionId,
+          referencedTable: $db.questionOptionsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuestionOptionsDbModelTableOrderingComposer(
+                $db: $db,
+                $table: $db.questionOptionsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$AttemptAnswersDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AttemptAnswersDbModelTable> {
+  $$AttemptAnswersDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AnswerOutcome, String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<int> get timeMs =>
+      $composableBuilder(column: $table.timeMs, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => column,
+  );
+
+  $$AttemptsDbModelTableAnnotationComposer get attemptId {
+    final $$AttemptsDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.attemptsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttemptsDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.attemptsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsDbModelTableAnnotationComposer get questionId {
+    final $$QuestionsDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionOptionsDbModelTableAnnotationComposer get selectedOptionId {
+    final $$QuestionOptionsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.selectedOptionId,
+          referencedTable: $db.questionOptionsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuestionOptionsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.questionOptionsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$AttemptAnswersDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AttemptAnswersDbModelTable,
+          AttemptAnswersDbModelData,
+          $$AttemptAnswersDbModelTableFilterComposer,
+          $$AttemptAnswersDbModelTableOrderingComposer,
+          $$AttemptAnswersDbModelTableAnnotationComposer,
+          $$AttemptAnswersDbModelTableCreateCompanionBuilder,
+          $$AttemptAnswersDbModelTableUpdateCompanionBuilder,
+          (AttemptAnswersDbModelData, $$AttemptAnswersDbModelTableReferences),
+          AttemptAnswersDbModelData,
+          PrefetchHooks Function({
+            bool attemptId,
+            bool questionId,
+            bool selectedOptionId,
+          })
+        > {
+  $$AttemptAnswersDbModelTableTableManager(
+    _$AppDatabase db,
+    $AttemptAnswersDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AttemptAnswersDbModelTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AttemptAnswersDbModelTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AttemptAnswersDbModelTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> attemptId = const Value.absent(),
+                Value<String?> questionId = const Value.absent(),
+                Value<String?> selectedOptionId = const Value.absent(),
+                Value<AnswerOutcome> outcome = const Value.absent(),
+                Value<int> timeMs = const Value.absent(),
+                Value<DateTime> answeredAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AttemptAnswersDbModelCompanion(
+                id: id,
+                attemptId: attemptId,
+                questionId: questionId,
+                selectedOptionId: selectedOptionId,
+                outcome: outcome,
+                timeMs: timeMs,
+                answeredAt: answeredAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String attemptId,
+                Value<String?> questionId = const Value.absent(),
+                Value<String?> selectedOptionId = const Value.absent(),
+                required AnswerOutcome outcome,
+                Value<int> timeMs = const Value.absent(),
+                required DateTime answeredAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AttemptAnswersDbModelCompanion.insert(
+                id: id,
+                attemptId: attemptId,
+                questionId: questionId,
+                selectedOptionId: selectedOptionId,
+                outcome: outcome,
+                timeMs: timeMs,
+                answeredAt: answeredAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AttemptAnswersDbModelTable,
+                    AttemptAnswersDbModelData
+                  >(table),
+                  $$AttemptAnswersDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                attemptId = false,
+                questionId = false,
+                selectedOptionId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (attemptId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.attemptId,
+                            referencedTable:
+                                $$AttemptAnswersDbModelTableReferences
+                                    ._attemptIdTable(db),
+                            referencedColumn:
+                                $$AttemptAnswersDbModelTableReferences
+                                    ._attemptIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (questionId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.questionId,
+                            referencedTable:
+                                $$AttemptAnswersDbModelTableReferences
+                                    ._questionIdTable(db),
+                            referencedColumn:
+                                $$AttemptAnswersDbModelTableReferences
+                                    ._questionIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (selectedOptionId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.selectedOptionId,
+                            referencedTable:
+                                $$AttemptAnswersDbModelTableReferences
+                                    ._selectedOptionIdTable(db),
+                            referencedColumn:
+                                $$AttemptAnswersDbModelTableReferences
+                                    ._selectedOptionIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$AttemptAnswersDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AttemptAnswersDbModelTable,
+      AttemptAnswersDbModelData,
+      $$AttemptAnswersDbModelTableFilterComposer,
+      $$AttemptAnswersDbModelTableOrderingComposer,
+      $$AttemptAnswersDbModelTableAnnotationComposer,
+      $$AttemptAnswersDbModelTableCreateCompanionBuilder,
+      $$AttemptAnswersDbModelTableUpdateCompanionBuilder,
+      (AttemptAnswersDbModelData, $$AttemptAnswersDbModelTableReferences),
+      AttemptAnswersDbModelData,
+      PrefetchHooks Function({
+        bool attemptId,
+        bool questionId,
+        bool selectedOptionId,
+      })
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4812,4 +12295,23 @@ class $AppDatabaseManager {
       );
   $$JobsDbModelTableTableManager get jobsDbModel =>
       $$JobsDbModelTableTableManager(_db, _db.jobsDbModel);
+  $$QuizCategoriesDbModelTableTableManager get quizCategoriesDbModel =>
+      $$QuizCategoriesDbModelTableTableManager(_db, _db.quizCategoriesDbModel);
+  $$QuestionsDbModelTableTableManager get questionsDbModel =>
+      $$QuestionsDbModelTableTableManager(_db, _db.questionsDbModel);
+  $$QuestionOptionsDbModelTableTableManager get questionOptionsDbModel =>
+      $$QuestionOptionsDbModelTableTableManager(
+        _db,
+        _db.questionOptionsDbModel,
+      );
+  $$DecksDbModelTableTableManager get decksDbModel =>
+      $$DecksDbModelTableTableManager(_db, _db.decksDbModel);
+  $$DeckCoversDbModelTableTableManager get deckCoversDbModel =>
+      $$DeckCoversDbModelTableTableManager(_db, _db.deckCoversDbModel);
+  $$DeckQuestionsDbModelTableTableManager get deckQuestionsDbModel =>
+      $$DeckQuestionsDbModelTableTableManager(_db, _db.deckQuestionsDbModel);
+  $$AttemptsDbModelTableTableManager get attemptsDbModel =>
+      $$AttemptsDbModelTableTableManager(_db, _db.attemptsDbModel);
+  $$AttemptAnswersDbModelTableTableManager get attemptAnswersDbModel =>
+      $$AttemptAnswersDbModelTableTableManager(_db, _db.attemptAnswersDbModel);
 }
