@@ -31,3 +31,5 @@ const Duration geminiRequestTimeout = Duration(minutes: 10);
 
 // FlutterImageCompress outputs JPEG by default.
 const String ocrImageMimeType = 'image/jpeg';
+// In lib/src/shared/constants/ai_model.dart
+const String geminiQuizModel = 'gemini-3.5-flash-lite';

@@ -19,27 +19,26 @@ class LocalJobWriteRepository implements IJobWriteRepository {
 
   @override
   Future<void> enqueue({
+    JobType type = JobType.ocr,
     required String payload,
     DateTime? runAfter,
     int maxAttempts = 3,
   }) {
-    //delete for now (existing ones)
-    // so, by practice, shouldnt call enqueue
-    // except in save() or start()
-    //
-    // ...for now
     return debugTimed(
       'jobs/enqueue transaction',
       () => db.transaction(() async {
         final now = DateTime.now();
-        final docId = OcrJobPayload.fromRawJson(payload).docId;
 
-        if (docId.isNotEmpty) {
-          await dao.deleteByDocId(docId);
+        if (type == JobType.ocr) {
+          final docId = OcrJobPayload.fromRawJson(payload).docId;
+          if (docId.isNotEmpty) {
+            await dao.deleteByDocId(docId);
+          }
         }
 
         await dao.insertJob(
           JobsDbModelCompanion.insert(
+            type: Value(type),
             payload: payload,
             maxAttempts: Value(maxAttempts),
             runAfter: runAfter ?? now,

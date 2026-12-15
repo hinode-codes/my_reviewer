@@ -3,6 +3,7 @@ import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 
 abstract interface class IJobWriteRepository {
   Future<void> enqueue({
+    JobType type = JobType.ocr,
     required String payload,
     DateTime? runAfter,
     int maxAttempts = 3,

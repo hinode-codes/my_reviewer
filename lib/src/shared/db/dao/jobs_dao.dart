@@ -14,6 +14,33 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
     )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
+  Stream<List<JobsDbModelData>> watchByType(JobType type) {
+    return (select(jobsDbModel)
+          ..where((t) => t.type.equalsValue(type))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .watch();
+  }
+
+  Stream<List<JobsDbModelData>> watchActiveByType(JobType type) {
+    return (select(jobsDbModel)
+          ..where(
+            (t) =>
+                t.type.equalsValue(type) &
+                t.status.isInValues([JobStatus.queued, JobStatus.running]),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<int> cancelById(String id, JobsDbModelCompanion changes) {
+    return (update(jobsDbModel)..where(
+          (t) =>
+              t.id.equals(id) &
+              t.status.isInValues([JobStatus.queued, JobStatus.running]),
+        ))
+        .write(changes);
+  }
+
   Stream<List<JobsDbModelData>> watchByGroupId(String groupId) {
     return (select(jobsDbModel)
           ..where((t) => _groupId(t).isNotNull() & _groupId(t).equals(groupId))

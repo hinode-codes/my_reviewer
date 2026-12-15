@@ -3,6 +3,7 @@ import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 class JobModel {
   const JobModel({
     required this.id,
+    this.type = JobType.ocr,
     required this.payload,
     required this.status,
     required this.attempts,
@@ -11,6 +12,7 @@ class JobModel {
     required this.createdAt,
     this.heartbeatAt,
     this.partialOutput,
+    this.finalOutput,
     this.elapsedMs = 0,
     this.lastError,
     this.updatedAt,
@@ -18,6 +20,7 @@ class JobModel {
   });
 
   final String id;
+  final JobType type;
   final String payload;
   final JobStatus status;
   final int attempts;
@@ -25,6 +28,7 @@ class JobModel {
   final DateTime runAfter;
   final DateTime? heartbeatAt;
   final String? partialOutput;
+  final String? finalOutput;
   final int elapsedMs;
   final String? lastError;
   final DateTime createdAt;

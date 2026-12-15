@@ -62,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -73,6 +73,16 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 3) {
         await createQuizSchema(m, this);
+      }
+      if (from < 4) {
+        await m.addColumn(jobsDbModel, jobsDbModel.type);
+        await m.createIndex(
+          Index(
+            'jobs_type_status_idx',
+            'CREATE INDEX IF NOT EXISTS jobs_type_status_idx '
+                'ON jobs_db_model (type, status, created_at)',
+          ),
+        );
       }
     },
   );

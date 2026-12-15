@@ -1735,6 +1735,16 @@ class $JobsDbModelTable extends JobsDbModel
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<JobType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(JobType.ocr.name),
+      ).withConverter<JobType>($JobsDbModelTable.$convertertype);
   static const VerificationMeta _payloadMeta = const VerificationMeta(
     'payload',
   );
@@ -1836,11 +1846,23 @@ class $JobsDbModelTable extends JobsDbModel
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _finalOutputMeta = const VerificationMeta(
+    'finalOutput',
+  );
+  @override
+  late final GeneratedColumn<String> finalOutput = GeneratedColumn<String>(
+    'final_output',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
     updatedAt,
+    type,
     payload,
     status,
     attempts,
@@ -1850,6 +1872,7 @@ class $JobsDbModelTable extends JobsDbModel
     partialOutput,
     elapsedMs,
     lastError,
+    finalOutput,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1939,6 +1962,15 @@ class $JobsDbModelTable extends JobsDbModel
         lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
       );
     }
+    if (data.containsKey('final_output')) {
+      context.handle(
+        _finalOutputMeta,
+        finalOutput.isAcceptableOrUnknown(
+          data['final_output']!,
+          _finalOutputMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1959,6 +1991,12 @@ class $JobsDbModelTable extends JobsDbModel
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
+      ),
+      type: $JobsDbModelTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
       ),
       payload: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1998,6 +2036,10 @@ class $JobsDbModelTable extends JobsDbModel
         DriftSqlType.string,
         data['${effectivePrefix}last_error'],
       ),
+      finalOutput: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}final_output'],
+      ),
     );
   }
 
@@ -2006,6 +2048,8 @@ class $JobsDbModelTable extends JobsDbModel
     return $JobsDbModelTable(attachedDatabase, alias);
   }
 
+  static JsonTypeConverter2<JobType, String, String> $convertertype =
+      const EnumNameConverter<JobType>(JobType.values);
   static JsonTypeConverter2<JobStatus, String, String> $converterstatus =
       const EnumNameConverter<JobStatus>(JobStatus.values);
 }
@@ -2014,31 +2058,24 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
   final String id;
   final DateTime createdAt;
   final DateTime? updatedAt;
-
-  /// Serialized job input (`OcrJobPayload` JSON). `docId` (deduplication /
-  /// lookup key for the target document) and `groupId` (logical bucket for
-  /// batch cancellation) are read straight from here with `json_extract`, see
-  /// [JobPayloadPaths].
+  final JobType type;
   final String payload;
   final JobStatus status;
-
-  /// for DLQ
   final int attempts;
   final int maxAttempts;
   final DateTime runAfter;
   final DateTime? heartbeatAt;
-
-  /// Checkpointed partial output (e.g., streamed OCR text for Qwen-VL prefill
-  /// resumption after an interruption or app restart).
   final String? partialOutput;
-
-  /// Cumulative active execution time in milliseconds across attempts.
   final int elapsedMs;
   final String? lastError;
+
+  /// Optional JSON summary written on completion (e.g. generated deck/question IDs).
+  final String? finalOutput;
   const JobsDbModelData({
     required this.id,
     required this.createdAt,
     this.updatedAt,
+    required this.type,
     required this.payload,
     required this.status,
     required this.attempts,
@@ -2048,6 +2085,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     this.partialOutput,
     required this.elapsedMs,
     this.lastError,
+    this.finalOutput,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2056,6 +2094,11 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    {
+      map['type'] = Variable<String>(
+        $JobsDbModelTable.$convertertype.toSql(type),
+      );
     }
     map['payload'] = Variable<String>(payload);
     {
@@ -2076,6 +2119,9 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     if (!nullToAbsent || lastError != null) {
       map['last_error'] = Variable<String>(lastError);
     }
+    if (!nullToAbsent || finalOutput != null) {
+      map['final_output'] = Variable<String>(finalOutput);
+    }
     return map;
   }
 
@@ -2086,6 +2132,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
+      type: Value(type),
       payload: Value(payload),
       status: Value(status),
       attempts: Value(attempts),
@@ -2101,6 +2148,9 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       lastError: lastError == null && nullToAbsent
           ? const Value.absent()
           : Value(lastError),
+      finalOutput: finalOutput == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finalOutput),
     );
   }
 
@@ -2113,6 +2163,9 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       id: serializer.fromJson<String>(json['id']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      type: $JobsDbModelTable.$convertertype.fromJson(
+        serializer.fromJson<String>(json['type']),
+      ),
       payload: serializer.fromJson<String>(json['payload']),
       status: $JobsDbModelTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
@@ -2124,6 +2177,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       partialOutput: serializer.fromJson<String?>(json['partialOutput']),
       elapsedMs: serializer.fromJson<int>(json['elapsedMs']),
       lastError: serializer.fromJson<String?>(json['lastError']),
+      finalOutput: serializer.fromJson<String?>(json['finalOutput']),
     );
   }
   @override
@@ -2133,6 +2187,9 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       'id': serializer.toJson<String>(id),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'type': serializer.toJson<String>(
+        $JobsDbModelTable.$convertertype.toJson(type),
+      ),
       'payload': serializer.toJson<String>(payload),
       'status': serializer.toJson<String>(
         $JobsDbModelTable.$converterstatus.toJson(status),
@@ -2144,6 +2201,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
       'partialOutput': serializer.toJson<String?>(partialOutput),
       'elapsedMs': serializer.toJson<int>(elapsedMs),
       'lastError': serializer.toJson<String?>(lastError),
+      'finalOutput': serializer.toJson<String?>(finalOutput),
     };
   }
 
@@ -2151,6 +2209,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     String? id,
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
+    JobType? type,
     String? payload,
     JobStatus? status,
     int? attempts,
@@ -2160,10 +2219,12 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     Value<String?> partialOutput = const Value.absent(),
     int? elapsedMs,
     Value<String?> lastError = const Value.absent(),
+    Value<String?> finalOutput = const Value.absent(),
   }) => JobsDbModelData(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    type: type ?? this.type,
     payload: payload ?? this.payload,
     status: status ?? this.status,
     attempts: attempts ?? this.attempts,
@@ -2175,12 +2236,14 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
         : this.partialOutput,
     elapsedMs: elapsedMs ?? this.elapsedMs,
     lastError: lastError.present ? lastError.value : this.lastError,
+    finalOutput: finalOutput.present ? finalOutput.value : this.finalOutput,
   );
   JobsDbModelData copyWithCompanion(JobsDbModelCompanion data) {
     return JobsDbModelData(
       id: data.id.present ? data.id.value : this.id,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      type: data.type.present ? data.type.value : this.type,
       payload: data.payload.present ? data.payload.value : this.payload,
       status: data.status.present ? data.status.value : this.status,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
@@ -2196,6 +2259,9 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
           : this.partialOutput,
       elapsedMs: data.elapsedMs.present ? data.elapsedMs.value : this.elapsedMs,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      finalOutput: data.finalOutput.present
+          ? data.finalOutput.value
+          : this.finalOutput,
     );
   }
 
@@ -2205,6 +2271,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
           ..write('id: $id, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('type: $type, ')
           ..write('payload: $payload, ')
           ..write('status: $status, ')
           ..write('attempts: $attempts, ')
@@ -2213,7 +2280,8 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
           ..write('heartbeatAt: $heartbeatAt, ')
           ..write('partialOutput: $partialOutput, ')
           ..write('elapsedMs: $elapsedMs, ')
-          ..write('lastError: $lastError')
+          ..write('lastError: $lastError, ')
+          ..write('finalOutput: $finalOutput')
           ..write(')'))
         .toString();
   }
@@ -2223,6 +2291,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     id,
     createdAt,
     updatedAt,
+    type,
     payload,
     status,
     attempts,
@@ -2232,6 +2301,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
     partialOutput,
     elapsedMs,
     lastError,
+    finalOutput,
   );
   @override
   bool operator ==(Object other) =>
@@ -2240,6 +2310,7 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
           other.id == this.id &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
+          other.type == this.type &&
           other.payload == this.payload &&
           other.status == this.status &&
           other.attempts == this.attempts &&
@@ -2248,13 +2319,15 @@ class JobsDbModelData extends DataClass implements Insertable<JobsDbModelData> {
           other.heartbeatAt == this.heartbeatAt &&
           other.partialOutput == this.partialOutput &&
           other.elapsedMs == this.elapsedMs &&
-          other.lastError == this.lastError);
+          other.lastError == this.lastError &&
+          other.finalOutput == this.finalOutput);
 }
 
 class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
   final Value<String> id;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
+  final Value<JobType> type;
   final Value<String> payload;
   final Value<JobStatus> status;
   final Value<int> attempts;
@@ -2264,11 +2337,13 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
   final Value<String?> partialOutput;
   final Value<int> elapsedMs;
   final Value<String?> lastError;
+  final Value<String?> finalOutput;
   final Value<int> rowid;
   const JobsDbModelCompanion({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.type = const Value.absent(),
     this.payload = const Value.absent(),
     this.status = const Value.absent(),
     this.attempts = const Value.absent(),
@@ -2278,12 +2353,14 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     this.partialOutput = const Value.absent(),
     this.elapsedMs = const Value.absent(),
     this.lastError = const Value.absent(),
+    this.finalOutput = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   JobsDbModelCompanion.insert({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.type = const Value.absent(),
     required String payload,
     this.status = const Value.absent(),
     this.attempts = const Value.absent(),
@@ -2293,6 +2370,7 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     this.partialOutput = const Value.absent(),
     this.elapsedMs = const Value.absent(),
     this.lastError = const Value.absent(),
+    this.finalOutput = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : payload = Value(payload),
        runAfter = Value(runAfter);
@@ -2300,6 +2378,7 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     Expression<String>? id,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<String>? type,
     Expression<String>? payload,
     Expression<String>? status,
     Expression<int>? attempts,
@@ -2309,12 +2388,14 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     Expression<String>? partialOutput,
     Expression<int>? elapsedMs,
     Expression<String>? lastError,
+    Expression<String>? finalOutput,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (type != null) 'type': type,
       if (payload != null) 'payload': payload,
       if (status != null) 'status': status,
       if (attempts != null) 'attempts': attempts,
@@ -2324,6 +2405,7 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
       if (partialOutput != null) 'partial_output': partialOutput,
       if (elapsedMs != null) 'elapsed_ms': elapsedMs,
       if (lastError != null) 'last_error': lastError,
+      if (finalOutput != null) 'final_output': finalOutput,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2332,6 +2414,7 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     Value<String>? id,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
+    Value<JobType>? type,
     Value<String>? payload,
     Value<JobStatus>? status,
     Value<int>? attempts,
@@ -2341,12 +2424,14 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     Value<String?>? partialOutput,
     Value<int>? elapsedMs,
     Value<String?>? lastError,
+    Value<String?>? finalOutput,
     Value<int>? rowid,
   }) {
     return JobsDbModelCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      type: type ?? this.type,
       payload: payload ?? this.payload,
       status: status ?? this.status,
       attempts: attempts ?? this.attempts,
@@ -2356,6 +2441,7 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
       partialOutput: partialOutput ?? this.partialOutput,
       elapsedMs: elapsedMs ?? this.elapsedMs,
       lastError: lastError ?? this.lastError,
+      finalOutput: finalOutput ?? this.finalOutput,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2371,6 +2457,11 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $JobsDbModelTable.$convertertype.toSql(type.value),
+      );
     }
     if (payload.present) {
       map['payload'] = Variable<String>(payload.value);
@@ -2401,6 +2492,9 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
     if (lastError.present) {
       map['last_error'] = Variable<String>(lastError.value);
     }
+    if (finalOutput.present) {
+      map['final_output'] = Variable<String>(finalOutput.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2413,6 +2507,7 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
           ..write('id: $id, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('type: $type, ')
           ..write('payload: $payload, ')
           ..write('status: $status, ')
           ..write('attempts: $attempts, ')
@@ -2422,6 +2517,7 @@ class JobsDbModelCompanion extends UpdateCompanion<JobsDbModelData> {
           ..write('partialOutput: $partialOutput, ')
           ..write('elapsedMs: $elapsedMs, ')
           ..write('lastError: $lastError, ')
+          ..write('finalOutput: $finalOutput, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5946,6 +6042,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'jobs_runnable_idx',
     'CREATE INDEX jobs_runnable_idx ON jobs_db_model (status, run_after, created_at)',
   );
+  late final Index jobsTypeStatusIdx = Index(
+    'jobs_type_status_idx',
+    'CREATE INDEX jobs_type_status_idx ON jobs_db_model (type, status, created_at)',
+  );
   late final Index questionsCategoryIdx = Index(
     'questions_category_idx',
     'CREATE INDEX questions_category_idx ON questions_db_model (category_id)',
@@ -6009,6 +6109,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     attemptAnswersDbModel,
     scannedDocumentGroupCount,
     jobsRunnableIdx,
+    jobsTypeStatusIdx,
     questionsCategoryIdx,
     questionsSourceDocIdx,
     deckQuestionsQuestionIdx,
@@ -8042,6 +8143,7 @@ typedef $$JobsDbModelTableCreateCompanionBuilder =
       Value<String> id,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
+      Value<JobType> type,
       required String payload,
       Value<JobStatus> status,
       Value<int> attempts,
@@ -8051,6 +8153,7 @@ typedef $$JobsDbModelTableCreateCompanionBuilder =
       Value<String?> partialOutput,
       Value<int> elapsedMs,
       Value<String?> lastError,
+      Value<String?> finalOutput,
       Value<int> rowid,
     });
 typedef $$JobsDbModelTableUpdateCompanionBuilder =
@@ -8058,6 +8161,7 @@ typedef $$JobsDbModelTableUpdateCompanionBuilder =
       Value<String> id,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
+      Value<JobType> type,
       Value<String> payload,
       Value<JobStatus> status,
       Value<int> attempts,
@@ -8067,6 +8171,7 @@ typedef $$JobsDbModelTableUpdateCompanionBuilder =
       Value<String?> partialOutput,
       Value<int> elapsedMs,
       Value<String?> lastError,
+      Value<String?> finalOutput,
       Value<int> rowid,
     });
 
@@ -8093,6 +8198,12 @@ class $$JobsDbModelTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<JobType, JobType, String> get type =>
+      $composableBuilder(
+        column: $table.type,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get payload => $composableBuilder(
     column: $table.payload,
@@ -8139,6 +8250,11 @@ class $$JobsDbModelTableFilterComposer
     column: $table.lastError,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get finalOutput => $composableBuilder(
+    column: $table.finalOutput,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$JobsDbModelTableOrderingComposer
@@ -8162,6 +8278,11 @@ class $$JobsDbModelTableOrderingComposer
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8209,6 +8330,11 @@ class $$JobsDbModelTableOrderingComposer
     column: $table.lastError,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get finalOutput => $composableBuilder(
+    column: $table.finalOutput,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$JobsDbModelTableAnnotationComposer
@@ -8228,6 +8354,9 @@ class $$JobsDbModelTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<JobType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
 
   GeneratedColumn<String> get payload =>
       $composableBuilder(column: $table.payload, builder: (column) => column);
@@ -8261,6 +8390,11 @@ class $$JobsDbModelTableAnnotationComposer
 
   GeneratedColumn<String> get lastError =>
       $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<String> get finalOutput => $composableBuilder(
+    column: $table.finalOutput,
+    builder: (column) => column,
+  );
 }
 
 class $$JobsDbModelTableTableManager
@@ -8297,6 +8431,7 @@ class $$JobsDbModelTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
+                Value<JobType> type = const Value.absent(),
                 Value<String> payload = const Value.absent(),
                 Value<JobStatus> status = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
@@ -8306,11 +8441,13 @@ class $$JobsDbModelTableTableManager
                 Value<String?> partialOutput = const Value.absent(),
                 Value<int> elapsedMs = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
+                Value<String?> finalOutput = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => JobsDbModelCompanion(
                 id: id,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                type: type,
                 payload: payload,
                 status: status,
                 attempts: attempts,
@@ -8320,6 +8457,7 @@ class $$JobsDbModelTableTableManager
                 partialOutput: partialOutput,
                 elapsedMs: elapsedMs,
                 lastError: lastError,
+                finalOutput: finalOutput,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8327,6 +8465,7 @@ class $$JobsDbModelTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
+                Value<JobType> type = const Value.absent(),
                 required String payload,
                 Value<JobStatus> status = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
@@ -8336,11 +8475,13 @@ class $$JobsDbModelTableTableManager
                 Value<String?> partialOutput = const Value.absent(),
                 Value<int> elapsedMs = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
+                Value<String?> finalOutput = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => JobsDbModelCompanion.insert(
                 id: id,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                type: type,
                 payload: payload,
                 status: status,
                 attempts: attempts,
@@ -8350,6 +8491,7 @@ class $$JobsDbModelTableTableManager
                 partialOutput: partialOutput,
                 elapsedMs: elapsedMs,
                 lastError: lastError,
+                finalOutput: finalOutput,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

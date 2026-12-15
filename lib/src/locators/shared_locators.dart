@@ -1,5 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/deck_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/question_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/quiz_activity_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/quiz_attempt_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/quiz_category_dao.dart';
+import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_activity_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_attempt_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_category_repository.dart';
+import 'package:my_reviewer/src/features/learn/services/quiz_source_loader.dart';
+import 'package:my_reviewer/src/features/learn/transfer/quiz_transfer_service.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_groups_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_transcription_dao.dart';
@@ -88,4 +100,53 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
       storageService: getIt<IFileStorageService>(),
     );
   });
+
+  // Add to setupCoreLocators (lib/src/locators/shared_locators.dart)
+  getIt.registerLazySingleton<QuizCategoryDao>(
+    () => QuizCategoryDao(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<QuestionDao>(
+    () => QuestionDao(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<DeckDao>(() => DeckDao(getIt<AppDatabase>()));
+  getIt.registerLazySingleton<QuizAttemptDao>(
+    () => QuizAttemptDao(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<QuizActivityDao>(
+    () => QuizActivityDao(getIt<AppDatabase>()),
+  );
+
+  getIt.registerLazySingleton<QuizCategoryRepository>(
+    () => QuizCategoryRepository(getIt<QuizCategoryDao>()),
+  );
+  getIt.registerLazySingleton<QuestionRepository>(
+    () => QuestionRepository(getIt<QuestionDao>()),
+  );
+  getIt.registerLazySingleton<DeckRepository>(
+    () => DeckRepository(getIt<DeckDao>()),
+  );
+  getIt.registerLazySingleton<QuizAttemptRepository>(
+    () => QuizAttemptRepository(getIt<QuizAttemptDao>()),
+  );
+  getIt.registerLazySingleton<QuizActivityRepository>(
+    () => QuizActivityRepository(
+      getIt<QuizActivityDao>(),
+      getIt<QuestionRepository>(),
+    ),
+  );
+  getIt.registerLazySingleton<QuizTransferService>(
+    () => QuizTransferService(
+      deckRepository: getIt<DeckRepository>(),
+      questionRepository: getIt<QuestionRepository>(),
+      categoryRepository: getIt<QuizCategoryRepository>(),
+    ),
+  );
+  getIt.registerLazySingleton<QuizSourceLoader>(
+    () => QuizSourceLoader(
+      documentDao: getIt<ScannedDocumentDao>(),
+      transcriptionDao: getIt<ScannedDocumentTranscriptionDao>(),
+      storageLayout: getIt<GroupStorageLayout>(),
+      storageService: getIt<IFileStorageService>(),
+    ),
+  );
 }
