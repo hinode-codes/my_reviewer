@@ -3,8 +3,14 @@ import 'dart:async';
 
 import 'package:get_it/get_it.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/deck_edit_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
+import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/i_quiz_job_queue.dart';
+import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_category_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_job_queue.dart';
 import 'package:my_reviewer/src/features/learn/services/quiz_source_inspector.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
@@ -26,15 +32,15 @@ import 'package:my_reviewer/src/features/scanned_documents/use_cases/save_and_tr
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/update_scanned_group_use_case.dart';
 import 'package:my_reviewer/src/features/settings/controllers/jobs_controller.dart';
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/features/settings/services/content_archive_export_service.dart';
 import 'package:my_reviewer/src/locators/shared_locators.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
-import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/shared/services/export/export_service.dart';
 import 'package:my_reviewer/src/shared/services/export/i_export_service.dart';
+import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/sound/i_sound_service.dart';
 import 'package:my_reviewer/src/shared/services/sound/so_loud_sound_service.dart';
-import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
 
 final getIt = GetIt.instance;
@@ -57,7 +63,7 @@ Future<void> setupLocator() async {
   getIt.registerLazySingleton<IExportService>(() {
     return ExportService();
   });
-  getIt.registerSingletonAsync<ISoundService>(() async {
+  getIt.registerLazySingletonAsync<ISoundService>(() async {
     final soLoudService = SoLoudSoundService();
 
     await soLoudService.initialize();
@@ -145,6 +151,34 @@ Future<void> setupLocator() async {
   getIt.registerFactoryParam<DeckDetailController, DeckDetailArgs, void>(
     (args, _) => DeckDetailController(args: args),
   );
+
+  getIt.registerFactoryParam<DeckEditController, String, void>((deckId, _) {
+    return DeckEditController(
+      deckId: deckId,
+      deckRepository: getIt<DeckRepository>(),
+      questionRepository: getIt<QuestionRepository>(),
+      categoryRepository: getIt<QuizCategoryRepository>(),
+    );
+  });
+
+  getIt.registerFactory<QuestionBankController>(() {
+    return QuestionBankController(
+      questionRepository: getIt<QuestionRepository>(),
+      categoryRepository: getIt<QuizCategoryRepository>(),
+      deckRepository: getIt<DeckRepository>(),
+    );
+  });
+
+  getIt.registerFactoryParam<QuestionEditController, String?, void>((
+    questionId,
+    _,
+  ) {
+    return QuestionEditController(
+      questionId: questionId,
+      questionRepository: getIt<QuestionRepository>(),
+      categoryRepository: getIt<QuizCategoryRepository>(),
+    );
+  });
 
   getIt.registerLazySingleton<ContentArchiveExportService>(
     () => ContentArchiveExportService(),

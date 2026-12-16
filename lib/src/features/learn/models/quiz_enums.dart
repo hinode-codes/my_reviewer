@@ -5,7 +5,7 @@ enum QuestionKind { multipleChoice, trueFalse }
 
 enum QuestionDifficulty { easy, medium, hard }
 
-enum QuestionOrigin { builtIn, generated, userMade, imported }
+enum QuestionOrigin { builtIn, generated, userMade, imported, manual }
 
 enum OptionRole { correct, distractor }
 

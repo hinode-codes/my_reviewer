@@ -15,6 +15,14 @@
         "Sun"
       ]
     },
+    "actions": {
+      "viewAllQuestions": "View all questions",
+      "help": "Help"
+    },
+    "helpDialog": {
+      "title": "Help",
+      "message": "This help guide is currently being worked on and will be available in a future update."
+    },
     "decks": {
       "sectionTitle": {
         "one": "1 Deck",
@@ -25,6 +33,7 @@
         "other": "{n} questions"
       },
       "actions": {
+        "edit": "Edit deck",
         "generateMore": "Generate more questions"
       },
       "deleteDialog": {
@@ -66,6 +75,53 @@
       "flashcards": {
         "title": "Flashcards",
         "subtitle": "Flip, self-rate, and master tricky cards"
+      }
+    }
+  },
+  "deckEdit": {
+    "title": "Edit Deck",
+    "renameSection": {
+      "title": "Deck Details",
+      "nameLabel": "Deck name",
+      "nameHint": "Enter deck name",
+      "nameRequired": "Deck name cannot be empty."
+    },
+    "removeQuestionDialog": {
+      "title": "Remove question from deck?",
+      "message": "Remove this question from \"{name}\"? It will remain in your question bank and any other decks.",
+      "confirm": "Remove"
+    },
+    "questionsSection": {
+      "title": "Questions ({count})",
+      "addQuestion": "Add question",
+      "allQuestionsAdded": "All questions from your question bank are already in this deck.",
+      "uncategorized": "Uncategorized",
+      "empty": "No questions in this deck yet. Add at least {min} question to save."
+    },
+    "questionDialog": {
+      "choicesLabel": "Choices",
+      "ownedByLabel": "In decks",
+      "notInAnySavedDeck": "Not saved in any deck yet",
+      "removeFromDeckTooltip": "Remove from deck",
+      "editQuestionTooltip": "Edit question"
+    },
+    "addFlow": {
+      "selectCategoryTitle": "Choose Category",
+      "selectCategorySubtitle": "Select a category to browse available questions.",
+      "selectDifficultyTitle": "Choose Difficulty",
+      "selectDifficultySubtitle": "Select a difficulty level for {category}.",
+      "selectQuestionTitle": "Select Question",
+      "noMatchingQuestions": "No unadded questions found for this category and difficulty.",
+      "confirm": "Confirm"
+    },
+    "saveDialog": {
+      "title": "Save changes?",
+      "message": "Save your changes to \"{name}\"?"
+    },
+    "validation": {
+      "minimumRequired": {
+        "one": "A deck must have at least 1 question before saving or leaving.",
+        "other": "A deck must have at least {n} questions before saving or leaving."
       }
     }
   },
@@ -114,6 +170,9 @@
   },
   "sourcePicker": {
     "title": "Create Deck",
+    "subtitle": "Choose a source to generate a new quiz or import questions.",
+    "appendTitle": "Add Questions",
+    "appendDisclaimer": "A used document is not included in the options for generation. Select existing questions instead.",
     "modes": {
       "generate": "Generate",
       "importJson": "Import"
@@ -175,6 +234,61 @@
     },
     "errors": {
       "loadFailed": "Could not load your scanned documents."
+    }
+  },
+  "questionBank": {
+    "title": "All Questions",
+    "addQuestionTooltip": "Add question",
+    "empty": "No questions in your question bank yet.",
+    "uncategorized": "Uncategorized",
+    "dialog": {
+      "removeFromDecks": "Remove from deck...",
+      "deleteQuestionTooltip": "Delete question",
+      "editQuestionTooltip": "Edit question"
+    },
+    "deleteDialog": {
+      "title": "Delete question?",
+      "message": "This question will be permanently deleted and removed from all decks it belongs to. Your study stats and past attempt history will remain safe.",
+      "confirm": "Delete"
+    },
+    "removeFromDecksSheet": {
+      "title": "Remove from deck",
+      "subtitle": "Select the decks to remove this question from. Decks at the minimum question limit cannot be selected.",
+      "confirm": "Confirm"
+    }
+  },
+  "questionEdit": {
+    "title": "Edit Question",
+    "createTitle": "Add Question",
+    "promptLabel": "Question",
+    "promptHint": "Enter the question prompt...",
+    "promptRequired": "Question prompt cannot be empty.",
+    "categoryLabel": "Category",
+    "existingCategoryMode": "Choose existing",
+    "newCategoryMode": "Add new",
+    "selectCategoryHint": "Select a category",
+    "newCategoryHint": "Enter new category name...",
+    "uncategorized": "Uncategorized",
+    "difficultyLabel": "Difficulty",
+    "kindLabel": "Question type",
+    "optionsLabel": "Choices & correct answer",
+    "trueFalseHint": "Select the correct answer.",
+    "multipleChoiceHint": "Select one or more correct answers.",
+    "optionHint": "Choice {n}",
+    "addOption": "Add choice",
+    "removeOptionTooltip": "Remove choice",
+    "validation": {
+      "emptyOption": "All choices must have text.",
+      "missingCorrect": "Select at least one correct answer.",
+      "minimumOptions": "Provide at least 2 choices."
+    },
+    "saveDialog": {
+      "title": "Save question?",
+      "message": "Update this question across all decks that use it?"
+    },
+    "createSaveDialog": {
+      "title": "Add question?",
+      "message": "Add this question to your question bank?"
     }
   }
 }

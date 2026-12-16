@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
 import 'package:my_reviewer/src/features/learn/ui/quiz_source_picker_sheet.dart';
+import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
-enum _DeckDetailAction { addMoreQuestions, delete }
+enum _DeckDetailAction { edit, addMoreQuestions, delete }
 
 class DeckDetailAppBar extends StatelessWidget implements PreferredSizeWidget {
   const DeckDetailAppBar({super.key});
@@ -26,6 +27,10 @@ class DeckDetailAppBar extends StatelessWidget implements PreferredSizeWidget {
         PopupMenuButton<_DeckDetailAction>(
           onSelected: (action) => unawaited(_handleAction(context, action)),
           itemBuilder: (_) => [
+            PopupMenuItem(
+              value: _DeckDetailAction.edit,
+              child: Text(t.learn.main.decks.actions.edit),
+            ),
             PopupMenuItem(
               value: _DeckDetailAction.addMoreQuestions,
               child: Text(t.learn.main.decks.actions.generateMore),
@@ -47,6 +52,12 @@ class DeckDetailAppBar extends StatelessWidget implements PreferredSizeWidget {
     final controller = context.read<DeckDetailController>();
 
     switch (action) {
+      case _DeckDetailAction.edit:
+        await LearnDeckEditRouteData(deckId: controller.deckId)
+            .push<void>(context);
+        if (context.mounted) {
+          await controller.reload();
+        }
       case _DeckDetailAction.addMoreQuestions:
         final changed = await QuizSourcePickerFlow.run(
           context,

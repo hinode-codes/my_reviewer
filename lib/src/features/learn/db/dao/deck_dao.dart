@@ -37,6 +37,52 @@ class DeckDao extends DatabaseAccessor<AppDatabase> with _$DeckDaoMixin {
     );
   }
 
+  Future<
+    List<
+      ({DecksDbModelData deck, DeckCoversDbModelData? cover, int questionCount})
+    >
+  >
+  getDecksWithCountsForQuestion(String questionId) async {
+    final questionCount = subqueryExpression<int>(
+      selectOnly(deckQuestionsDbModel)
+        ..addColumns([deckQuestionsDbModel.questionId.count()])
+        ..where(deckQuestionsDbModel.deckId.equalsExp(decksDbModel.id)),
+    );
+
+    final matchingDeckIds = selectOnly(deckQuestionsDbModel)
+      ..addColumns([deckQuestionsDbModel.deckId])
+      ..where(deckQuestionsDbModel.questionId.equals(questionId));
+
+    final query =
+        select(decksDbModel).join([
+            leftOuterJoin(
+              deckCoversDbModel,
+              deckCoversDbModel.deckId.equalsExp(decksDbModel.id),
+            ),
+          ])
+          ..addColumns([questionCount])
+          ..where(decksDbModel.id.isInQuery(matchingDeckIds))
+          ..orderBy([OrderingTerm.desc(decksDbModel.createdAt)]);
+
+    final rows = await query.get();
+    return [
+      for (final row in rows)
+        (
+          deck: row.readTable(decksDbModel),
+          cover: row.readTableOrNull(deckCoversDbModel),
+          questionCount: row.read(questionCount) ?? 0,
+        ),
+    ];
+  }
+
+  Future<List<String>> getDeckIdsForQuestion(String questionId) {
+    final query = selectOnly(deckQuestionsDbModel)
+      ..addColumns([deckQuestionsDbModel.deckId])
+      ..where(deckQuestionsDbModel.questionId.equals(questionId));
+
+    return query.map((row) => row.read(deckQuestionsDbModel.deckId)!).get();
+  }
+
   /// Decks with their cover, size and last attempt, newest first.
   Stream<List<DeckListItem>> watchDecks({required int limit}) {
     final questionCount = subqueryExpression<int>(

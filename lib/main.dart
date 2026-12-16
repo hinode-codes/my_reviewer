@@ -8,6 +8,7 @@ import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
+import 'package:my_reviewer/src/shared/services/sound/i_sound_service.dart';
 import 'package:my_reviewer/src/shared/utils/log.dart';
 
 Future<void> main() async {
@@ -42,6 +43,7 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _postStartupTasks() async {
+    unawaited(getIt.getAsync<ISoundService>());
     final jobReadRepo = getIt<IJobReadRepository>();
 
     if (await jobReadRepo.countQueued() == 0) {

@@ -99,8 +99,11 @@ class Translations$learn$en {
 	// Translations
 	late final Translations$learn$main$en main = Translations$learn$main$en._(_root);
 	late final Translations$learn$deckDetail$en deckDetail = Translations$learn$deckDetail$en._(_root);
+	late final Translations$learn$deckEdit$en deckEdit = Translations$learn$deckEdit$en._(_root);
 	late final Translations$learn$generate$en generate = Translations$learn$generate$en._(_root);
 	late final Translations$learn$sourcePicker$en sourcePicker = Translations$learn$sourcePicker$en._(_root);
+	late final Translations$learn$questionBank$en questionBank = Translations$learn$questionBank$en._(_root);
+	late final Translations$learn$questionEdit$en questionEdit = Translations$learn$questionEdit$en._(_root);
 }
 
 // Path: settings
@@ -172,6 +175,9 @@ class Translations$common$actions$en {
 
 	/// en: 'Copy'
 	String get copy => 'Copy';
+
+	/// en: 'Save'
+	String get save => 'Save';
 }
 
 // Path: common.export
@@ -339,6 +345,8 @@ class Translations$learn$main$en {
 	String get title => _root.common.navigation.learn;
 
 	late final Translations$learn$main$progress$en progress = Translations$learn$main$progress$en._(_root);
+	late final Translations$learn$main$actions$en actions = Translations$learn$main$actions$en._(_root);
+	late final Translations$learn$main$helpDialog$en helpDialog = Translations$learn$main$helpDialog$en._(_root);
 	late final Translations$learn$main$decks$en decks = Translations$learn$main$decks$en._(_root);
 	late final Translations$learn$main$empty$en empty = Translations$learn$main$empty$en._(_root);
 }
@@ -352,6 +360,26 @@ class Translations$learn$deckDetail$en {
 	// Translations
 	late final Translations$learn$deckDetail$cover$en cover = Translations$learn$deckDetail$cover$en._(_root);
 	late final Translations$learn$deckDetail$modes$en modes = Translations$learn$deckDetail$modes$en._(_root);
+}
+
+// Path: learn.deckEdit
+class Translations$learn$deckEdit$en {
+	Translations$learn$deckEdit$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Edit Deck'
+	String get title => 'Edit Deck';
+
+	late final Translations$learn$deckEdit$renameSection$en renameSection = Translations$learn$deckEdit$renameSection$en._(_root);
+	late final Translations$learn$deckEdit$removeQuestionDialog$en removeQuestionDialog = Translations$learn$deckEdit$removeQuestionDialog$en._(_root);
+	late final Translations$learn$deckEdit$questionsSection$en questionsSection = Translations$learn$deckEdit$questionsSection$en._(_root);
+	late final Translations$learn$deckEdit$questionDialog$en questionDialog = Translations$learn$deckEdit$questionDialog$en._(_root);
+	late final Translations$learn$deckEdit$addFlow$en addFlow = Translations$learn$deckEdit$addFlow$en._(_root);
+	late final Translations$learn$deckEdit$saveDialog$en saveDialog = Translations$learn$deckEdit$saveDialog$en._(_root);
+	late final Translations$learn$deckEdit$validation$en validation = Translations$learn$deckEdit$validation$en._(_root);
 }
 
 // Path: learn.generate
@@ -403,6 +431,15 @@ class Translations$learn$sourcePicker$en {
 	/// en: 'Create Deck'
 	String get title => 'Create Deck';
 
+	/// en: 'Choose a source to generate a new quiz or import questions.'
+	String get subtitle => 'Choose a source to generate a new quiz or import questions.';
+
+	/// en: 'Add Questions'
+	String get appendTitle => 'Add Questions';
+
+	/// en: 'A used document is not included in the options for generation. Select existing questions instead.'
+	String get appendDisclaimer => 'A used document is not included in the options for generation. Select existing questions instead.';
+
 	late final Translations$learn$sourcePicker$modes$en modes = Translations$learn$sourcePicker$modes$en._(_root);
 	late final Translations$learn$sourcePicker$tabs$en tabs = Translations$learn$sourcePicker$tabs$en._(_root);
 
@@ -414,6 +451,101 @@ class Translations$learn$sourcePicker$en {
 	late final Translations$learn$sourcePicker$importSection$en importSection = Translations$learn$sourcePicker$importSection$en._(_root);
 	late final Translations$learn$sourcePicker$empty$en empty = Translations$learn$sourcePicker$empty$en._(_root);
 	late final Translations$learn$sourcePicker$errors$en errors = Translations$learn$sourcePicker$errors$en._(_root);
+}
+
+// Path: learn.questionBank
+class Translations$learn$questionBank$en {
+	Translations$learn$questionBank$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'All Questions'
+	String get title => 'All Questions';
+
+	/// en: 'Add question'
+	String get addQuestionTooltip => 'Add question';
+
+	/// en: 'No questions in your question bank yet.'
+	String get empty => 'No questions in your question bank yet.';
+
+	/// en: 'Uncategorized'
+	String get uncategorized => 'Uncategorized';
+
+	late final Translations$learn$questionBank$dialog$en dialog = Translations$learn$questionBank$dialog$en._(_root);
+	late final Translations$learn$questionBank$deleteDialog$en deleteDialog = Translations$learn$questionBank$deleteDialog$en._(_root);
+	late final Translations$learn$questionBank$removeFromDecksSheet$en removeFromDecksSheet = Translations$learn$questionBank$removeFromDecksSheet$en._(_root);
+}
+
+// Path: learn.questionEdit
+class Translations$learn$questionEdit$en {
+	Translations$learn$questionEdit$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Edit Question'
+	String get title => 'Edit Question';
+
+	/// en: 'Add Question'
+	String get createTitle => 'Add Question';
+
+	/// en: 'Question'
+	String get promptLabel => 'Question';
+
+	/// en: 'Enter the question prompt...'
+	String get promptHint => 'Enter the question prompt...';
+
+	/// en: 'Question prompt cannot be empty.'
+	String get promptRequired => 'Question prompt cannot be empty.';
+
+	/// en: 'Category'
+	String get categoryLabel => 'Category';
+
+	/// en: 'Choose existing'
+	String get existingCategoryMode => 'Choose existing';
+
+	/// en: 'Add new'
+	String get newCategoryMode => 'Add new';
+
+	/// en: 'Select a category'
+	String get selectCategoryHint => 'Select a category';
+
+	/// en: 'Enter new category name...'
+	String get newCategoryHint => 'Enter new category name...';
+
+	/// en: 'Uncategorized'
+	String get uncategorized => 'Uncategorized';
+
+	/// en: 'Difficulty'
+	String get difficultyLabel => 'Difficulty';
+
+	/// en: 'Question type'
+	String get kindLabel => 'Question type';
+
+	/// en: 'Choices & correct answer'
+	String get optionsLabel => 'Choices & correct answer';
+
+	/// en: 'Select the correct answer.'
+	String get trueFalseHint => 'Select the correct answer.';
+
+	/// en: 'Select one or more correct answers.'
+	String get multipleChoiceHint => 'Select one or more correct answers.';
+
+	/// en: 'Choice {n}'
+	String optionHint({required Object n}) => 'Choice ${n}';
+
+	/// en: 'Add choice'
+	String get addOption => 'Add choice';
+
+	/// en: 'Remove choice'
+	String get removeOptionTooltip => 'Remove choice';
+
+	late final Translations$learn$questionEdit$validation$en validation = Translations$learn$questionEdit$validation$en._(_root);
+	late final Translations$learn$questionEdit$saveDialog$en saveDialog = Translations$learn$questionEdit$saveDialog$en._(_root);
+	late final Translations$learn$questionEdit$createSaveDialog$en createSaveDialog = Translations$learn$questionEdit$createSaveDialog$en._(_root);
 }
 
 // Path: settings.main
@@ -776,11 +908,11 @@ class Translations$docs$transcription$actions$en {
 
 	// Translations
 
-	/// en: 'View transcription'
-	String get view => 'View transcription';
+	/// en: 'Transcription'
+	String get view => 'Transcription';
 
-	/// en: 'View image'
-	String get viewImage => 'View image';
+	/// en: 'Image'
+	String get viewImage => 'Image';
 
 	/// en: 'Re-transcribe page'
 	String get retranscribe => 'Re-transcribe page';
@@ -803,8 +935,8 @@ class Translations$docs$transcription$actions$en {
 	/// en: 'Exit reading mode'
 	String get exitReadingMode => 'Exit reading mode';
 
-	/// en: 'Transcribe again'
-	String get transcribeAgain => 'Transcribe again';
+	/// en: 'Transcribe'
+	String get transcribeAgain => 'Transcribe';
 }
 
 // Path: docs.transcription.status
@@ -935,6 +1067,36 @@ class Translations$learn$main$progress$en {
 	];
 }
 
+// Path: learn.main.actions
+class Translations$learn$main$actions$en {
+	Translations$learn$main$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'View all questions'
+	String get viewAllQuestions => 'View all questions';
+
+	/// en: 'Help'
+	String get help => 'Help';
+}
+
+// Path: learn.main.helpDialog
+class Translations$learn$main$helpDialog$en {
+	Translations$learn$main$helpDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Help'
+	String get title => 'Help';
+
+	/// en: 'This help guide is currently being worked on and will be available in a future update.'
+	String get message => 'This help guide is currently being worked on and will be available in a future update.';
+}
+
 // Path: learn.main.decks
 class Translations$learn$main$decks$en {
 	Translations$learn$main$decks$en._(this._root);
@@ -1015,6 +1177,153 @@ class Translations$learn$deckDetail$modes$en {
 	// Translations
 	late final Translations$learn$deckDetail$modes$quiz$en quiz = Translations$learn$deckDetail$modes$quiz$en._(_root);
 	late final Translations$learn$deckDetail$modes$flashcards$en flashcards = Translations$learn$deckDetail$modes$flashcards$en._(_root);
+}
+
+// Path: learn.deckEdit.renameSection
+class Translations$learn$deckEdit$renameSection$en {
+	Translations$learn$deckEdit$renameSection$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Deck Details'
+	String get title => 'Deck Details';
+
+	/// en: 'Deck name'
+	String get nameLabel => 'Deck name';
+
+	/// en: 'Enter deck name'
+	String get nameHint => 'Enter deck name';
+
+	/// en: 'Deck name cannot be empty.'
+	String get nameRequired => 'Deck name cannot be empty.';
+}
+
+// Path: learn.deckEdit.removeQuestionDialog
+class Translations$learn$deckEdit$removeQuestionDialog$en {
+	Translations$learn$deckEdit$removeQuestionDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Remove question from deck?'
+	String get title => 'Remove question from deck?';
+
+	/// en: 'Remove this question from "{name}"? It will remain in your question bank and any other decks.'
+	String message({required Object name}) => 'Remove this question from "${name}"? It will remain in your question bank and any other decks.';
+
+	/// en: 'Remove'
+	String get confirm => 'Remove';
+}
+
+// Path: learn.deckEdit.questionsSection
+class Translations$learn$deckEdit$questionsSection$en {
+	Translations$learn$deckEdit$questionsSection$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Questions ({count})'
+	String title({required Object count}) => 'Questions (${count})';
+
+	/// en: 'Add question'
+	String get addQuestion => 'Add question';
+
+	/// en: 'All questions from your question bank are already in this deck.'
+	String get allQuestionsAdded => 'All questions from your question bank are already in this deck.';
+
+	/// en: 'Uncategorized'
+	String get uncategorized => 'Uncategorized';
+
+	/// en: 'No questions in this deck yet. Add at least {min} question to save.'
+	String empty({required Object min}) => 'No questions in this deck yet. Add at least ${min} question to save.';
+}
+
+// Path: learn.deckEdit.questionDialog
+class Translations$learn$deckEdit$questionDialog$en {
+	Translations$learn$deckEdit$questionDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Choices'
+	String get choicesLabel => 'Choices';
+
+	/// en: 'In decks'
+	String get ownedByLabel => 'In decks';
+
+	/// en: 'Not saved in any deck yet'
+	String get notInAnySavedDeck => 'Not saved in any deck yet';
+
+	/// en: 'Remove from deck'
+	String get removeFromDeckTooltip => 'Remove from deck';
+
+	/// en: 'Edit question'
+	String get editQuestionTooltip => 'Edit question';
+}
+
+// Path: learn.deckEdit.addFlow
+class Translations$learn$deckEdit$addFlow$en {
+	Translations$learn$deckEdit$addFlow$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Choose Category'
+	String get selectCategoryTitle => 'Choose Category';
+
+	/// en: 'Select a category to browse available questions.'
+	String get selectCategorySubtitle => 'Select a category to browse available questions.';
+
+	/// en: 'Choose Difficulty'
+	String get selectDifficultyTitle => 'Choose Difficulty';
+
+	/// en: 'Select a difficulty level for {category}.'
+	String selectDifficultySubtitle({required Object category}) => 'Select a difficulty level for ${category}.';
+
+	/// en: 'Select Question'
+	String get selectQuestionTitle => 'Select Question';
+
+	/// en: 'No unadded questions found for this category and difficulty.'
+	String get noMatchingQuestions => 'No unadded questions found for this category and difficulty.';
+
+	/// en: 'Confirm'
+	String get confirm => 'Confirm';
+}
+
+// Path: learn.deckEdit.saveDialog
+class Translations$learn$deckEdit$saveDialog$en {
+	Translations$learn$deckEdit$saveDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Save changes?'
+	String get title => 'Save changes?';
+
+	/// en: 'Save your changes to "{name}"?'
+	String message({required Object name}) => 'Save your changes to "${name}"?';
+}
+
+// Path: learn.deckEdit.validation
+class Translations$learn$deckEdit$validation$en {
+	Translations$learn$deckEdit$validation$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {A deck must have at least 1 question before saving or leaving.} (other) {A deck must have at least {n} questions before saving or leaving.}'
+	String minimumRequired({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'A deck must have at least 1 question before saving or leaving.',
+		other: 'A deck must have at least ${n} questions before saving or leaving.',
+	);
 }
 
 // Path: learn.generate.source
@@ -1285,6 +1594,108 @@ class Translations$learn$sourcePicker$errors$en {
 
 	/// en: 'Could not load your scanned documents.'
 	String get loadFailed => 'Could not load your scanned documents.';
+}
+
+// Path: learn.questionBank.dialog
+class Translations$learn$questionBank$dialog$en {
+	Translations$learn$questionBank$dialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Remove from deck...'
+	String get removeFromDecks => 'Remove from deck...';
+
+	/// en: 'Delete question'
+	String get deleteQuestionTooltip => 'Delete question';
+
+	/// en: 'Edit question'
+	String get editQuestionTooltip => 'Edit question';
+}
+
+// Path: learn.questionBank.deleteDialog
+class Translations$learn$questionBank$deleteDialog$en {
+	Translations$learn$questionBank$deleteDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Delete question?'
+	String get title => 'Delete question?';
+
+	/// en: 'This question will be permanently deleted and removed from all decks it belongs to. Your study stats and past attempt history will remain safe.'
+	String get message => 'This question will be permanently deleted and removed from all decks it belongs to. Your study stats and past attempt history will remain safe.';
+
+	/// en: 'Delete'
+	String get confirm => 'Delete';
+}
+
+// Path: learn.questionBank.removeFromDecksSheet
+class Translations$learn$questionBank$removeFromDecksSheet$en {
+	Translations$learn$questionBank$removeFromDecksSheet$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Remove from deck'
+	String get title => 'Remove from deck';
+
+	/// en: 'Select the decks to remove this question from. Decks at the minimum question limit cannot be selected.'
+	String get subtitle => 'Select the decks to remove this question from. Decks at the minimum question limit cannot be selected.';
+
+	/// en: 'Confirm'
+	String get confirm => 'Confirm';
+}
+
+// Path: learn.questionEdit.validation
+class Translations$learn$questionEdit$validation$en {
+	Translations$learn$questionEdit$validation$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'All choices must have text.'
+	String get emptyOption => 'All choices must have text.';
+
+	/// en: 'Select at least one correct answer.'
+	String get missingCorrect => 'Select at least one correct answer.';
+
+	/// en: 'Provide at least 2 choices.'
+	String get minimumOptions => 'Provide at least 2 choices.';
+}
+
+// Path: learn.questionEdit.saveDialog
+class Translations$learn$questionEdit$saveDialog$en {
+	Translations$learn$questionEdit$saveDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Save question?'
+	String get title => 'Save question?';
+
+	/// en: 'Update this question across all decks that use it?'
+	String get message => 'Update this question across all decks that use it?';
+}
+
+// Path: learn.questionEdit.createSaveDialog
+class Translations$learn$questionEdit$createSaveDialog$en {
+	Translations$learn$questionEdit$createSaveDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add question?'
+	String get title => 'Add question?';
+
+	/// en: 'Add this question to your question bank?'
+	String get message => 'Add this question to your question bank?';
 }
 
 // Path: settings.main.data
@@ -1736,6 +2147,9 @@ class Translations$learn$main$decks$actions$en {
 
 	// Translations
 
+	/// en: 'Edit deck'
+	String get edit => 'Edit deck';
+
 	/// en: 'Generate more questions'
 	String get generateMore => 'Generate more questions';
 }
@@ -2059,6 +2473,7 @@ extension on Translations {
 			'common.actions.delete' => 'Delete',
 			'common.actions.copied' => 'Copied to clipboard',
 			'common.actions.copy' => 'Copy',
+			'common.actions.save' => 'Save',
 			'common.export.actions.download' => 'Download',
 			'common.export.actions.copy' => 'Copy text',
 			'common.export.actions.share' => 'Share via...',
@@ -2138,8 +2553,8 @@ extension on Translations {
 			'docs.transcription.illegible.confirm.message' => ({required Object replacement}) => 'Replace [illegible] with "${replacement}"?',
 			'docs.transcription.illegible.confirm.actions.confirm' => 'Apply',
 			'docs.transcription.illegible.confirm.actions.cancel' => 'Cancel',
-			'docs.transcription.actions.view' => 'View transcription',
-			'docs.transcription.actions.viewImage' => 'View image',
+			'docs.transcription.actions.view' => 'Transcription',
+			'docs.transcription.actions.viewImage' => 'Image',
 			'docs.transcription.actions.retranscribe' => 'Re-transcribe page',
 			'docs.transcription.actions.start' => 'Add to Queue',
 			'docs.transcription.actions.goToQueue' => 'Go to Queue',
@@ -2147,7 +2562,7 @@ extension on Translations {
 			'docs.transcription.actions.export' => 'Share',
 			'docs.transcription.actions.readingMode' => 'Reading mode',
 			'docs.transcription.actions.exitReadingMode' => 'Exit reading mode',
-			'docs.transcription.actions.transcribeAgain' => 'Transcribe again',
+			'docs.transcription.actions.transcribeAgain' => 'Transcribe',
 			'docs.transcription.status.queued' => 'Waiting in transcription queue...',
 			'docs.transcription.status.queuedAtPosition' => ({required int position}) => 'Waiting in queue (#${position})',
 			'docs.transcription.status.queuedDescription' => 'This page will be transcribed automatically when it reaches the front of the queue.',
@@ -2182,8 +2597,13 @@ extension on Translations {
 			'learn.main.progress.weekdays.4' => 'Fri',
 			'learn.main.progress.weekdays.5' => 'Sat',
 			'learn.main.progress.weekdays.6' => 'Sun',
+			'learn.main.actions.viewAllQuestions' => 'View all questions',
+			'learn.main.actions.help' => 'Help',
+			'learn.main.helpDialog.title' => 'Help',
+			'learn.main.helpDialog.message' => 'This help guide is currently being worked on and will be available in a future update.',
 			'learn.main.decks.sectionTitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 Deck', other: '${n} Decks', ), 
 			'learn.main.decks.questionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 question', other: '${n} questions', ), 
+			'learn.main.decks.actions.edit' => 'Edit deck',
 			'learn.main.decks.actions.generateMore' => 'Generate more questions',
 			'learn.main.decks.deleteDialog.title' => 'Delete deck?',
 			'learn.main.decks.deleteDialog.message' => ({required Object name}) => 'Delete "${name}"? Your study streak and past attempts will be kept.',
@@ -2209,6 +2629,34 @@ extension on Translations {
 			'learn.deckDetail.modes.quiz.subtitle' => 'Test your recall and keep your streak alive',
 			'learn.deckDetail.modes.flashcards.title' => 'Flashcards',
 			'learn.deckDetail.modes.flashcards.subtitle' => 'Flip, self-rate, and master tricky cards',
+			'learn.deckEdit.title' => 'Edit Deck',
+			'learn.deckEdit.renameSection.title' => 'Deck Details',
+			'learn.deckEdit.renameSection.nameLabel' => 'Deck name',
+			'learn.deckEdit.renameSection.nameHint' => 'Enter deck name',
+			'learn.deckEdit.renameSection.nameRequired' => 'Deck name cannot be empty.',
+			'learn.deckEdit.removeQuestionDialog.title' => 'Remove question from deck?',
+			'learn.deckEdit.removeQuestionDialog.message' => ({required Object name}) => 'Remove this question from "${name}"? It will remain in your question bank and any other decks.',
+			'learn.deckEdit.removeQuestionDialog.confirm' => 'Remove',
+			'learn.deckEdit.questionsSection.title' => ({required Object count}) => 'Questions (${count})',
+			'learn.deckEdit.questionsSection.addQuestion' => 'Add question',
+			'learn.deckEdit.questionsSection.allQuestionsAdded' => 'All questions from your question bank are already in this deck.',
+			'learn.deckEdit.questionsSection.uncategorized' => 'Uncategorized',
+			'learn.deckEdit.questionsSection.empty' => ({required Object min}) => 'No questions in this deck yet. Add at least ${min} question to save.',
+			'learn.deckEdit.questionDialog.choicesLabel' => 'Choices',
+			'learn.deckEdit.questionDialog.ownedByLabel' => 'In decks',
+			'learn.deckEdit.questionDialog.notInAnySavedDeck' => 'Not saved in any deck yet',
+			'learn.deckEdit.questionDialog.removeFromDeckTooltip' => 'Remove from deck',
+			'learn.deckEdit.questionDialog.editQuestionTooltip' => 'Edit question',
+			'learn.deckEdit.addFlow.selectCategoryTitle' => 'Choose Category',
+			'learn.deckEdit.addFlow.selectCategorySubtitle' => 'Select a category to browse available questions.',
+			'learn.deckEdit.addFlow.selectDifficultyTitle' => 'Choose Difficulty',
+			'learn.deckEdit.addFlow.selectDifficultySubtitle' => ({required Object category}) => 'Select a difficulty level for ${category}.',
+			'learn.deckEdit.addFlow.selectQuestionTitle' => 'Select Question',
+			'learn.deckEdit.addFlow.noMatchingQuestions' => 'No unadded questions found for this category and difficulty.',
+			'learn.deckEdit.addFlow.confirm' => 'Confirm',
+			'learn.deckEdit.saveDialog.title' => 'Save changes?',
+			'learn.deckEdit.saveDialog.message' => ({required Object name}) => 'Save your changes to "${name}"?',
+			'learn.deckEdit.validation.minimumRequired' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'A deck must have at least 1 question before saving or leaving.', other: 'A deck must have at least ${n} questions before saving or leaving.', ), 
 			'learn.generate.title' => 'Create Deck',
 			'learn.generate.queued' => 'Deck generation has been queued',
 			'learn.generate.deckName' => 'Deck name (optional)',
@@ -2230,6 +2678,9 @@ extension on Translations {
 			'learn.generate.actions.generate' => 'Create Deck',
 			'learn.generate.errors.queue' => 'Could not queue deck generation. Please try again.',
 			'learn.sourcePicker.title' => 'Create Deck',
+			'learn.sourcePicker.subtitle' => 'Choose a source to generate a new quiz or import questions.',
+			'learn.sourcePicker.appendTitle' => 'Add Questions',
+			'learn.sourcePicker.appendDisclaimer' => 'A used document is not included in the options for generation. Select existing questions instead.',
 			'learn.sourcePicker.modes.generate' => 'Generate',
 			'learn.sourcePicker.modes.importJson' => 'Import',
 			'learn.sourcePicker.tabs.documents' => 'Documents',
@@ -2260,6 +2711,45 @@ extension on Translations {
 			'learn.sourcePicker.empty.title' => 'No scanned documents yet',
 			'learn.sourcePicker.empty.subtitle' => 'Scan documents first, or switch to Notes to paste study material.',
 			'learn.sourcePicker.errors.loadFailed' => 'Could not load your scanned documents.',
+			'learn.questionBank.title' => 'All Questions',
+			'learn.questionBank.addQuestionTooltip' => 'Add question',
+			'learn.questionBank.empty' => 'No questions in your question bank yet.',
+			'learn.questionBank.uncategorized' => 'Uncategorized',
+			'learn.questionBank.dialog.removeFromDecks' => 'Remove from deck...',
+			'learn.questionBank.dialog.deleteQuestionTooltip' => 'Delete question',
+			'learn.questionBank.dialog.editQuestionTooltip' => 'Edit question',
+			'learn.questionBank.deleteDialog.title' => 'Delete question?',
+			'learn.questionBank.deleteDialog.message' => 'This question will be permanently deleted and removed from all decks it belongs to. Your study stats and past attempt history will remain safe.',
+			'learn.questionBank.deleteDialog.confirm' => 'Delete',
+			'learn.questionBank.removeFromDecksSheet.title' => 'Remove from deck',
+			'learn.questionBank.removeFromDecksSheet.subtitle' => 'Select the decks to remove this question from. Decks at the minimum question limit cannot be selected.',
+			'learn.questionBank.removeFromDecksSheet.confirm' => 'Confirm',
+			'learn.questionEdit.title' => 'Edit Question',
+			'learn.questionEdit.createTitle' => 'Add Question',
+			'learn.questionEdit.promptLabel' => 'Question',
+			'learn.questionEdit.promptHint' => 'Enter the question prompt...',
+			'learn.questionEdit.promptRequired' => 'Question prompt cannot be empty.',
+			'learn.questionEdit.categoryLabel' => 'Category',
+			'learn.questionEdit.existingCategoryMode' => 'Choose existing',
+			'learn.questionEdit.newCategoryMode' => 'Add new',
+			'learn.questionEdit.selectCategoryHint' => 'Select a category',
+			'learn.questionEdit.newCategoryHint' => 'Enter new category name...',
+			'learn.questionEdit.uncategorized' => 'Uncategorized',
+			'learn.questionEdit.difficultyLabel' => 'Difficulty',
+			'learn.questionEdit.kindLabel' => 'Question type',
+			'learn.questionEdit.optionsLabel' => 'Choices & correct answer',
+			'learn.questionEdit.trueFalseHint' => 'Select the correct answer.',
+			'learn.questionEdit.multipleChoiceHint' => 'Select one or more correct answers.',
+			'learn.questionEdit.optionHint' => ({required Object n}) => 'Choice ${n}',
+			'learn.questionEdit.addOption' => 'Add choice',
+			'learn.questionEdit.removeOptionTooltip' => 'Remove choice',
+			'learn.questionEdit.validation.emptyOption' => 'All choices must have text.',
+			'learn.questionEdit.validation.missingCorrect' => 'Select at least one correct answer.',
+			'learn.questionEdit.validation.minimumOptions' => 'Provide at least 2 choices.',
+			'learn.questionEdit.saveDialog.title' => 'Save question?',
+			'learn.questionEdit.saveDialog.message' => 'Update this question across all decks that use it?',
+			'learn.questionEdit.createSaveDialog.title' => 'Add question?',
+			'learn.questionEdit.createSaveDialog.message' => 'Add this question to your question bank?',
 			'settings.main.title' => _root.common.navigation.settings,
 			'settings.main.data.section' => 'Data & Backup',
 			'settings.main.data.exportAll.title' => 'Export pages & transcriptions',

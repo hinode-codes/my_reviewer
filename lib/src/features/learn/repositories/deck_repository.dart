@@ -30,6 +30,36 @@ class DeckRepository {
         .map((items) => [for (final item in items) item.toDomain()]);
   }
 
+  Future<List<String>> getDeckIdsForQuestion(String questionId) =>
+      _deckDao.getDeckIdsForQuestion(questionId);
+
+  Future<List<QuizDeck>> getDecksForQuestion(String questionId) async {
+    final deckIds = await getDeckIdsForQuestion(questionId);
+    if (deckIds.isEmpty) return const [];
+
+    final decks = await Future.wait(deckIds.map(getById));
+    return [for (final deck in decks) ?deck];
+  }
+
+  Future<List<({QuizDeck deck, int questionCount})>>
+  getDecksWithCountsForQuestion(String questionId) async {
+    final items = await _deckDao.getDecksWithCountsForQuestion(questionId);
+    return [
+      for (final item in items)
+        (
+          deck: item.deck.toDomain().copyWithCover(
+            item.cover == null
+                ? null
+                : DeckCover(
+                    kind: item.cover!.kind,
+                    reference: item.cover!.reference,
+                  ),
+          ),
+          questionCount: item.questionCount,
+        ),
+    ];
+  }
+
   Future<QuizDeck> create({
     required String name,
     String? description,

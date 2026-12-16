@@ -95,14 +95,14 @@ class DocsDocumentGridTile extends StatelessWidget {
           onTap: handleTap,
           onLongPress: handleLongPress,
           excludeSemantics: true,
-          child: SelectionTile(
-            selection: selection,
-            onTap: handleTap,
-            onLongPress: handleLongPress,
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: handleTap,
+              onLongPress: handleLongPress,
+              child: SelectionTile(
+                selection: selection,
                 onTap: handleTap,
                 onLongPress: handleLongPress,
                 child: child!,

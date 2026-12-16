@@ -114,6 +114,9 @@ class QuizSourcePickerSheet extends StatelessWidget {
     final tab = context.select<QuizSourcePickerController, QuizSourceTab>(
       (c) => c.tab,
     );
+    final isAppending = context.select<QuizSourcePickerController, bool>(
+      (c) => c.targetDeckId != null,
+    );
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -137,12 +140,16 @@ class QuizSourcePickerSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        t.learn.sourcePicker.title,
+                        isAppending
+                            ? t.learn.sourcePicker.appendTitle
+                            : t.learn.sourcePicker.title,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        "A used document is not included in the options for generation. Select existing questions instead.",
+                        isAppending
+                            ? t.learn.sourcePicker.appendDisclaimer
+                            : t.learn.sourcePicker.subtitle,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],

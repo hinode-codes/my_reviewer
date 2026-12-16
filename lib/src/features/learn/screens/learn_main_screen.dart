@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/ui/learn_main/daily_progress_card.dart';
 import 'package:my_reviewer/src/features/learn/ui/learn_main/decks_section.dart';
-import 'package:my_reviewer/src/features/learn/ui/quiz_source_picker_sheet.dart';
+import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
+
+enum _LearnMainAction { viewAllQuestions, help }
 
 class LearnMainScreen extends StatelessWidget {
   const LearnMainScreen({super.key, this.onOpenDeck});
@@ -19,10 +21,18 @@ class LearnMainScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(t.learn.main.title),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: t.learn.generate.title,
-            onPressed: () => unawaited(QuizSourcePickerFlow.run(context)),
+          PopupMenuButton<_LearnMainAction>(
+            onSelected: (action) => unawaited(_handleAction(context, action)),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: _LearnMainAction.viewAllQuestions,
+                child: Text(t.learn.main.actions.viewAllQuestions),
+              ),
+              PopupMenuItem(
+                value: _LearnMainAction.help,
+                child: Text(t.learn.main.actions.help),
+              ),
+            ],
           ),
         ],
       ),
@@ -49,5 +59,30 @@ class LearnMainScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _handleAction(
+    BuildContext context,
+    _LearnMainAction action,
+  ) async {
+    switch (action) {
+      case _LearnMainAction.viewAllQuestions:
+        const LearnQuestionsRouteData().go(context);
+      case _LearnMainAction.help:
+        final copy = t.learn.main.helpDialog;
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(copy.title),
+            content: Text(copy.message),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(t.common.actions.close),
+              ),
+            ],
+          ),
+        );
+    }
   }
 }

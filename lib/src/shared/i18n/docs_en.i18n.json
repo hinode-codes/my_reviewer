@@ -152,8 +152,8 @@
       }
     },
     "actions": {
-      "view": "View transcription",
-      "viewImage": "View image",
+      "view": "Transcription",
+      "viewImage": "Image",
       "retranscribe": "Re-transcribe page",
       "start": "Add to Queue",
       "goToQueue": "Go to Queue",
@@ -161,7 +161,7 @@
       "export": "Share",
       "readingMode": "Reading mode",
       "exitReadingMode": "Exit reading mode",
-      "transcribeAgain": "Transcribe again"
+      "transcribeAgain": "Transcribe"
     },
     "status": {
       "queued": "Waiting in transcription queue...",

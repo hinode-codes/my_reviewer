@@ -32,10 +32,7 @@ class QuestionDao extends DatabaseAccessor<AppDatabase>
       );
 
     final rows = await query.get();
-    return {
-      for (final row in rows)
-        if (row.read(sourceDocId) case final docId?) docId,
-    };
+    return {for (final row in rows) ?row.read(sourceDocId)};
   }
 
   Future<QuestionsDbModelData?> getById(String id) => (select(

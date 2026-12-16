@@ -3,11 +3,17 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/deck_edit_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/screens/deck_detail_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/deck_edit_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/flashcard_session_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/learn_main_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/question_bank_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/question_edit_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/quiz_session_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_controller.dart';
@@ -74,9 +80,19 @@ final pageViewerNavigatorKey = GlobalKey<NavigatorState>(
         TypedGoRoute<LearnRouteData>(
           path: "/learn",
           routes: <TypedRoute<RouteData>>[
+            TypedGoRoute<LearnQuestionsRouteData>(
+              path: "questions",
+              routes: <TypedRoute<RouteData>>[
+                TypedGoRoute<LearnQuestionCreateRouteData>(path: "new"),
+                TypedGoRoute<LearnQuestionEditRouteData>(
+                  path: ":questionId/edit",
+                ),
+              ],
+            ),
             TypedGoRoute<LearnDeckRouteData>(
               path: "decks/:deckId",
               routes: <TypedRoute<RouteData>>[
+                TypedGoRoute<LearnDeckEditRouteData>(path: "edit"),
                 TypedGoRoute<LearnDeckQuizRouteData>(path: "quiz"),
                 TypedGoRoute<LearnDeckFlashcardsRouteData>(path: "flashcards"),
               ],
@@ -296,6 +312,59 @@ class LearnRouteData extends GoRouteData with $LearnRouteData {
   }
 }
 
+class LearnQuestionsRouteData extends GoRouteData
+    with $LearnQuestionsRouteData {
+  const LearnQuestionsRouteData();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuestionBankController>(
+      create: (_) {
+        final controller = getIt<QuestionBankController>();
+        unawaited(controller.initialize());
+        return controller;
+      },
+      child: const QuestionBankScreen(),
+    );
+  }
+}
+
+class LearnQuestionCreateRouteData extends GoRouteData
+    with $LearnQuestionCreateRouteData {
+  const LearnQuestionCreateRouteData();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuestionEditController>(
+      create: (_) {
+        final controller = getIt<QuestionEditController>(param1: null);
+        unawaited(controller.initialize());
+        return controller;
+      },
+      child: const QuestionEditScreen(),
+    );
+  }
+}
+
+class LearnQuestionEditRouteData extends GoRouteData
+    with $LearnQuestionEditRouteData {
+  const LearnQuestionEditRouteData({required this.questionId});
+
+  final String questionId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuestionEditController>(
+      create: (_) {
+        final controller = getIt<QuestionEditController>(param1: questionId);
+        unawaited(controller.initialize());
+        return controller;
+      },
+      child: const QuestionEditScreen(),
+    );
+  }
+}
+
 class LearnDeckRouteData extends GoRouteData with $LearnDeckRouteData {
   const LearnDeckRouteData({required this.deckId, this.$extra});
 
@@ -313,6 +382,24 @@ class LearnDeckRouteData extends GoRouteData with $LearnDeckRouteData {
         onStartFlashcards: () =>
             LearnDeckFlashcardsRouteData(deckId: deckId).go(context),
       ),
+    );
+  }
+}
+
+class LearnDeckEditRouteData extends GoRouteData with $LearnDeckEditRouteData {
+  const LearnDeckEditRouteData({required this.deckId});
+
+  final String deckId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<DeckEditController>(
+      create: (_) {
+        final controller = getIt<DeckEditController>(param1: deckId);
+        unawaited(controller.initialize());
+        return controller;
+      },
+      child: const DeckEditScreen(),
     );
   }
 }

@@ -16,7 +16,8 @@
     "keep": "Keep",
     "delete": "Delete",
     "copied": "Copied to clipboard",
-    "copy": "Copy"
+    "copy": "Copy",
+    "save": "Save"
   },
   "export": {
     "actions": {

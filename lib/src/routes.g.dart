@@ -65,10 +65,32 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
           factory: $LearnRouteData._fromState,
           routes: [
             GoRouteData.$route(
+              path: 'questions',
+              hasOverriddenOnExit: false,
+              factory: $LearnQuestionsRouteData._fromState,
+              routes: [
+                GoRouteData.$route(
+                  path: 'new',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnQuestionCreateRouteData._fromState,
+                ),
+                GoRouteData.$route(
+                  path: ':questionId/edit',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnQuestionEditRouteData._fromState,
+                ),
+              ],
+            ),
+            GoRouteData.$route(
               path: 'decks/:deckId',
               hasOverriddenOnExit: false,
               factory: $LearnDeckRouteData._fromState,
               routes: [
+                GoRouteData.$route(
+                  path: 'edit',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnDeckEditRouteData._fromState,
+                ),
                 GoRouteData.$route(
                   path: 'quiz',
                   hasOverriddenOnExit: false,
@@ -300,6 +322,75 @@ mixin $LearnRouteData on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $LearnQuestionsRouteData on GoRouteData {
+  static LearnQuestionsRouteData _fromState(GoRouterState state) =>
+      const LearnQuestionsRouteData();
+
+  @override
+  String get location => GoRouteData.$location('/learn/questions');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnQuestionCreateRouteData on GoRouteData {
+  static LearnQuestionCreateRouteData _fromState(GoRouterState state) =>
+      const LearnQuestionCreateRouteData();
+
+  @override
+  String get location => GoRouteData.$location('/learn/questions/new');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnQuestionEditRouteData on GoRouteData {
+  static LearnQuestionEditRouteData _fromState(GoRouterState state) =>
+      LearnQuestionEditRouteData(
+        questionId: state.pathParameters['questionId']!,
+      );
+
+  LearnQuestionEditRouteData get _self => this as LearnQuestionEditRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/questions/${Uri.encodeComponent(_self.questionId)}/edit',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 mixin $LearnDeckRouteData on GoRouteData {
   static LearnDeckRouteData _fromState(GoRouterState state) =>
       LearnDeckRouteData(
@@ -328,6 +419,31 @@ mixin $LearnDeckRouteData on GoRouteData {
   @override
   void replace(BuildContext context) =>
       context.replace(location, extra: _self.$extra);
+}
+
+mixin $LearnDeckEditRouteData on GoRouteData {
+  static LearnDeckEditRouteData _fromState(GoRouterState state) =>
+      LearnDeckEditRouteData(deckId: state.pathParameters['deckId']!);
+
+  LearnDeckEditRouteData get _self => this as LearnDeckEditRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/decks/${Uri.encodeComponent(_self.deckId)}/edit',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
 }
 
 mixin $LearnDeckQuizRouteData on GoRouteData {
