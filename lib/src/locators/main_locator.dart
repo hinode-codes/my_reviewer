@@ -8,6 +8,7 @@ import 'package:my_reviewer/src/features/learn/controllers/flashcard_session_con
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/i_quiz_job_queue.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
@@ -204,6 +205,16 @@ Future<void> setupLocator() async {
       questionRepository: getIt<QuestionRepository>(),
       attemptRepository: getIt<QuizAttemptRepository>(),
       srsRepository: getIt<QuestionSrsRepository>(),
+    );
+  });
+
+  getIt.registerFactoryParam<QuizSessionController, String, void>((deckId, _) {
+    return QuizSessionController(
+      deckId: deckId,
+      deckRepository: getIt<DeckRepository>(),
+      questionRepository: getIt<QuestionRepository>(),
+      categoryRepository: getIt<QuizCategoryRepository>(),
+      attemptRepository: getIt<QuizAttemptRepository>(),
     );
   });
 

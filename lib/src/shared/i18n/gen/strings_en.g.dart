@@ -106,6 +106,7 @@ class Translations$learn$en {
 	late final Translations$learn$questionEdit$en questionEdit = Translations$learn$questionEdit$en._(_root);
 	late final Translations$learn$attemptResumeDialog$en attemptResumeDialog = Translations$learn$attemptResumeDialog$en._(_root);
 	late final Translations$learn$flashcards$en flashcards = Translations$learn$flashcards$en._(_root);
+	late final Translations$learn$quizSession$en quizSession = Translations$learn$quizSession$en._(_root);
 }
 
 // Path: settings
@@ -602,6 +603,43 @@ class Translations$learn$flashcards$en {
 	late final Translations$learn$flashcards$ratingTooltips$en ratingTooltips = Translations$learn$flashcards$ratingTooltips$en._(_root);
 	late final Translations$learn$flashcards$caughtUp$en caughtUp = Translations$learn$flashcards$caughtUp$en._(_root);
 	late final Translations$learn$flashcards$complete$en complete = Translations$learn$flashcards$complete$en._(_root);
+}
+
+// Path: learn.quizSession
+class Translations$learn$quizSession$en {
+	Translations$learn$quizSession$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Quiz'
+	String get title => 'Quiz';
+
+	/// en: 'This deck has no questions yet.'
+	String get emptyDeck => 'This deck has no questions yet.';
+
+	/// en: 'Back to deck'
+	String get backToDeck => 'Back to deck';
+
+	/// en: '{current} / {total}'
+	String questionCounter({required Object current, required Object total}) => '${current} / ${total}';
+
+	/// en: '{correct}/{answered}'
+	String accuracyChip({required Object correct, required Object answered}) => '${correct}/${answered}';
+
+	/// en: 'Skip'
+	String get skipAction => 'Skip';
+
+	/// en: 'Next'
+	String get nextAction => 'Next';
+
+	/// en: 'Your choice'
+	String get yourChoiceBadge => 'Your choice';
+
+	late final Translations$learn$quizSession$resumePrompt$en resumePrompt = Translations$learn$quizSession$resumePrompt$en._(_root);
+	late final Translations$learn$quizSession$retryPrompt$en retryPrompt = Translations$learn$quizSession$retryPrompt$en._(_root);
+	late final Translations$learn$quizSession$results$en results = Translations$learn$quizSession$results$en._(_root);
 }
 
 // Path: settings.main
@@ -1160,17 +1198,17 @@ class Translations$learn$main$focusArea$en {
 	/// en: '{category} • {accuracy}%'
 	String weakestCategory({required Object category, required Object accuracy}) => '${category} • ${accuracy}%';
 
-	/// en: '{count} missed questions ready to review'
-	String missedSummary({required Object count}) => '${count} missed questions ready to review';
+	/// en: '{count} wrong or skipped questions from your latest attempt'
+	String missedSummary({required Object count}) => '${count} wrong or skipped questions from your latest attempt';
 
-	/// en: 'Most missed'
-	String get topMissedLabel => 'Most missed';
+	/// en: 'Needs review'
+	String get topMissedLabel => 'Needs review';
 
-	/// en: 'Retry missed ({count})'
-	String retryMissed({required Object count}) => 'Retry missed (${count})';
+	/// en: 'Review wrong & skipped ({count})'
+	String retryMissed({required Object count}) => 'Review wrong & skipped (${count})';
 
-	/// en: 'Retry missed questions'
-	String get drillTitle => 'Retry missed questions';
+	/// en: 'Review latest attempt'
+	String get drillTitle => 'Review latest attempt';
 
 	/// en: 'Question {current} of {total}'
 	String questionProgress({required Object current, required Object total}) => 'Question ${current} of ${total}';
@@ -1187,8 +1225,8 @@ class Translations$learn$main$focusArea$en {
 	/// en: 'Review complete!'
 	String get drillCompleteTitle => 'Review complete!';
 
-	/// en: 'You answered {correct} of {total} missed questions correctly.'
-	String drillCompleteSummary({required Object correct, required Object total}) => 'You answered ${correct} of ${total} missed questions correctly.';
+	/// en: 'You answered {correct} of {total} wrong or skipped questions correctly. This review is not saved.'
+	String drillCompleteSummary({required Object correct, required Object total}) => 'You answered ${correct} of ${total} wrong or skipped questions correctly. This review is not saved.';
 
 	/// en: 'Practice again'
 	String get tryAgain => 'Practice again';
@@ -1199,14 +1237,17 @@ class Translations$learn$main$focusArea$en {
 	/// en: 'Uncategorized'
 	String get uncategorized => 'Uncategorized';
 
-	/// en: 'Lowest accuracy: {category} ({accuracy}%)'
-	String weakestCategorySummary({required Object category, required Object accuracy}) => 'Lowest accuracy: ${category} (${accuracy}%)';
+	/// en: 'Lowest accuracy: {category} ({accuracy}%). Practice wrong & skipped questions from your latest attempt (not saved).'
+	String weakestCategorySummary({required Object category, required Object accuracy}) => 'Lowest accuracy: ${category} (${accuracy}%). Practice wrong & skipped questions from your latest attempt (not saved).';
 
-	/// en: '{count} missed quiz questions ready to review'
-	String missedCountSummary({required Object count}) => '${count} missed quiz questions ready to review';
+	/// en: '{count} wrong or skipped questions from your latest attempt. Practice them again—results aren't saved.'
+	String missedCountSummary({required Object count}) => '${count} wrong or skipped questions from your latest attempt. Practice them again—results aren\'t saved.';
 
-	/// en: 'Retry Missed ({count})'
-	String retryMissedAction({required Object count}) => 'Retry Missed (${count})';
+	/// en: 'Review Wrong & Skipped ({count})'
+	String retryMissedAction({required Object count}) => 'Review Wrong & Skipped (${count})';
+
+	/// en: 'Practice only — replays wrong and skipped questions from your latest attempt without saving results.'
+	String get reviewDisclaimer => 'Practice only — replays wrong and skipped questions from your latest attempt without saving results.';
 
 	/// en: 'Question {current} of {total}'
 	String practiceProgress({required Object current, required Object total}) => 'Question ${current} of ${total}';
@@ -1216,6 +1257,9 @@ class Translations$learn$main$focusArea$en {
 
 	/// en: 'Next question'
 	String get nextQuestionAction => 'Next question';
+
+	/// en: 'Remove focus area'
+	String get dismissAction => 'Remove focus area';
 }
 
 // Path: learn.main.progress
@@ -2012,6 +2056,99 @@ class Translations$learn$flashcards$complete$en {
 	String get tryAgain => 'Try again';
 }
 
+// Path: learn.quizSession.resumePrompt
+class Translations$learn$quizSession$resumePrompt$en {
+	Translations$learn$quizSession$resumePrompt$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Continue your quiz?'
+	String get title => 'Continue your quiz?';
+
+	/// en: 'You already answered {answered} of {total} questions in an unfinished session.'
+	String description({required Object answered, required Object total}) => 'You already answered ${answered} of ${total} questions in an unfinished session.';
+
+	/// en: 'Continue quiz'
+	String get continueAction => 'Continue quiz';
+
+	/// en: 'Start over'
+	String get resetAction => 'Start over';
+}
+
+// Path: learn.quizSession.retryPrompt
+class Translations$learn$quizSession$retryPrompt$en {
+	Translations$learn$quizSession$retryPrompt$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Redemption round?'
+	String get title => 'Redemption round?';
+
+	/// en: 'You missed or skipped {count} questions. Would you like to shuffle and re-answer them now?'
+	String description({required Object count}) => 'You missed or skipped ${count} questions. Would you like to shuffle and re-answer them now?';
+
+	/// en: 'Re-answer ({count})'
+	String yesAction({required Object count}) => 'Re-answer (${count})';
+
+	/// en: 'See results'
+	String get noAction => 'See results';
+}
+
+// Path: learn.quizSession.results
+class Translations$learn$quizSession$results$en {
+	Translations$learn$quizSession$results$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Summary'
+	String get summaryTitle => 'Summary';
+
+	/// en: 'Performance Stats'
+	String get performanceStatsTitle => 'Performance Stats';
+
+	/// en: 'Try again'
+	String get tryAgain => 'Try again';
+
+	/// en: 'See stats'
+	String get seeStats => 'See stats';
+
+	/// en: 'Accuracy'
+	String get accuracyTitle => 'Accuracy';
+
+	/// en: 'Correct'
+	String get correctLabel => 'Correct';
+
+	/// en: 'Incorrect'
+	String get incorrectLabel => 'Incorrect';
+
+	/// en: 'Skipped'
+	String get skippedLabel => 'Skipped';
+
+	/// en: 'Best streak'
+	String get bestStreakLabel => 'Best streak';
+
+	/// en: 'Time taken'
+	String get timeTakenLabel => 'Time taken';
+
+	/// en: 'By category'
+	String get byCategoryTitle => 'By category';
+
+	/// en: 'By difficulty'
+	String get byDifficultyTitle => 'By difficulty';
+
+	/// en: 'Uncategorized'
+	String get uncategorized => 'Uncategorized';
+
+	late final Translations$learn$quizSession$results$difficulty$en difficulty = Translations$learn$quizSession$results$difficulty$en._(_root);
+	late final Translations$learn$quizSession$results$titles$en titles = Translations$learn$quizSession$results$titles$en._(_root);
+}
+
 // Path: settings.main.data
 class Translations$settings$main$data$en {
 	Translations$settings$main$data$en._(this._root);
@@ -2708,6 +2845,93 @@ class Translations$learn$deckDetail$modes$flashcards$en {
 	String get subtitle => 'Flip, self-rate, and master tricky cards';
 }
 
+// Path: learn.quizSession.results.difficulty
+class Translations$learn$quizSession$results$difficulty$en {
+	Translations$learn$quizSession$results$difficulty$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Easy'
+	String get easy => 'Easy';
+
+	/// en: 'Medium'
+	String get medium => 'Medium';
+
+	/// en: 'Hard'
+	String get hard => 'Hard';
+}
+
+// Path: learn.quizSession.results.titles
+class Translations$learn$quizSession$results$titles$en {
+	Translations$learn$quizSession$results$titles$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	List<String> get amazing => [
+		'Amazing!',
+		'Unstoppable!',
+		'Masterclass performance!',
+		'Phenomenal work!',
+		'You crushed it!',
+		'Near perfection!',
+		'Brilliant effort!',
+		'Top of the class!',
+		'Outstanding focus!',
+		'Flawless momentum!',
+	];
+	List<String> get wellDone => [
+		'Well done!',
+		'Great job!',
+		'Strong finish!',
+		'Impressive accuracy!',
+		'Solid mastery!',
+		'You really know your stuff!',
+		'Sharp thinking!',
+		'Way to go!',
+		'Keep that momentum alive!',
+		'Very nicely played!',
+	];
+	List<String> get reviewMore => [
+		'Review for some more.',
+		'Good progress, keep going!',
+		'You\'re getting the hang of it!',
+		'Solid foundation—polish the rest!',
+		'More than halfway there!',
+		'Nice effort—a quick review will lock it in!',
+		'Steady progress!',
+		'Almost in the groove!',
+		'Good run—revisit the tricky ones!',
+		'Promising start, keep practicing!',
+	];
+	List<String> get getToWork => [
+		'Let\'s get to work!',
+		'Time to sharpen those concepts!',
+		'Warm-up complete—let\'s build on it!',
+		'Good practice run, now let\'s level up!',
+		'Room to grow—give it another shot!',
+		'Half the battle is showing up!',
+		'Let\'s turn those misses into wins!',
+		'Review the notes and dive back in!',
+		'Every attempt makes it stick!',
+		'Keep pushing—you\'ve got this!',
+	];
+	List<String> get uhOh => [
+		'Uh oh...',
+		'Tough round—time for a quick refresher!',
+		'Don\'t sweat it—review and bounce back!',
+		'Everyone starts somewhere—let\'s study up!',
+		'A tricky set—revisit the material first!',
+		'Rough patch, strong comeback ahead!',
+		'Take a breather and review your notes!',
+		'Shake it off and try again!',
+		'More practice needed—you\'ll get there!',
+		'Let\'s revisit the basics together!',
+	];
+}
+
 // Path: settings.main.data.exportAll
 class Translations$settings$main$data$exportAll$en {
 	Translations$settings$main$data$exportAll$en._(this._root);
@@ -3099,25 +3323,27 @@ extension on Translations {
 			'jobs.transcription.message' => 'Turning scanned documents into readable text.',
 			'learn.main.title' => _root.common.navigation.learn,
 			'learn.main.focusArea.weakestCategory' => ({required Object category, required Object accuracy}) => '${category} • ${accuracy}%',
-			'learn.main.focusArea.missedSummary' => ({required Object count}) => '${count} missed questions ready to review',
-			'learn.main.focusArea.topMissedLabel' => 'Most missed',
-			'learn.main.focusArea.retryMissed' => ({required Object count}) => 'Retry missed (${count})',
-			'learn.main.focusArea.drillTitle' => 'Retry missed questions',
+			'learn.main.focusArea.missedSummary' => ({required Object count}) => '${count} wrong or skipped questions from your latest attempt',
+			'learn.main.focusArea.topMissedLabel' => 'Needs review',
+			'learn.main.focusArea.retryMissed' => ({required Object count}) => 'Review wrong & skipped (${count})',
+			'learn.main.focusArea.drillTitle' => 'Review latest attempt',
 			'learn.main.focusArea.questionProgress' => ({required Object current, required Object total}) => 'Question ${current} of ${total}',
 			'learn.main.focusArea.checkAnswer' => 'Check answer',
 			'learn.main.focusArea.nextQuestion' => 'Next question',
 			'learn.main.focusArea.finishDrill' => 'Finish review',
 			'learn.main.focusArea.drillCompleteTitle' => 'Review complete!',
-			'learn.main.focusArea.drillCompleteSummary' => ({required Object correct, required Object total}) => 'You answered ${correct} of ${total} missed questions correctly.',
+			'learn.main.focusArea.drillCompleteSummary' => ({required Object correct, required Object total}) => 'You answered ${correct} of ${total} wrong or skipped questions correctly. This review is not saved.',
 			'learn.main.focusArea.tryAgain' => 'Practice again',
 			'learn.main.focusArea.title' => 'Focus area',
 			'learn.main.focusArea.uncategorized' => 'Uncategorized',
-			'learn.main.focusArea.weakestCategorySummary' => ({required Object category, required Object accuracy}) => 'Lowest accuracy: ${category} (${accuracy}%)',
-			'learn.main.focusArea.missedCountSummary' => ({required Object count}) => '${count} missed quiz questions ready to review',
-			'learn.main.focusArea.retryMissedAction' => ({required Object count}) => 'Retry Missed (${count})',
+			'learn.main.focusArea.weakestCategorySummary' => ({required Object category, required Object accuracy}) => 'Lowest accuracy: ${category} (${accuracy}%). Practice wrong & skipped questions from your latest attempt (not saved).',
+			'learn.main.focusArea.missedCountSummary' => ({required Object count}) => '${count} wrong or skipped questions from your latest attempt. Practice them again—results aren\'t saved.',
+			'learn.main.focusArea.retryMissedAction' => ({required Object count}) => 'Review Wrong & Skipped (${count})',
+			'learn.main.focusArea.reviewDisclaimer' => 'Practice only — replays wrong and skipped questions from your latest attempt without saving results.',
 			'learn.main.focusArea.practiceProgress' => ({required Object current, required Object total}) => 'Question ${current} of ${total}',
 			'learn.main.focusArea.practiceScore' => ({required Object correct, required Object total}) => '${correct}/${total}',
 			'learn.main.focusArea.nextQuestionAction' => 'Next question',
+			'learn.main.focusArea.dismissAction' => 'Remove focus area',
 			'learn.main.progress.todayGoal' => 'Today\'s Goal',
 			'learn.main.progress.goalCompleted' => 'Daily Goal Reached!',
 			'learn.main.progress.answeredSummary' => ({required Object answered, required Object goal}) => '${answered} of ${goal} questions answered this day',
@@ -3323,6 +3549,88 @@ extension on Translations {
 			'learn.flashcards.complete.message' => 'No more questions for this deck. Would you like to try the quiz now?',
 			'learn.flashcards.complete.tryQuiz' => 'Try Quiz',
 			'learn.flashcards.complete.tryAgain' => 'Try again',
+			'learn.quizSession.title' => 'Quiz',
+			'learn.quizSession.emptyDeck' => 'This deck has no questions yet.',
+			'learn.quizSession.backToDeck' => 'Back to deck',
+			'learn.quizSession.questionCounter' => ({required Object current, required Object total}) => '${current} / ${total}',
+			'learn.quizSession.accuracyChip' => ({required Object correct, required Object answered}) => '${correct}/${answered}',
+			'learn.quizSession.skipAction' => 'Skip',
+			'learn.quizSession.nextAction' => 'Next',
+			'learn.quizSession.yourChoiceBadge' => 'Your choice',
+			'learn.quizSession.resumePrompt.title' => 'Continue your quiz?',
+			'learn.quizSession.resumePrompt.description' => ({required Object answered, required Object total}) => 'You already answered ${answered} of ${total} questions in an unfinished session.',
+			'learn.quizSession.resumePrompt.continueAction' => 'Continue quiz',
+			'learn.quizSession.resumePrompt.resetAction' => 'Start over',
+			'learn.quizSession.retryPrompt.title' => 'Redemption round?',
+			'learn.quizSession.retryPrompt.description' => ({required Object count}) => 'You missed or skipped ${count} questions. Would you like to shuffle and re-answer them now?',
+			'learn.quizSession.retryPrompt.yesAction' => ({required Object count}) => 'Re-answer (${count})',
+			'learn.quizSession.retryPrompt.noAction' => 'See results',
+			'learn.quizSession.results.summaryTitle' => 'Summary',
+			'learn.quizSession.results.performanceStatsTitle' => 'Performance Stats',
+			'learn.quizSession.results.tryAgain' => 'Try again',
+			'learn.quizSession.results.seeStats' => 'See stats',
+			'learn.quizSession.results.accuracyTitle' => 'Accuracy',
+			'learn.quizSession.results.correctLabel' => 'Correct',
+			'learn.quizSession.results.incorrectLabel' => 'Incorrect',
+			'learn.quizSession.results.skippedLabel' => 'Skipped',
+			'learn.quizSession.results.bestStreakLabel' => 'Best streak',
+			'learn.quizSession.results.timeTakenLabel' => 'Time taken',
+			'learn.quizSession.results.byCategoryTitle' => 'By category',
+			'learn.quizSession.results.byDifficultyTitle' => 'By difficulty',
+			'learn.quizSession.results.uncategorized' => 'Uncategorized',
+			'learn.quizSession.results.difficulty.easy' => 'Easy',
+			'learn.quizSession.results.difficulty.medium' => 'Medium',
+			'learn.quizSession.results.difficulty.hard' => 'Hard',
+			'learn.quizSession.results.titles.amazing.0' => 'Amazing!',
+			'learn.quizSession.results.titles.amazing.1' => 'Unstoppable!',
+			'learn.quizSession.results.titles.amazing.2' => 'Masterclass performance!',
+			'learn.quizSession.results.titles.amazing.3' => 'Phenomenal work!',
+			'learn.quizSession.results.titles.amazing.4' => 'You crushed it!',
+			'learn.quizSession.results.titles.amazing.5' => 'Near perfection!',
+			'learn.quizSession.results.titles.amazing.6' => 'Brilliant effort!',
+			'learn.quizSession.results.titles.amazing.7' => 'Top of the class!',
+			'learn.quizSession.results.titles.amazing.8' => 'Outstanding focus!',
+			'learn.quizSession.results.titles.amazing.9' => 'Flawless momentum!',
+			'learn.quizSession.results.titles.wellDone.0' => 'Well done!',
+			'learn.quizSession.results.titles.wellDone.1' => 'Great job!',
+			'learn.quizSession.results.titles.wellDone.2' => 'Strong finish!',
+			'learn.quizSession.results.titles.wellDone.3' => 'Impressive accuracy!',
+			'learn.quizSession.results.titles.wellDone.4' => 'Solid mastery!',
+			'learn.quizSession.results.titles.wellDone.5' => 'You really know your stuff!',
+			'learn.quizSession.results.titles.wellDone.6' => 'Sharp thinking!',
+			'learn.quizSession.results.titles.wellDone.7' => 'Way to go!',
+			'learn.quizSession.results.titles.wellDone.8' => 'Keep that momentum alive!',
+			'learn.quizSession.results.titles.wellDone.9' => 'Very nicely played!',
+			'learn.quizSession.results.titles.reviewMore.0' => 'Review for some more.',
+			'learn.quizSession.results.titles.reviewMore.1' => 'Good progress, keep going!',
+			'learn.quizSession.results.titles.reviewMore.2' => 'You\'re getting the hang of it!',
+			'learn.quizSession.results.titles.reviewMore.3' => 'Solid foundation—polish the rest!',
+			'learn.quizSession.results.titles.reviewMore.4' => 'More than halfway there!',
+			'learn.quizSession.results.titles.reviewMore.5' => 'Nice effort—a quick review will lock it in!',
+			'learn.quizSession.results.titles.reviewMore.6' => 'Steady progress!',
+			'learn.quizSession.results.titles.reviewMore.7' => 'Almost in the groove!',
+			'learn.quizSession.results.titles.reviewMore.8' => 'Good run—revisit the tricky ones!',
+			'learn.quizSession.results.titles.reviewMore.9' => 'Promising start, keep practicing!',
+			'learn.quizSession.results.titles.getToWork.0' => 'Let\'s get to work!',
+			'learn.quizSession.results.titles.getToWork.1' => 'Time to sharpen those concepts!',
+			'learn.quizSession.results.titles.getToWork.2' => 'Warm-up complete—let\'s build on it!',
+			'learn.quizSession.results.titles.getToWork.3' => 'Good practice run, now let\'s level up!',
+			'learn.quizSession.results.titles.getToWork.4' => 'Room to grow—give it another shot!',
+			'learn.quizSession.results.titles.getToWork.5' => 'Half the battle is showing up!',
+			'learn.quizSession.results.titles.getToWork.6' => 'Let\'s turn those misses into wins!',
+			'learn.quizSession.results.titles.getToWork.7' => 'Review the notes and dive back in!',
+			'learn.quizSession.results.titles.getToWork.8' => 'Every attempt makes it stick!',
+			'learn.quizSession.results.titles.getToWork.9' => 'Keep pushing—you\'ve got this!',
+			'learn.quizSession.results.titles.uhOh.0' => 'Uh oh...',
+			'learn.quizSession.results.titles.uhOh.1' => 'Tough round—time for a quick refresher!',
+			'learn.quizSession.results.titles.uhOh.2' => 'Don\'t sweat it—review and bounce back!',
+			'learn.quizSession.results.titles.uhOh.3' => 'Everyone starts somewhere—let\'s study up!',
+			'learn.quizSession.results.titles.uhOh.4' => 'A tricky set—revisit the material first!',
+			'learn.quizSession.results.titles.uhOh.5' => 'Rough patch, strong comeback ahead!',
+			'learn.quizSession.results.titles.uhOh.6' => 'Take a breather and review your notes!',
+			'learn.quizSession.results.titles.uhOh.7' => 'Shake it off and try again!',
+			'learn.quizSession.results.titles.uhOh.8' => 'More practice needed—you\'ll get there!',
+			'learn.quizSession.results.titles.uhOh.9' => 'Let\'s revisit the basics together!',
 			'settings.main.title' => _root.common.navigation.settings,
 			'settings.main.data.section' => 'Data & Backup',
 			'settings.main.data.exportAll.title' => 'Export pages & transcriptions',
@@ -3397,6 +3705,8 @@ extension on Translations {
 			'settings.jobs.title' => 'Background Jobs',
 			'settings.jobs.filters.all' => 'All',
 			'settings.jobs.filters.active' => 'Active',
+			_ => null,
+		} ?? switch (path) {
 			'settings.jobs.filters.failed' => 'Failed',
 			'settings.jobs.filters.completed' => 'Completed',
 			'settings.jobs.types.ocr' => 'Document Transcription',

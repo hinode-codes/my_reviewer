@@ -8,6 +8,7 @@ import 'package:my_reviewer/src/features/learn/controllers/flashcard_session_con
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/screens/deck_detail_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/deck_edit_screen.dart';
@@ -412,7 +413,14 @@ class LearnDeckQuizRouteData extends GoRouteData with $LearnDeckQuizRouteData {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return QuizSessionScreen(deckId: deckId);
+    return ChangeNotifierProvider<QuizSessionController>(
+      create: (_) {
+        final controller = getIt<QuizSessionController>(param1: deckId);
+        unawaited(controller.initialize());
+        return controller;
+      },
+      child: QuizSessionScreen(deckId: deckId),
+    );
   }
 }
 

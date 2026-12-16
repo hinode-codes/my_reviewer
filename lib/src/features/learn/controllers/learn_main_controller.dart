@@ -12,13 +12,22 @@ import 'package:my_reviewer/src/features/learn/repositories/question_srs_reposit
 import 'package:my_reviewer/src/features/learn/repositories/quiz_activity_repository.dart';
 import 'package:my_reviewer/src/features/learn/utils/streak_calculator.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LearnMainController extends ChangeNotifier {
-  LearnMainController({int initialDailyGoal = 10})
-    : _dailyGoal = initialDailyGoal,
-      _deckRepo = getIt<DeckRepository>(),
-      _activityRepo = getIt<QuizActivityRepository>(),
-      _srsRepo = getIt<QuestionSrsRepository>() {
+  LearnMainController({
+    int initialDailyGoal = 10,
+    String? initialDismissedFocusAttemptId,
+    this._onDismissFocusAttempt,
+  }) : _dailyGoal = initialDailyGoal,
+       _dismissedFocusAttemptId = initialDismissedFocusAttemptId,
+       _hasLoadedDismissedId = initialDismissedFocusAttemptId != null,
+       _deckRepo = getIt<DeckRepository>(),
+       _activityRepo = getIt<QuizActivityRepository>(),
+       _srsRepo = getIt<QuestionSrsRepository>() {
+    if (!_hasLoadedDismissedId) {
+      unawaited(_loadDismissedFocusAttempt());
+    }
     _subscribe();
   }
 
@@ -28,16 +37,20 @@ class LearnMainController extends ChangeNotifier {
   static const int _minCategoryAnswersForWeakness = 3;
   static const double _weakCategoryThreshold = 0.80;
   static const String _historyStartDay = '1970-01-01';
+  static const String _dismissedFocusAttemptKey =
+      'learn_dismissed_focus_attempt_id';
 
   final DeckRepository _deckRepo;
   final QuizActivityRepository _activityRepo;
   final QuestionSrsRepository _srsRepo;
+  final ValueChanged<String>? _onDismissFocusAttempt;
 
   StreamSubscription<List<DailyQuizActivity>>? _dailySub;
   StreamSubscription<List<DeckSummary>>? _decksSub;
   StreamSubscription<Map<String, int>>? _dueCountsSub;
   StreamSubscription<List<MostMissedQuestion>>? _missedSub;
   StreamSubscription<List<CategoryPerformance>>? _categoryAccuracySub;
+  StreamSubscription<String?>? _latestAttemptSub;
 
   bool _disposed = false;
   bool _isLoadingDecks = true;
@@ -69,6 +82,54 @@ class LearnMainController extends ChangeNotifier {
 
   CategoryPerformance? _weakestCategory;
   CategoryPerformance? get weakestCategory => _weakestCategory;
+
+  String? _latestCompletedAttemptId;
+  String? _dismissedFocusAttemptId;
+  bool _hasLoadedDismissedId;
+
+  bool get showFocusArea {
+    if (!_hasLoadedDismissedId || _missedQuestions.isEmpty) return false;
+    final latestId = _latestCompletedAttemptId;
+    if (latestId == null) return false;
+    return latestId != _dismissedFocusAttemptId;
+  }
+
+  Future<void> _loadDismissedFocusAttempt() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_disposed) return;
+      _dismissedFocusAttemptId ??= prefs.getString(_dismissedFocusAttemptKey);
+    } on Exception catch (err) {
+      logger.error('Failed loading dismissed focus attempt: $err');
+    } finally {
+      _hasLoadedDismissedId = true;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<void> dismissFocusArea() async {
+    final attemptId =
+        _latestCompletedAttemptId ??
+        await _activityRepo.watchLatestCompletedQuizAttemptId().first;
+    if (attemptId == null || _dismissedFocusAttemptId == attemptId) return;
+
+    _latestCompletedAttemptId ??= attemptId;
+    _dismissedFocusAttemptId = attemptId;
+    _hasLoadedDismissedId = true;
+    if (!_disposed) notifyListeners();
+
+    if (_onDismissFocusAttempt != null) {
+      _onDismissFocusAttempt(attemptId);
+      return;
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_dismissedFocusAttemptKey, attemptId);
+    } on Exception catch (err) {
+      logger.error('Failed saving dismissed focus attempt: $err');
+    }
+  }
 
   void syncDailyGoal(int goal) {
     if (_dailyGoal == goal) return;
@@ -150,6 +211,18 @@ class LearnMainController extends ChangeNotifier {
           logger.error('Failed watching missed questions: $err'),
     );
 
+    _latestAttemptSub = _activityRepo
+        .watchLatestCompletedQuizAttemptId()
+        .listen(
+          (attemptId) {
+            if (_disposed || _latestCompletedAttemptId == attemptId) return;
+            _latestCompletedAttemptId = attemptId;
+            notifyListeners();
+          },
+          onError: (Object err) =>
+              logger.error('Failed watching latest quiz attempt: $err'),
+        );
+
     _categoryAccuracySub = _activityRepo.watchCategoryAccuracy().listen(
       (categories) {
         if (_disposed) return;
@@ -195,6 +268,7 @@ class LearnMainController extends ChangeNotifier {
     unawaited(_decksSub?.cancel());
     unawaited(_dueCountsSub?.cancel());
     unawaited(_missedSub?.cancel());
+    unawaited(_latestAttemptSub?.cancel());
     unawaited(_categoryAccuracySub?.cancel());
     super.dispose();
   }

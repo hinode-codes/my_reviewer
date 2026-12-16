@@ -29,6 +29,9 @@ class FocusAreaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final showFocusArea = context.select<LearnMainController, bool>(
+      (c) => c.showFocusArea,
+    );
     final missedCount = context.select<LearnMainController, int>(
       (c) => c.missedQuestionCount,
     );
@@ -37,7 +40,7 @@ class FocusAreaCard extends StatelessWidget {
           (c) => c.weakestCategory,
         );
 
-    if (missedCount == 0) {
+    if (!showFocusArea || missedCount == 0) {
       return const SizedBox.shrink();
     }
 
@@ -59,6 +62,7 @@ class FocusAreaCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   width: 40,
@@ -72,7 +76,7 @@ class FocusAreaCard extends StatelessWidget {
                     color: colorScheme.onErrorContainer,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,9 +99,21 @@ class FocusAreaCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                IconButton(
+                  tooltip: strings.dismissAction,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => unawaited(
+                    context.read<LearnMainController>().dismissFocusArea(),
+                  ),
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             FilledButton.tonalIcon(
               onPressed: () => unawaited(_handleRetry(context)),
               icon: const Icon(Icons.replay_rounded),

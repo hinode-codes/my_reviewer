@@ -57,10 +57,13 @@ class QuizActivityRepository {
         .map((rows) => [for (final row in rows) row.toDomain()]);
   }
 
-  /// Resolves recently missed question IDs into full composed [QuizQuestion]s
-  /// for a "Retry Missed" session.
+  /// Resolves wrong and skipped question IDs from the latest completed quiz
+  /// attempt into full composed [QuizQuestion]s for an unsaved review session.
   Future<List<QuizQuestion>> getMissedQuestions({int limit = 20}) async {
     final ids = await _activityDao.getMissedQuestionIds(limit: limit);
     return _questionRepository.getByIds(ids);
   }
+
+  Stream<String?> watchLatestCompletedQuizAttemptId() =>
+      _activityDao.watchLatestCompletedQuizAttemptId();
 }

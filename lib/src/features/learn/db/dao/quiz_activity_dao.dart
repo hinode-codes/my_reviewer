@@ -51,6 +51,29 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
             const Constant<int>(QuizDbConstants.secondsPerMinute),
   ).date;
 
+  static const _missedOutcomes = [
+    AnswerOutcome.incorrect,
+    AnswerOutcome.skipped,
+  ];
+
+  Expression<bool> get _isMissedOutcome =>
+      attemptAnswersDbModel.outcome.isInValues(_missedOutcomes);
+
+  Expression<String> get _latestCompletedQuizAttemptId =>
+      subqueryExpression<String>(
+        selectOnly(attemptsDbModel)
+          ..addColumns([attemptsDbModel.id])
+          ..where(
+            _isQuizAttempt &
+                attemptsDbModel.status.equalsValue(AttemptStatus.completed),
+          )
+          ..orderBy([
+            OrderingTerm.desc(attemptsDbModel.finishedAt),
+            OrderingTerm.desc(attemptsDbModel.startedAt),
+          ])
+          ..limit(1),
+      );
+
   JoinedSelectStatement<HasResultSet, dynamic> _answersWithAttempts() =>
       selectOnly(attemptAnswersDbModel).join([
         innerJoin(
@@ -285,6 +308,7 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
 
   Stream<List<MissedQuestion>> watchMostMissed({required int limit}) {
     final misses = attemptAnswersDbModel.id.count();
+    final answeredOrder = attemptAnswersDbModel.answeredAt.min();
 
     final query =
         selectOnly(attemptAnswersDbModel).join([
@@ -299,15 +323,18 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
               useColumns: false,
             ),
           ])
-          ..addColumns([questionsDbModel.id, questionsDbModel.prompt, misses])
+          ..addColumns([
+            questionsDbModel.id,
+            questionsDbModel.prompt,
+            misses,
+            answeredOrder,
+          ])
           ..where(
-            _isQuizAttempt &
-                attemptAnswersDbModel.outcome.equalsValue(
-                  AnswerOutcome.incorrect,
-                ),
+            attemptsDbModel.id.equalsExp(_latestCompletedQuizAttemptId) &
+                _isMissedOutcome,
           )
           ..groupBy([questionsDbModel.id])
-          ..orderBy([OrderingTerm.desc(misses)])
+          ..orderBy([OrderingTerm.asc(answeredOrder)])
           ..limit(limit);
 
     return query
@@ -321,11 +348,10 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
-  /// Quiz questions ever answered wrongly, most recent miss first: the input
-  /// for "retry missed". A question missed once and since answered correctly
-  /// still appears; refine when mastery tracking exists.
+  /// Wrong and skipped quiz questions from the latest completed quiz attempt,
+  /// ordered as answered in that attempt.
   Future<List<String>> getMissedQuestionIds({required int limit}) {
-    final lastMiss = attemptAnswersDbModel.answeredAt.max();
+    final answeredOrder = attemptAnswersDbModel.answeredAt.min();
 
     final query =
         selectOnly(attemptAnswersDbModel).join([
@@ -335,20 +361,35 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
               useColumns: false,
             ),
           ])
-          ..addColumns([attemptAnswersDbModel.questionId, lastMiss])
+          ..addColumns([attemptAnswersDbModel.questionId, answeredOrder])
           ..where(
-            _isQuizAttempt &
-                attemptAnswersDbModel.outcome.equalsValue(
-                  AnswerOutcome.incorrect,
-                ) &
+            attemptsDbModel.id.equalsExp(_latestCompletedQuizAttemptId) &
+                _isMissedOutcome &
                 attemptAnswersDbModel.questionId.isNotNull(),
           )
           ..groupBy([attemptAnswersDbModel.questionId])
-          ..orderBy([OrderingTerm.desc(lastMiss)])
+          ..orderBy([OrderingTerm.asc(answeredOrder)])
           ..limit(limit);
 
     return query
         .map((row) => row.read(attemptAnswersDbModel.questionId)!)
         .get();
+  }
+
+  Stream<String?> watchLatestCompletedQuizAttemptId() {
+    final query = selectOnly(attemptsDbModel)
+      ..addColumns([attemptsDbModel.id])
+      ..where(
+        _isQuizAttempt &
+            attemptsDbModel.status.equalsValue(AttemptStatus.completed),
+      )
+      ..orderBy([
+        OrderingTerm.desc(attemptsDbModel.finishedAt),
+        OrderingTerm.desc(attemptsDbModel.startedAt),
+        OrderingTerm.desc(attemptsDbModel.id),
+      ])
+      ..limit(1);
+
+    return query.map((row) => row.read(attemptsDbModel.id)).watchSingleOrNull();
   }
 }

@@ -28,6 +28,22 @@ class QuizAttemptDao extends DatabaseAccessor<AppDatabase>
         .getSingleOrNull();
   }
 
+  Future<void> upsertAnswer(AttemptAnswersDbModelCompanion entry) =>
+      into(attemptAnswersDbModel).insert(
+        entry,
+        onConflict: DoUpdate(
+          (_) => AttemptAnswersDbModelCompanion(
+            selectedOptionId: entry.selectedOptionId,
+            outcome: entry.outcome,
+            timeMs: entry.timeMs,
+            answeredAt: entry.answeredAt,
+          ),
+          target: [
+            attemptAnswersDbModel.attemptId,
+            attemptAnswersDbModel.questionId,
+          ],
+        ),
+      );
   Future<void> recordAnswer(AttemptAnswersDbModelCompanion entry) =>
       into(attemptAnswersDbModel).insert(entry);
 

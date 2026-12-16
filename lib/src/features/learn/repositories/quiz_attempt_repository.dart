@@ -132,6 +132,40 @@ class QuizAttemptRepository {
     );
   }
 
+  Future<AttemptAnswer> upsertAnswer({
+    required String attemptId,
+    required String questionId,
+    String? selectedOptionId,
+    required AnswerOutcome outcome,
+    int timeMs = 0,
+    DateTime? answeredAt,
+  }) async {
+    final id = generateId();
+    final timestamp = answeredAt ?? DateTime.now();
+
+    await _attemptDao.upsertAnswer(
+      AttemptAnswersDbModelCompanion.insert(
+        id: Value(id),
+        attemptId: attemptId,
+        questionId: Value(questionId),
+        selectedOptionId: Value(selectedOptionId),
+        outcome: outcome,
+        timeMs: Value(timeMs),
+        answeredAt: timestamp,
+      ),
+    );
+
+    return AttemptAnswer(
+      id: id,
+      attemptId: attemptId,
+      questionId: questionId,
+      selectedOptionId: selectedOptionId,
+      outcome: outcome,
+      timeMs: timeMs,
+      answeredAt: timestamp,
+    );
+  }
+
   Future<List<AttemptAnswer>> getAnswers(String attemptId) async {
     final rows = await _attemptDao.getAnswers(attemptId);
     return [for (final row in rows) row.toDomain()];

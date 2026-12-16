@@ -3,25 +3,27 @@
     "title": "@:common.navigation.learn",
     "focusArea": {
       "weakestCategory": "{category} • {accuracy}%",
-      "missedSummary": "{count} missed questions ready to review",
-      "topMissedLabel": "Most missed",
-      "retryMissed": "Retry missed ({count})",
-      "drillTitle": "Retry missed questions",
+      "missedSummary": "{count} wrong or skipped questions from your latest attempt",
+      "topMissedLabel": "Needs review",
+      "retryMissed": "Review wrong & skipped ({count})",
+      "drillTitle": "Review latest attempt",
       "questionProgress": "Question {current} of {total}",
       "checkAnswer": "Check answer",
       "nextQuestion": "Next question",
       "finishDrill": "Finish review",
       "drillCompleteTitle": "Review complete!",
-      "drillCompleteSummary": "You answered {correct} of {total} missed questions correctly.",
+      "drillCompleteSummary": "You answered {correct} of {total} wrong or skipped questions correctly. This review is not saved.",
       "tryAgain": "Practice again",
       "title": "Focus area",
       "uncategorized": "Uncategorized",
-      "weakestCategorySummary": "Lowest accuracy: {category} ({accuracy}%)",
-      "missedCountSummary": "{count} missed quiz questions ready to review",
-      "retryMissedAction": "Retry Missed ({count})",
+      "weakestCategorySummary": "Lowest accuracy: {category} ({accuracy}%). Practice wrong & skipped questions from your latest attempt (not saved).",
+      "missedCountSummary": "{count} wrong or skipped questions from your latest attempt. Practice them again—results aren't saved.",
+      "retryMissedAction": "Review Wrong & Skipped ({count})",
+      "reviewDisclaimer": "Practice only — replays wrong and skipped questions from your latest attempt without saving results.",
       "practiceProgress": "Question {current} of {total}",
       "practiceScore": "{correct}/{total}",
-      "nextQuestionAction": "Next question"
+      "nextQuestionAction": "Next question",
+      "dismissAction": "Remove focus area"
     },
     "progress": {
       "todayGoal": "Today's Goal",
@@ -365,6 +367,110 @@
       "message": "No more questions for this deck. Would you like to try the quiz now?",
       "tryQuiz": "Try Quiz",
       "tryAgain": "Try again"
+    }
+  },
+  "quizSession": {
+    "title": "Quiz",
+    "emptyDeck": "This deck has no questions yet.",
+    "backToDeck": "Back to deck",
+    "questionCounter": "{current} / {total}",
+    "accuracyChip": "{correct}/{answered}",
+    "skipAction": "Skip",
+    "nextAction": "Next",
+    "yourChoiceBadge": "Your choice",
+    "resumePrompt": {
+      "title": "Continue your quiz?",
+      "description": "You already answered {answered} of {total} questions in an unfinished session.",
+      "continueAction": "Continue quiz",
+      "resetAction": "Start over"
+    },
+    "retryPrompt": {
+      "title": "Redemption round?",
+      "description": "You missed or skipped {count} questions. Would you like to shuffle and re-answer them now?",
+      "yesAction": "Re-answer ({count})",
+      "noAction": "See results"
+    },
+    "results": {
+      "summaryTitle": "Summary",
+      "performanceStatsTitle": "Performance Stats",
+      "tryAgain": "Try again",
+      "seeStats": "See stats",
+      "accuracyTitle": "Accuracy",
+      "correctLabel": "Correct",
+      "incorrectLabel": "Incorrect",
+      "skippedLabel": "Skipped",
+      "bestStreakLabel": "Best streak",
+      "timeTakenLabel": "Time taken",
+      "byCategoryTitle": "By category",
+      "byDifficultyTitle": "By difficulty",
+      "uncategorized": "Uncategorized",
+      "difficulty": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "titles": {
+        "amazing": [
+          "Amazing!",
+          "Unstoppable!",
+          "Masterclass performance!",
+          "Phenomenal work!",
+          "You crushed it!",
+          "Near perfection!",
+          "Brilliant effort!",
+          "Top of the class!",
+          "Outstanding focus!",
+          "Flawless momentum!"
+        ],
+        "wellDone": [
+          "Well done!",
+          "Great job!",
+          "Strong finish!",
+          "Impressive accuracy!",
+          "Solid mastery!",
+          "You really know your stuff!",
+          "Sharp thinking!",
+          "Way to go!",
+          "Keep that momentum alive!",
+          "Very nicely played!"
+        ],
+        "reviewMore": [
+          "Review for some more.",
+          "Good progress, keep going!",
+          "You're getting the hang of it!",
+          "Solid foundation—polish the rest!",
+          "More than halfway there!",
+          "Nice effort—a quick review will lock it in!",
+          "Steady progress!",
+          "Almost in the groove!",
+          "Good run—revisit the tricky ones!",
+          "Promising start, keep practicing!"
+        ],
+        "getToWork": [
+          "Let's get to work!",
+          "Time to sharpen those concepts!",
+          "Warm-up complete—let's build on it!",
+          "Good practice run, now let's level up!",
+          "Room to grow—give it another shot!",
+          "Half the battle is showing up!",
+          "Let's turn those misses into wins!",
+          "Review the notes and dive back in!",
+          "Every attempt makes it stick!",
+          "Keep pushing—you've got this!"
+        ],
+        "uhOh": [
+          "Uh oh...",
+          "Tough round—time for a quick refresher!",
+          "Don't sweat it—review and bounce back!",
+          "Everyone starts somewhere—let's study up!",
+          "A tricky set—revisit the material first!",
+          "Rough patch, strong comeback ahead!",
+          "Take a breather and review your notes!",
+          "Shake it off and try again!",
+          "More practice needed—you'll get there!",
+          "Let's revisit the basics together!"
+        ]
+      }
     }
   }
 }
