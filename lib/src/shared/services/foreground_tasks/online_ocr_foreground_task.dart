@@ -28,10 +28,12 @@ void startOcrForegroundTask() {
 
 class OcrForegroundTask extends TaskHandler {
   bool _isProcessing = false;
+  bool _hasActiveJob = false;
   int _current = 0;
   int _total = 0;
   int _completed = 0;
   JobType? _activeJobType;
+  String? _activeQuizProgress;
 
   GeminiOcrEngine? _engine;
   OcrJobRunner? _runner;
@@ -129,12 +131,21 @@ class OcrForegroundTask extends TaskHandler {
     await countSub?.cancel();
   }
 
-  Future<void> _onQueuedCountChanged(int count) async {
-    _total = _current + count;
-    if (_activeJobType == JobType.quizGeneration) {
-      return;
+  Future<void> _onQueuedCountChanged(int activeAndQueuedCount) async {
+    _total = _completed + activeAndQueuedCount;
+
+    switch (_activeJobType) {
+      case JobType.ocr:
+        await _updateNotification(text: "Transcribing $_current / $_total");
+      case JobType.quizGeneration:
+        final progress = _activeQuizProgress;
+        final suffix = progress == null ? "" : " ($progress)";
+        await _updateNotification(
+          text: "Generating quiz $_current / $_total$suffix...",
+        );
+      case null:
+        break;
     }
-    await _updateNotification(text: "Transcribing $_current / $_total");
   }
 
   Future<void> _processNext() async {
@@ -159,7 +170,9 @@ class OcrForegroundTask extends TaskHandler {
     }
 
     if (job == null) {
+      _hasActiveJob = false;
       _activeJobType = null;
+      _activeQuizProgress = null;
       await _scheduleWakeOrStop();
       _isProcessing = false;
       return;
@@ -167,11 +180,15 @@ class OcrForegroundTask extends TaskHandler {
 
     _wakeTimer?.cancel();
     _wakeTimer = null;
+    _hasActiveJob = true;
     _current = _completed + 1;
+    if (_total < _current) {
+      _total = _current;
+    }
     _activeJobType = job.type;
+    _activeQuizProgress = null;
 
     try {
-      // <-- Dispatch by job type here:
       final succeeded = switch (job.type) {
         JobType.ocr => await runner.run(
           job,
@@ -189,9 +206,13 @@ class OcrForegroundTask extends TaskHandler {
         ),
         JobType.quizGeneration => await quizRunner.run(
           job,
-          onProgress: (payload, count) => _updateNotification(
-            text: "Generating questions ($count / ${payload.questionCount})...",
-          ),
+          onProgress: (payload, count) {
+            _activeQuizProgress = "$count / ${payload.questionCount}";
+            return _updateNotification(
+              text:
+                  "Generating quiz $_current / $_total ($_activeQuizProgress)...",
+            );
+          },
           onJobSucceeded: (result) => _updateNotification(
             text:
                 "Generated ${result.questionsCreated + result.questionsDeduplicated} questions",
@@ -205,7 +226,9 @@ class OcrForegroundTask extends TaskHandler {
         _completed += 1;
       }
     } finally {
+      _hasActiveJob = false;
       _activeJobType = null;
+      _activeQuizProgress = null;
       _isProcessing = false;
       unawaited(_processNext());
     }

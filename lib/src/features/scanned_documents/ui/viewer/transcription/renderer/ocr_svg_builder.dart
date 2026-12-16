@@ -376,7 +376,7 @@ class OcrSvgBuilder {
         final maxLocalDelta = isLeftToRightWideHop
             ? medianH * 1.35
             : minDx >= 60.0
-            ? medianH * 0.78
+            ? medianH * 1.15
             : medianH * 0.45;
         final localDelta = (cand.centerY - nearest.centerY).abs();
 

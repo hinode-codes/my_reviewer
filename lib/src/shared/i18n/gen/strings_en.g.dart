@@ -98,6 +98,9 @@ class Translations$learn$en {
 
 	// Translations
 	late final Translations$learn$main$en main = Translations$learn$main$en._(_root);
+	late final Translations$learn$deckDetail$en deckDetail = Translations$learn$deckDetail$en._(_root);
+	late final Translations$learn$generate$en generate = Translations$learn$generate$en._(_root);
+	late final Translations$learn$sourcePicker$en sourcePicker = Translations$learn$sourcePicker$en._(_root);
 }
 
 // Path: settings
@@ -108,6 +111,7 @@ class Translations$settings$en {
 
 	// Translations
 	late final Translations$settings$main$en main = Translations$settings$main$en._(_root);
+	late final Translations$settings$jobs$en jobs = Translations$settings$jobs$en._(_root);
 }
 
 // Path: common.navigation
@@ -333,6 +337,83 @@ class Translations$learn$main$en {
 
 	/// en: 'Learn'
 	String get title => _root.common.navigation.learn;
+
+	late final Translations$learn$main$progress$en progress = Translations$learn$main$progress$en._(_root);
+	late final Translations$learn$main$decks$en decks = Translations$learn$main$decks$en._(_root);
+	late final Translations$learn$main$empty$en empty = Translations$learn$main$empty$en._(_root);
+}
+
+// Path: learn.deckDetail
+class Translations$learn$deckDetail$en {
+	Translations$learn$deckDetail$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$learn$deckDetail$cover$en cover = Translations$learn$deckDetail$cover$en._(_root);
+	late final Translations$learn$deckDetail$modes$en modes = Translations$learn$deckDetail$modes$en._(_root);
+}
+
+// Path: learn.generate
+class Translations$learn$generate$en {
+	Translations$learn$generate$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Create Deck'
+	String get title => 'Create Deck';
+
+	/// en: 'Deck generation has been queued'
+	String get queued => 'Deck generation has been queued';
+
+	/// en: 'Deck name (optional)'
+	String get deckName => 'Deck name (optional)';
+
+	/// en: 'e.g., Biology Chapter 4, Chemical Preparations...'
+	String get deckNameHint => 'e.g., Biology Chapter 4, Chemical Preparations...';
+
+	late final Translations$learn$generate$source$en source = Translations$learn$generate$source$en._(_root);
+
+	/// en: '(one) {1 question} (other) {{n} questions}'
+	String questionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 question',
+		other: '${n} questions',
+	);
+
+	/// en: 'Change this in Settings.'
+	String get questionCountHint => 'Change this in Settings.';
+
+	late final Translations$learn$generate$kinds$en kinds = Translations$learn$generate$kinds$en._(_root);
+	late final Translations$learn$generate$difficulty$en difficulty = Translations$learn$generate$difficulty$en._(_root);
+	late final Translations$learn$generate$instructions$en instructions = Translations$learn$generate$instructions$en._(_root);
+	late final Translations$learn$generate$actions$en actions = Translations$learn$generate$actions$en._(_root);
+	late final Translations$learn$generate$errors$en errors = Translations$learn$generate$errors$en._(_root);
+}
+
+// Path: learn.sourcePicker
+class Translations$learn$sourcePicker$en {
+	Translations$learn$sourcePicker$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Create Deck'
+	String get title => 'Create Deck';
+
+	late final Translations$learn$sourcePicker$modes$en modes = Translations$learn$sourcePicker$modes$en._(_root);
+	late final Translations$learn$sourcePicker$tabs$en tabs = Translations$learn$sourcePicker$tabs$en._(_root);
+
+	/// en: '{pages} pages · {transcribed} transcribed'
+	String groupMeta({required Object pages, required Object transcribed}) => '${pages} pages · ${transcribed} transcribed';
+
+	late final Translations$learn$sourcePicker$actions$en actions = Translations$learn$sourcePicker$actions$en._(_root);
+	late final Translations$learn$sourcePicker$notesInput$en notesInput = Translations$learn$sourcePicker$notesInput$en._(_root);
+	late final Translations$learn$sourcePicker$importSection$en importSection = Translations$learn$sourcePicker$importSection$en._(_root);
+	late final Translations$learn$sourcePicker$empty$en empty = Translations$learn$sourcePicker$empty$en._(_root);
+	late final Translations$learn$sourcePicker$errors$en errors = Translations$learn$sourcePicker$errors$en._(_root);
 }
 
 // Path: settings.main
@@ -346,8 +427,34 @@ class Translations$settings$main$en {
 	/// en: 'Settings'
 	String get title => _root.common.navigation.settings;
 
+	late final Translations$settings$main$data$en data = Translations$settings$main$data$en._(_root);
 	late final Translations$settings$main$model$en model = Translations$settings$main$model$en._(_root);
 	late final Translations$settings$main$autoTranscribe$en autoTranscribe = Translations$settings$main$autoTranscribe$en._(_root);
+	late final Translations$settings$main$learn$en learn = Translations$settings$main$learn$en._(_root);
+	late final Translations$settings$main$jobs$en jobs = Translations$settings$main$jobs$en._(_root);
+}
+
+// Path: settings.jobs
+class Translations$settings$jobs$en {
+	Translations$settings$jobs$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Background Jobs'
+	String get title => 'Background Jobs';
+
+	late final Translations$settings$jobs$filters$en filters = Translations$settings$jobs$filters$en._(_root);
+	late final Translations$settings$jobs$types$en types = Translations$settings$jobs$types$en._(_root);
+	late final Translations$settings$jobs$status$en status = Translations$settings$jobs$status$en._(_root);
+
+	/// en: '{created} questions created'
+	String quizSucceeded({required Object created}) => '${created} questions created';
+
+	late final Translations$settings$jobs$actions$en actions = Translations$settings$jobs$actions$en._(_root);
+	late final Translations$settings$jobs$details$en details = Translations$settings$jobs$details$en._(_root);
+	late final Translations$settings$jobs$empty$en empty = Translations$settings$jobs$empty$en._(_root);
 }
 
 // Path: common.export.actions
@@ -800,6 +907,400 @@ class Translations$docs$transcription$stats$en {
 	String transcribeTime({required int seconds}) => 'Transcribed in ${seconds}s';
 }
 
+// Path: learn.main.progress
+class Translations$learn$main$progress$en {
+	Translations$learn$main$progress$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Today's Goal'
+	String get todayGoal => 'Today\'s Goal';
+
+	/// en: 'Daily Goal Reached!'
+	String get goalCompleted => 'Daily Goal Reached!';
+
+	/// en: '{answered} of {goal} questions answered today'
+	String answeredSummary({required Object answered, required Object goal}) => '${answered} of ${goal} questions answered today';
+
+	List<String> get weekdays => [
+		'Mon',
+		'Tue',
+		'Wed',
+		'Thu',
+		'Fri',
+		'Sat',
+		'Sun',
+	];
+}
+
+// Path: learn.main.decks
+class Translations$learn$main$decks$en {
+	Translations$learn$main$decks$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {1 Deck} (other) {{n} Decks}'
+	String sectionTitle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 Deck',
+		other: '${n} Decks',
+	);
+
+	/// en: '(one) {1 question} (other) {{n} questions}'
+	String questionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 question',
+		other: '${n} questions',
+	);
+
+	late final Translations$learn$main$decks$actions$en actions = Translations$learn$main$decks$actions$en._(_root);
+	late final Translations$learn$main$decks$deleteDialog$en deleteDialog = Translations$learn$main$decks$deleteDialog$en._(_root);
+}
+
+// Path: learn.main.empty
+class Translations$learn$main$empty$en {
+	Translations$learn$main$empty$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'No decks yet'
+	String get title => 'No decks yet';
+
+	/// en: 'Generate a quiz from your scanned documents or import a JSON deck to start practicing.'
+	String get subtitle => 'Generate a quiz from your scanned documents or import a JSON deck to start practicing.';
+
+	/// en: 'Create Deck'
+	String get cta => 'Create Deck';
+}
+
+// Path: learn.deckDetail.cover
+class Translations$learn$deckDetail$cover$en {
+	Translations$learn$deckDetail$cover$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Choose icon'
+	String get chooseIcon => 'Choose icon';
+
+	/// en: 'Choose image'
+	String get chooseImage => 'Choose image';
+
+	/// en: 'Reset to default'
+	String get removeImage => 'Reset to default';
+
+	/// en: 'Choose Icon'
+	String get iconPickerTitle => 'Choose Icon';
+
+	/// en: 'Search icons...'
+	String get searchIconsHint => 'Search icons...';
+
+	/// en: 'No matching icons'
+	String get noIconsFound => 'No matching icons';
+
+	late final Translations$learn$deckDetail$cover$categories$en categories = Translations$learn$deckDetail$cover$categories$en._(_root);
+}
+
+// Path: learn.deckDetail.modes
+class Translations$learn$deckDetail$modes$en {
+	Translations$learn$deckDetail$modes$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$learn$deckDetail$modes$quiz$en quiz = Translations$learn$deckDetail$modes$quiz$en._(_root);
+	late final Translations$learn$deckDetail$modes$flashcards$en flashcards = Translations$learn$deckDetail$modes$flashcards$en._(_root);
+}
+
+// Path: learn.generate.source
+class Translations$learn$generate$source$en {
+	Translations$learn$generate$source$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {1 page selected} (other) {{n} pages selected}'
+	String pages({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 page selected',
+		other: '${n} pages selected',
+	);
+
+	/// en: '(one) {1 page has no transcription yet (will read from image)} (other) {{n} pages have no transcription yet (will read from images)}'
+	String untranscribed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 page has no transcription yet (will read from image)',
+		other: '${n} pages have no transcription yet (will read from images)',
+	);
+}
+
+// Path: learn.generate.kinds
+class Translations$learn$generate$kinds$en {
+	Translations$learn$generate$kinds$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Question types'
+	String get label => 'Question types';
+
+	/// en: 'Multiple choice'
+	String get multipleChoice => 'Multiple choice';
+
+	/// en: 'True / False'
+	String get trueFalse => 'True / False';
+}
+
+// Path: learn.generate.difficulty
+class Translations$learn$generate$difficulty$en {
+	Translations$learn$generate$difficulty$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Difficulty'
+	String get label => 'Difficulty';
+
+	/// en: 'Any difficulty'
+	String get any => 'Any difficulty';
+
+	/// en: 'Easy'
+	String get easy => 'Easy';
+
+	/// en: 'Medium'
+	String get medium => 'Medium';
+
+	/// en: 'Hard'
+	String get hard => 'Hard';
+}
+
+// Path: learn.generate.instructions
+class Translations$learn$generate$instructions$en {
+	Translations$learn$generate$instructions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Custom instructions (optional)'
+	String get label => 'Custom instructions (optional)';
+
+	/// en: 'e.g., Focus on definitions, formulas, or key concepts...'
+	String get hint => 'e.g., Focus on definitions, formulas, or key concepts...';
+}
+
+// Path: learn.generate.actions
+class Translations$learn$generate$actions$en {
+	Translations$learn$generate$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Create Deck'
+	String get generate => 'Create Deck';
+}
+
+// Path: learn.generate.errors
+class Translations$learn$generate$errors$en {
+	Translations$learn$generate$errors$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Could not queue deck generation. Please try again.'
+	String get queue => 'Could not queue deck generation. Please try again.';
+}
+
+// Path: learn.sourcePicker.modes
+class Translations$learn$sourcePicker$modes$en {
+	Translations$learn$sourcePicker$modes$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Generate'
+	String get generate => 'Generate';
+
+	/// en: 'Import'
+	String get importJson => 'Import';
+}
+
+// Path: learn.sourcePicker.tabs
+class Translations$learn$sourcePicker$tabs$en {
+	Translations$learn$sourcePicker$tabs$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Documents'
+	String get documents => 'Documents';
+
+	/// en: 'Notes'
+	String get notes => 'Notes';
+}
+
+// Path: learn.sourcePicker.actions
+class Translations$learn$sourcePicker$actions$en {
+	Translations$learn$sourcePicker$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Select specific pages'
+	String get pickPages => 'Select specific pages';
+
+	/// en: '(one) {Continue with 1 page} (other) {Continue with {n} pages}'
+	String continueWithPages({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Continue with 1 page',
+		other: 'Continue with ${n} pages',
+	);
+
+	/// en: 'Continue'
+	String get continueNext => 'Continue';
+
+	/// en: 'Import'
+	String get importDeck => 'Import';
+}
+
+// Path: learn.sourcePicker.notesInput
+class Translations$learn$sourcePicker$notesInput$en {
+	Translations$learn$sourcePicker$notesInput$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Study notes'
+	String get label => 'Study notes';
+
+	/// en: 'Paste or type notes to generate questions from...'
+	String get hint => 'Paste or type notes to generate questions from...';
+}
+
+// Path: learn.sourcePicker.importSection
+class Translations$learn$sourcePicker$importSection$en {
+	Translations$learn$sourcePicker$importSection$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Choose .json file'
+	String get chooseFile => 'Choose .json file';
+
+	/// en: 'Remove file'
+	String get removeFile => 'Remove file';
+
+	/// en: 'OR'
+	String get orDivider => 'OR';
+
+	/// en: 'Could not read file as UTF-8 JSON.'
+	String get invalidFileEncoding => 'Could not read file as UTF-8 JSON.';
+
+	/// en: 'Quiz JSON'
+	String get label => 'Quiz JSON';
+
+	/// en: 'Paste exported deck JSON or a list of questions...'
+	String get hint => 'Paste exported deck JSON or a list of questions...';
+
+	/// en: 'Paste'
+	String get pasteFromClipboard => 'Paste';
+
+	/// en: 'Clear'
+	String get clear => 'Clear';
+
+	/// en: 'Clipboard is empty.'
+	String get clipboardEmpty => 'Clipboard is empty.';
+
+	/// en: 'Deck name (optional)'
+	String get deckNameLabel => 'Deck name (optional)';
+
+	/// en: 'Imported Deck'
+	String get defaultDeckName => 'Imported Deck';
+
+	/// en: '(one) {1 validation error} (other) {{n} validation errors}'
+	String invalidJson({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 validation error',
+		other: '${n} validation errors',
+	);
+
+	/// en: '(one) {1 deck} (other) {{n} decks}'
+	String previewDecks({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 deck',
+		other: '${n} decks',
+	);
+
+	/// en: '(one) {1 question} (other) {{n} questions}'
+	String previewQuestions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 question',
+		other: '${n} questions',
+	);
+
+	/// en: '(one) {Imported 1 deck ({questions} questions)} (other) {Imported {n} decks ({questions} questions)}'
+	String importedDecks({required num n, required Object questions}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Imported 1 deck (${questions} questions)',
+		other: 'Imported ${n} decks (${questions} questions)',
+	);
+
+	/// en: '(one) {Imported 1 question} (other) {Imported {n} questions}'
+	String importedQuestions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Imported 1 question',
+		other: 'Imported ${n} questions',
+	);
+}
+
+// Path: learn.sourcePicker.empty
+class Translations$learn$sourcePicker$empty$en {
+	Translations$learn$sourcePicker$empty$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'No scanned documents yet'
+	String get title => 'No scanned documents yet';
+
+	/// en: 'Scan documents first, or switch to Notes to paste study material.'
+	String get subtitle => 'Scan documents first, or switch to Notes to paste study material.';
+}
+
+// Path: learn.sourcePicker.errors
+class Translations$learn$sourcePicker$errors$en {
+	Translations$learn$sourcePicker$errors$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Could not load your scanned documents.'
+	String get loadFailed => 'Could not load your scanned documents.';
+}
+
+// Path: settings.main.data
+class Translations$settings$main$data$en {
+	Translations$settings$main$data$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Data & Backup'
+	String get section => 'Data & Backup';
+
+	late final Translations$settings$main$data$exportAll$en exportAll = Translations$settings$main$data$exportAll$en._(_root);
+}
+
 // Path: settings.main.model
 class Translations$settings$main$model$en {
 	Translations$settings$main$model$en._(this._root);
@@ -835,6 +1336,186 @@ class Translations$settings$main$autoTranscribe$en {
 
 	/// en: 'Start transcribing as soon as a scan is saved'
 	String get description => 'Start transcribing as soon as a scan is saved';
+}
+
+// Path: settings.main.learn
+class Translations$settings$main$learn$en {
+	Translations$settings$main$learn$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Learn'
+	String get section => 'Learn';
+
+	late final Translations$settings$main$learn$dailyGoal$en dailyGoal = Translations$settings$main$learn$dailyGoal$en._(_root);
+	late final Translations$settings$main$learn$quizQuestionCount$en quizQuestionCount = Translations$settings$main$learn$quizQuestionCount$en._(_root);
+}
+
+// Path: settings.main.jobs
+class Translations$settings$main$jobs$en {
+	Translations$settings$main$jobs$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Background Jobs'
+	String get section => 'Background Jobs';
+
+	/// en: 'Jobs & Queue'
+	String get title => 'Jobs & Queue';
+
+	/// en: 'Monitor active tasks, inspect errors, and retry failed jobs'
+	String get description => 'Monitor active tasks, inspect errors, and retry failed jobs';
+}
+
+// Path: settings.jobs.filters
+class Translations$settings$jobs$filters$en {
+	Translations$settings$jobs$filters$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'All'
+	String get all => 'All';
+
+	/// en: 'Active'
+	String get active => 'Active';
+
+	/// en: 'Failed'
+	String get failed => 'Failed';
+
+	/// en: 'Completed'
+	String get completed => 'Completed';
+}
+
+// Path: settings.jobs.types
+class Translations$settings$jobs$types$en {
+	Translations$settings$jobs$types$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Document Transcription'
+	String get ocr => 'Document Transcription';
+
+	/// en: 'Quiz Generation'
+	String get quizGeneration => 'Quiz Generation';
+}
+
+// Path: settings.jobs.status
+class Translations$settings$jobs$status$en {
+	Translations$settings$jobs$status$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Waiting in queue'
+	String get queued => 'Waiting in queue';
+
+	/// en: 'Retrying (attempt {attempt} of {max})'
+	String retrying({required Object attempt, required Object max}) => 'Retrying (attempt ${attempt} of ${max})';
+
+	/// en: 'Running'
+	String get running => 'Running';
+
+	/// en: 'Completed'
+	String get succeeded => 'Completed';
+
+	/// en: 'Failed'
+	String get dead => 'Failed';
+
+	/// en: 'Cancelled'
+	String get cancelled => 'Cancelled';
+}
+
+// Path: settings.jobs.actions
+class Translations$settings$jobs$actions$en {
+	Translations$settings$jobs$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
+
+	/// en: 'Retry'
+	String get retry => 'Retry';
+
+	/// en: 'Remove'
+	String get remove => 'Remove';
+
+	/// en: 'Clear finished'
+	String get clearFinished => 'Clear finished';
+
+	/// en: 'Copy error'
+	String get copyError => 'Copy error';
+
+	/// en: 'Error copied to clipboard'
+	String get copiedError => 'Error copied to clipboard';
+
+	/// en: 'Show details'
+	String get showDetails => 'Show details';
+
+	/// en: 'Hide details'
+	String get hideDetails => 'Hide details';
+}
+
+// Path: settings.jobs.details
+class Translations$settings$jobs$details$en {
+	Translations$settings$jobs$details$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Error'
+	String get errorLabel => 'Error';
+
+	/// en: 'Job ID'
+	String get jobId => 'Job ID';
+
+	/// en: 'Type'
+	String get type => 'Type';
+
+	/// en: 'Attempts'
+	String get attempts => 'Attempts';
+
+	/// en: 'Created'
+	String get createdAt => 'Created';
+
+	/// en: 'Updated'
+	String get updatedAt => 'Updated';
+
+	/// en: 'Scheduled for'
+	String get runAfter => 'Scheduled for';
+
+	/// en: 'Duration'
+	String get elapsed => 'Duration';
+
+	/// en: 'Payload'
+	String get payload => 'Payload';
+}
+
+// Path: settings.jobs.empty
+class Translations$settings$jobs$empty$en {
+	Translations$settings$jobs$empty$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'No jobs here'
+	String get title => 'No jobs here';
+
+	/// en: 'Transcription and quiz generation tasks will appear here.'
+	String get subtitle => 'Transcription and quiz generation tasks will appear here.';
 }
 
 // Path: common.selection.dialogs.delete
@@ -1047,6 +1728,117 @@ class Translations$docs$transcription$dialogs$transcribeAgain$en {
 	late final Translations$docs$transcription$dialogs$transcribeAgain$actions$en actions = Translations$docs$transcription$dialogs$transcribeAgain$actions$en._(_root);
 }
 
+// Path: learn.main.decks.actions
+class Translations$learn$main$decks$actions$en {
+	Translations$learn$main$decks$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Generate more questions'
+	String get generateMore => 'Generate more questions';
+}
+
+// Path: learn.main.decks.deleteDialog
+class Translations$learn$main$decks$deleteDialog$en {
+	Translations$learn$main$decks$deleteDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Delete deck?'
+	String get title => 'Delete deck?';
+
+	/// en: 'Delete "{name}"? Your study streak and past attempts will be kept.'
+	String message({required Object name}) => 'Delete "${name}"? Your study streak and past attempts will be kept.';
+}
+
+// Path: learn.deckDetail.cover.categories
+class Translations$learn$deckDetail$cover$categories$en {
+	Translations$learn$deckDetail$cover$categories$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'All'
+	String get all => 'All';
+
+	/// en: 'Study'
+	String get study => 'Study';
+
+	/// en: 'Science'
+	String get science => 'Science';
+
+	/// en: 'Math'
+	String get math => 'Math';
+
+	/// en: 'Bio & Health'
+	String get biology => 'Bio & Health';
+
+	/// en: 'Tech'
+	String get tech => 'Tech';
+
+	/// en: 'Languages & Law'
+	String get humanities => 'Languages & Law';
+
+	/// en: 'Business'
+	String get business => 'Business';
+
+	/// en: 'Arts & Life'
+	String get arts => 'Arts & Life';
+}
+
+// Path: learn.deckDetail.modes.quiz
+class Translations$learn$deckDetail$modes$quiz$en {
+	Translations$learn$deckDetail$modes$quiz$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Start Quiz'
+	String get title => 'Start Quiz';
+
+	/// en: 'Test your recall and keep your streak alive'
+	String get subtitle => 'Test your recall and keep your streak alive';
+}
+
+// Path: learn.deckDetail.modes.flashcards
+class Translations$learn$deckDetail$modes$flashcards$en {
+	Translations$learn$deckDetail$modes$flashcards$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Flashcards'
+	String get title => 'Flashcards';
+
+	/// en: 'Flip, self-rate, and master tricky cards'
+	String get subtitle => 'Flip, self-rate, and master tricky cards';
+}
+
+// Path: settings.main.data.exportAll
+class Translations$settings$main$data$exportAll$en {
+	Translations$settings$main$data$exportAll$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Export pages & transcriptions'
+	String get title => 'Export pages & transcriptions';
+
+	/// en: 'Download a ZIP archive of all scanned pages and their transcriptions'
+	String get description => 'Download a ZIP archive of all scanned pages and their transcriptions';
+
+	/// en: 'Nothing to export yet'
+	String get empty => 'Nothing to export yet';
+}
+
 // Path: settings.main.model.actions
 class Translations$settings$main$model$actions$en {
 	Translations$settings$main$model$actions$en._(this._root);
@@ -1099,6 +1891,36 @@ class Translations$settings$main$model$status$en {
 
 	/// en: 'Required for offline handwriting recognition'
 	String get notStarted => 'Required for offline handwriting recognition';
+}
+
+// Path: settings.main.learn.dailyGoal
+class Translations$settings$main$learn$dailyGoal$en {
+	Translations$settings$main$learn$dailyGoal$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Daily goal'
+	String get title => 'Daily goal';
+
+	/// en: 'Questions to answer each day'
+	String get description => 'Questions to answer each day';
+}
+
+// Path: settings.main.learn.quizQuestionCount
+class Translations$settings$main$learn$quizQuestionCount$en {
+	Translations$settings$main$learn$quizQuestionCount$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Questions per generated quiz'
+	String get title => 'Questions per generated quiz';
+
+	/// en: 'How many questions are written each time'
+	String get description => 'How many questions are written each time';
 }
 
 // Path: docs.scan.dialogs.discard.actions
@@ -1350,7 +2172,99 @@ extension on Translations {
 			'jobs.transcription.title' => 'Transcribing documents',
 			'jobs.transcription.message' => 'Turning scanned documents into readable text.',
 			'learn.main.title' => _root.common.navigation.learn,
+			'learn.main.progress.todayGoal' => 'Today\'s Goal',
+			'learn.main.progress.goalCompleted' => 'Daily Goal Reached!',
+			'learn.main.progress.answeredSummary' => ({required Object answered, required Object goal}) => '${answered} of ${goal} questions answered today',
+			'learn.main.progress.weekdays.0' => 'Mon',
+			'learn.main.progress.weekdays.1' => 'Tue',
+			'learn.main.progress.weekdays.2' => 'Wed',
+			'learn.main.progress.weekdays.3' => 'Thu',
+			'learn.main.progress.weekdays.4' => 'Fri',
+			'learn.main.progress.weekdays.5' => 'Sat',
+			'learn.main.progress.weekdays.6' => 'Sun',
+			'learn.main.decks.sectionTitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 Deck', other: '${n} Decks', ), 
+			'learn.main.decks.questionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 question', other: '${n} questions', ), 
+			'learn.main.decks.actions.generateMore' => 'Generate more questions',
+			'learn.main.decks.deleteDialog.title' => 'Delete deck?',
+			'learn.main.decks.deleteDialog.message' => ({required Object name}) => 'Delete "${name}"? Your study streak and past attempts will be kept.',
+			'learn.main.empty.title' => 'No decks yet',
+			'learn.main.empty.subtitle' => 'Generate a quiz from your scanned documents or import a JSON deck to start practicing.',
+			'learn.main.empty.cta' => 'Create Deck',
+			'learn.deckDetail.cover.chooseIcon' => 'Choose icon',
+			'learn.deckDetail.cover.chooseImage' => 'Choose image',
+			'learn.deckDetail.cover.removeImage' => 'Reset to default',
+			'learn.deckDetail.cover.iconPickerTitle' => 'Choose Icon',
+			'learn.deckDetail.cover.searchIconsHint' => 'Search icons...',
+			'learn.deckDetail.cover.noIconsFound' => 'No matching icons',
+			'learn.deckDetail.cover.categories.all' => 'All',
+			'learn.deckDetail.cover.categories.study' => 'Study',
+			'learn.deckDetail.cover.categories.science' => 'Science',
+			'learn.deckDetail.cover.categories.math' => 'Math',
+			'learn.deckDetail.cover.categories.biology' => 'Bio & Health',
+			'learn.deckDetail.cover.categories.tech' => 'Tech',
+			'learn.deckDetail.cover.categories.humanities' => 'Languages & Law',
+			'learn.deckDetail.cover.categories.business' => 'Business',
+			'learn.deckDetail.cover.categories.arts' => 'Arts & Life',
+			'learn.deckDetail.modes.quiz.title' => 'Start Quiz',
+			'learn.deckDetail.modes.quiz.subtitle' => 'Test your recall and keep your streak alive',
+			'learn.deckDetail.modes.flashcards.title' => 'Flashcards',
+			'learn.deckDetail.modes.flashcards.subtitle' => 'Flip, self-rate, and master tricky cards',
+			'learn.generate.title' => 'Create Deck',
+			'learn.generate.queued' => 'Deck generation has been queued',
+			'learn.generate.deckName' => 'Deck name (optional)',
+			'learn.generate.deckNameHint' => 'e.g., Biology Chapter 4, Chemical Preparations...',
+			'learn.generate.source.pages' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 page selected', other: '${n} pages selected', ), 
+			'learn.generate.source.untranscribed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 page has no transcription yet (will read from image)', other: '${n} pages have no transcription yet (will read from images)', ), 
+			'learn.generate.questionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 question', other: '${n} questions', ), 
+			'learn.generate.questionCountHint' => 'Change this in Settings.',
+			'learn.generate.kinds.label' => 'Question types',
+			'learn.generate.kinds.multipleChoice' => 'Multiple choice',
+			'learn.generate.kinds.trueFalse' => 'True / False',
+			'learn.generate.difficulty.label' => 'Difficulty',
+			'learn.generate.difficulty.any' => 'Any difficulty',
+			'learn.generate.difficulty.easy' => 'Easy',
+			'learn.generate.difficulty.medium' => 'Medium',
+			'learn.generate.difficulty.hard' => 'Hard',
+			'learn.generate.instructions.label' => 'Custom instructions (optional)',
+			'learn.generate.instructions.hint' => 'e.g., Focus on definitions, formulas, or key concepts...',
+			'learn.generate.actions.generate' => 'Create Deck',
+			'learn.generate.errors.queue' => 'Could not queue deck generation. Please try again.',
+			'learn.sourcePicker.title' => 'Create Deck',
+			'learn.sourcePicker.modes.generate' => 'Generate',
+			'learn.sourcePicker.modes.importJson' => 'Import',
+			'learn.sourcePicker.tabs.documents' => 'Documents',
+			'learn.sourcePicker.tabs.notes' => 'Notes',
+			'learn.sourcePicker.groupMeta' => ({required Object pages, required Object transcribed}) => '${pages} pages · ${transcribed} transcribed',
+			'learn.sourcePicker.actions.pickPages' => 'Select specific pages',
+			'learn.sourcePicker.actions.continueWithPages' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Continue with 1 page', other: 'Continue with ${n} pages', ), 
+			'learn.sourcePicker.actions.continueNext' => 'Continue',
+			'learn.sourcePicker.actions.importDeck' => 'Import',
+			'learn.sourcePicker.notesInput.label' => 'Study notes',
+			'learn.sourcePicker.notesInput.hint' => 'Paste or type notes to generate questions from...',
+			'learn.sourcePicker.importSection.chooseFile' => 'Choose .json file',
+			'learn.sourcePicker.importSection.removeFile' => 'Remove file',
+			'learn.sourcePicker.importSection.orDivider' => 'OR',
+			'learn.sourcePicker.importSection.invalidFileEncoding' => 'Could not read file as UTF-8 JSON.',
+			'learn.sourcePicker.importSection.label' => 'Quiz JSON',
+			'learn.sourcePicker.importSection.hint' => 'Paste exported deck JSON or a list of questions...',
+			'learn.sourcePicker.importSection.pasteFromClipboard' => 'Paste',
+			'learn.sourcePicker.importSection.clear' => 'Clear',
+			'learn.sourcePicker.importSection.clipboardEmpty' => 'Clipboard is empty.',
+			'learn.sourcePicker.importSection.deckNameLabel' => 'Deck name (optional)',
+			'learn.sourcePicker.importSection.defaultDeckName' => 'Imported Deck',
+			'learn.sourcePicker.importSection.invalidJson' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 validation error', other: '${n} validation errors', ), 
+			'learn.sourcePicker.importSection.previewDecks' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 deck', other: '${n} decks', ), 
+			'learn.sourcePicker.importSection.previewQuestions' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 question', other: '${n} questions', ), 
+			'learn.sourcePicker.importSection.importedDecks' => ({required num n, required Object questions}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Imported 1 deck (${questions} questions)', other: 'Imported ${n} decks (${questions} questions)', ), 
+			'learn.sourcePicker.importSection.importedQuestions' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Imported 1 question', other: 'Imported ${n} questions', ), 
+			'learn.sourcePicker.empty.title' => 'No scanned documents yet',
+			'learn.sourcePicker.empty.subtitle' => 'Scan documents first, or switch to Notes to paste study material.',
+			'learn.sourcePicker.errors.loadFailed' => 'Could not load your scanned documents.',
 			'settings.main.title' => _root.common.navigation.settings,
+			'settings.main.data.section' => 'Data & Backup',
+			'settings.main.data.exportAll.title' => 'Export pages & transcriptions',
+			'settings.main.data.exportAll.description' => 'Download a ZIP archive of all scanned pages and their transcriptions',
+			'settings.main.data.exportAll.empty' => 'Nothing to export yet',
 			'settings.main.model.section' => 'Offline AI Model',
 			'settings.main.model.name' => 'Qwen3-VL Handwriting Model',
 			'settings.main.model.actions.resume' => 'Resume',
@@ -1365,6 +2279,47 @@ extension on Translations {
 			'settings.main.autoTranscribe.section' => 'Transcription',
 			'settings.main.autoTranscribe.title' => 'Auto-transcribe new documents',
 			'settings.main.autoTranscribe.description' => 'Start transcribing as soon as a scan is saved',
+			'settings.main.learn.section' => 'Learn',
+			'settings.main.learn.dailyGoal.title' => 'Daily goal',
+			'settings.main.learn.dailyGoal.description' => 'Questions to answer each day',
+			'settings.main.learn.quizQuestionCount.title' => 'Questions per generated quiz',
+			'settings.main.learn.quizQuestionCount.description' => 'How many questions are written each time',
+			'settings.main.jobs.section' => 'Background Jobs',
+			'settings.main.jobs.title' => 'Jobs & Queue',
+			'settings.main.jobs.description' => 'Monitor active tasks, inspect errors, and retry failed jobs',
+			'settings.jobs.title' => 'Background Jobs',
+			'settings.jobs.filters.all' => 'All',
+			'settings.jobs.filters.active' => 'Active',
+			'settings.jobs.filters.failed' => 'Failed',
+			'settings.jobs.filters.completed' => 'Completed',
+			'settings.jobs.types.ocr' => 'Document Transcription',
+			'settings.jobs.types.quizGeneration' => 'Quiz Generation',
+			'settings.jobs.status.queued' => 'Waiting in queue',
+			'settings.jobs.status.retrying' => ({required Object attempt, required Object max}) => 'Retrying (attempt ${attempt} of ${max})',
+			'settings.jobs.status.running' => 'Running',
+			'settings.jobs.status.succeeded' => 'Completed',
+			'settings.jobs.status.dead' => 'Failed',
+			'settings.jobs.status.cancelled' => 'Cancelled',
+			'settings.jobs.quizSucceeded' => ({required Object created}) => '${created} questions created',
+			'settings.jobs.actions.cancel' => 'Cancel',
+			'settings.jobs.actions.retry' => 'Retry',
+			'settings.jobs.actions.remove' => 'Remove',
+			'settings.jobs.actions.clearFinished' => 'Clear finished',
+			'settings.jobs.actions.copyError' => 'Copy error',
+			'settings.jobs.actions.copiedError' => 'Error copied to clipboard',
+			'settings.jobs.actions.showDetails' => 'Show details',
+			'settings.jobs.actions.hideDetails' => 'Hide details',
+			'settings.jobs.details.errorLabel' => 'Error',
+			'settings.jobs.details.jobId' => 'Job ID',
+			'settings.jobs.details.type' => 'Type',
+			'settings.jobs.details.attempts' => 'Attempts',
+			'settings.jobs.details.createdAt' => 'Created',
+			'settings.jobs.details.updatedAt' => 'Updated',
+			'settings.jobs.details.runAfter' => 'Scheduled for',
+			'settings.jobs.details.elapsed' => 'Duration',
+			'settings.jobs.details.payload' => 'Payload',
+			'settings.jobs.empty.title' => 'No jobs here',
+			'settings.jobs.empty.subtitle' => 'Transcription and quiz generation tasks will appear here.',
 			_ => null,
 		};
 	}

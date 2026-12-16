@@ -1,6 +1,7 @@
+// lib/src/features/learn/services/quiz_source_inspector.dart
 import 'package:my_reviewer/src/features/learn/models/quiz_generation_source.dart';
-import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
-import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_transcription_dao.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_read_repository.dart';
 
 class QuizSourceSummary {
   const QuizSourceSummary({
@@ -9,48 +10,51 @@ class QuizSourceSummary {
   });
 
   final int pageCount;
-
-  /// Pages without a saved transcription. The job reads these from the
-  /// page image instead, which is slower and sends more data.
   final int untranscribedCount;
 }
 
 class QuizSourceInspector {
   QuizSourceInspector({
-    required this._documentDao,
-    required this._transcriptionDao,
-  });
+    required IScannedDocumentReadRepository documentReadRepository,
+    required ITranscriptionReadRepository transcriptionReadRepository,
+  }) : _documentReadRepo = documentReadRepository,
+       _transcriptionReadRepo = transcriptionReadRepository;
 
-  final ScannedDocumentDao _documentDao;
-  final ScannedDocumentTranscriptionDao _transcriptionDao;
+  final IScannedDocumentReadRepository _documentReadRepo;
+  final ITranscriptionReadRepository _transcriptionReadRepo;
 
   Future<QuizSourceSummary> inspect(QuizGenerationSource source) async {
-    final docIds = await _resolveDocIds(source);
-    var untranscribed = 0;
-
-    for (final docId in docIds) {
-      if (await _transcriptionDao.getByDocId(docId) == null) {
-        untranscribed++;
-      }
-    }
-
-    return QuizSourceSummary(
-      pageCount: docIds.length,
-      untranscribedCount: untranscribed,
-    );
-  }
-
-  Future<List<String>> _resolveDocIds(QuizGenerationSource source) async {
     if (source.docIds.isNotEmpty) {
-      return source.docIds;
+      var untranscribed = 0;
+      for (final docId in source.docIds) {
+        if (!await _transcriptionReadRepo.hasTranscription(docId)) {
+          untranscribed++;
+        }
+      }
+      return QuizSourceSummary(
+        pageCount: source.docIds.length,
+        untranscribedCount: untranscribed,
+      );
     }
 
     final groupId = source.sourceGroupId;
     if (groupId == null || groupId.trim().isEmpty) {
-      return const [];
+      return const QuizSourceSummary(pageCount: 0, untranscribedCount: 0);
     }
 
-    final docs = await _documentDao.getDocumentsForGroup(groupId);
-    return [for (final doc in docs) doc.id];
+    final (docs, transcriptions) = await (
+      _documentReadRepo.getScannedDocumentsByGroupId(groupId),
+      _transcriptionReadRepo.getByGroupId(groupId),
+    ).wait;
+
+    final transcribedDocIds = {for (final t in transcriptions) t.docId};
+    final untranscribed = docs
+        .where((d) => !transcribedDocIds.contains(d.id))
+        .length;
+
+    return QuizSourceSummary(
+      pageCount: docs.length,
+      untranscribedCount: untranscribed,
+    );
   }
 }

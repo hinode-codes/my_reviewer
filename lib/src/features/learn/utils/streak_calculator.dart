@@ -1,13 +1,10 @@
-import "dart:ui";
 import "package:my_reviewer/src/features/learn/db/quiz_db_constants.dart";
+import "package:my_reviewer/src/features/learn/models/streak_calculator.dart";
 
 abstract final class StreakCalculator {
   /// Calculates current and all-time best streaks from `yyyy-MM-dd` active
   /// days (newest first, as returned by [QuizActivityRepository.watchActiveDays]).
-  static StreakSummary calculate(
-    List<String> activeDaysDesc, {
-    String? today,
-  }) {
+  static StreakSummary calculate(List<String> activeDaysDesc, {String? today}) {
     if (activeDaysDesc.isEmpty) {
       return StreakSummary.empty;
     }

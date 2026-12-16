@@ -20,6 +20,8 @@ abstract interface class IJobReadRepository {
 
   /// Convenience stream for inspecting the Dead-Letter Queue.
   Stream<List<JobModel>> watchDeadJobs();
+  Stream<List<JobModel>> watchByType(JobType type);
+  Stream<List<JobModel>> watchAll();
 
   /// One-shot version of [watchNextRunAfter].
   Future<DateTime?> getNextRunAfter();

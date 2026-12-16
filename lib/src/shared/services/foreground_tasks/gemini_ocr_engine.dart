@@ -175,6 +175,7 @@ class GeminiOcrEngine {
           thinkingLevel: ThinkingLevel.high,
           includeThoughts: false,
         ),
+        mediaResolution: MediaResolutionLevel.high,
       ),
       contents: [
         Content(

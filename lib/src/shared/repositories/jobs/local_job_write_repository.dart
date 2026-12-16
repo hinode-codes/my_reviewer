@@ -18,6 +18,24 @@ class LocalJobWriteRepository implements IJobWriteRepository {
   final JobRowMapper _mapper;
 
   @override
+  Future<int> deleteFinished() => dao.deleteFinished();
+
+  @override
+  Future<bool> cancelById(String jobId) async {
+    final updated = await dao.updateJobWhereStatus(
+      jobId,
+      currentStatuses: const [JobStatus.queued, JobStatus.running],
+      changes: JobsDbModelCompanion(
+        status: const Value(JobStatus.cancelled),
+        heartbeatAt: const Value(null),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    return updated > 0;
+  }
+
+  @override
   Future<void> enqueue({
     JobType type = JobType.ocr,
     required String payload,

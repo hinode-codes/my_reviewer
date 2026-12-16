@@ -49,6 +49,9 @@ abstract interface class IJobWriteRepository {
     int? elapsedMs,
   });
 
+  /// Cancels a `queued` or `running` job by its [jobId].
+  Future<bool> cancelById(String jobId);
+
   /// Cancels all `queued` or `running` jobs for [groupId].
   Future<int> cancelByGroupId(String groupId);
 
@@ -58,6 +61,8 @@ abstract interface class IJobWriteRepository {
   /// Re-queues a `dead` DLQ job with `attempts = 0`. Set [resetProgress] to
   /// `true` to discard [partialOutput] and restart from token 0.
   Future<bool> requeueJob(String jobId, {bool resetProgress = false});
+
+  Future<int> deleteFinished();
 
   Future<bool> savePartialOutput({
     required String jobId,

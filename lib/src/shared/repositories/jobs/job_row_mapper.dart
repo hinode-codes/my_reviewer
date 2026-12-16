@@ -9,6 +9,7 @@ class JobRowMapper {
   JobModel model(JobsDbModelData row, {int? queueNumber}) {
     return JobModel(
       id: row.id,
+      type: row.type,
       payload: row.payload,
       status: row.status,
       attempts: row.attempts,
@@ -16,6 +17,7 @@ class JobRowMapper {
       runAfter: row.runAfter,
       heartbeatAt: row.heartbeatAt,
       partialOutput: row.partialOutput,
+      finalOutput: row.finalOutput,
       elapsedMs: row.elapsedMs,
       lastError: row.lastError,
       createdAt: row.createdAt,

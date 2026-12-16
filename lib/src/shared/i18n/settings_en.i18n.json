@@ -1,6 +1,14 @@
 {
   "main": {
     "title": "@:common.navigation.settings",
+    "data": {
+      "section": "Data & Backup",
+      "exportAll": {
+        "title": "Export pages & transcriptions",
+        "description": "Download a ZIP archive of all scanned pages and their transcriptions",
+        "empty": "Nothing to export yet"
+      }
+    },
     "model": {
       "section": "Offline AI Model",
       "name": "Qwen3-VL Handwriting Model",
@@ -35,6 +43,58 @@
         "title": "Questions per generated quiz",
         "description": "How many questions are written each time"
       }
+    },
+    "jobs": {
+      "section": "Background Jobs",
+      "title": "Jobs & Queue",
+      "description": "Monitor active tasks, inspect errors, and retry failed jobs"
+    }
+  },
+  "jobs": {
+    "title": "Background Jobs",
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "failed": "Failed",
+      "completed": "Completed"
+    },
+    "types": {
+      "ocr": "Document Transcription",
+      "quizGeneration": "Quiz Generation"
+    },
+    "status": {
+      "queued": "Waiting in queue",
+      "retrying": "Retrying (attempt {attempt} of {max})",
+      "running": "Running",
+      "succeeded": "Completed",
+      "dead": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "quizSucceeded": "{created} questions created",
+    "actions": {
+      "cancel": "Cancel",
+      "retry": "Retry",
+      "remove": "Remove",
+      "clearFinished": "Clear finished",
+      "copyError": "Copy error",
+      "copiedError": "Error copied to clipboard",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details"
+    },
+    "details": {
+      "errorLabel": "Error",
+      "jobId": "Job ID",
+      "type": "Type",
+      "attempts": "Attempts",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "runAfter": "Scheduled for",
+      "elapsed": "Duration",
+      "payload": "Payload"
+    },
+    "empty": {
+      "title": "No jobs here",
+      "subtitle": "Transcription and quiz generation tasks will appear here."
     }
   }
 }

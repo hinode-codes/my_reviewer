@@ -12,7 +12,7 @@ import 'package:my_reviewer/src/features/learn/repositories/quiz_category_reposi
 import 'package:my_reviewer/src/features/learn/services/quiz_source_loader.dart';
 import 'package:my_reviewer/src/features/learn/transfer/quiz_json_codec.dart';
 import 'package:my_reviewer/src/features/learn/transfer/quiz_json_models.dart';
-import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
+ import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/models/job/job_cancelled_exception.dart';
 import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';

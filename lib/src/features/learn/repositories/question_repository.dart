@@ -24,10 +24,7 @@ class QuestionRepository {
     if (ids.isEmpty) return const [];
 
     final rows = await Future.wait(ids.map(_questionDao.getById));
-    final foundRows = [
-      for (final row in rows)
-        if (row != null) row,
-    ];
+    final foundRows = [for (final row in rows) ?row];
     if (foundRows.isEmpty) return const [];
 
     final options = await _questionDao.getOptions(foundRows.map((r) => r.id));

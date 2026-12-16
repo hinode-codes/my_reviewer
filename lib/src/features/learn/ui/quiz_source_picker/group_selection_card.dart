@@ -1,0 +1,121 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_source_picker_controller.dart';
+import 'package:my_reviewer/src/features/learn/ui/quiz_source_picker/group_page_grid.dart';
+import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
+import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
+import 'package:provider/provider.dart';
+
+class GroupSelectionCard extends StatelessWidget {
+  const GroupSelectionCard({super.key, required this.group});
+
+  final SelectableGroupItem group;
+
+  @override
+  Widget build(BuildContext context) {
+    final isWholeGroupSelected = context
+        .select<QuizSourcePickerController, bool>(
+          (c) => c.selectedGroupId == group.groupId,
+        );
+    final selectedPagesInGroup = context
+        .select<QuizSourcePickerController, int>((c) {
+          if (c.selectedGroupId == group.groupId) return group.pageCount;
+          return group.pages
+              .where((p) => c.selectedDocIds.contains(p.docId))
+              .length;
+        });
+    final isExpanded = context.select<QuizSourcePickerController, bool>(
+      (c) => c.expandedGroupIds.contains(group.groupId),
+    );
+
+    final hasAnySelection = selectedPagesInGroup > 0;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      elevation: 0,
+      color: hasAnySelection
+          ? colorScheme.secondaryContainer.withValues(alpha: 0.45)
+          : colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: hasAnySelection
+              ? colorScheme.primary
+              : colorScheme.outlineVariant,
+          width: hasAnySelection ? 1.5 : 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => context
+                .read<QuizSourcePickerController>()
+                .toggleWholeGroup(group.groupId),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: Row(
+                children: [
+                  Checkbox(
+                    value: isWholeGroupSelected
+                        ? true
+                        : (selectedPagesInGroup > 0 ? null : false),
+                    tristate: true,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onChanged: (_) => context
+                        .read<QuizSourcePickerController>()
+                        .toggleWholeGroup(group.groupId),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          group.name,
+                          style: textTheme.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          t.learn.sourcePicker.groupMeta(
+                            pages: group.pageCount,
+                            transcribed: group.transcribedCount,
+                          ),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (group.pageCount > 1)
+                    IconButton(
+                      tooltip: t.learn.sourcePicker.actions.pickPages,
+                      icon: Icon(
+                        isExpanded ? Icons.expand_less : Icons.expand_more,
+                      ),
+                      onPressed: () => context
+                          .read<QuizSourcePickerController>()
+                          .toggleExpandedGroup(group.groupId),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (isExpanded) ...[
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: GroupPageGrid(
+                group: group,
+                isWholeGroupSelected: isWholeGroupSelected,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

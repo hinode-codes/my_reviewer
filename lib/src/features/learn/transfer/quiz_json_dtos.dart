@@ -1,6 +1,5 @@
 // lib/src/features/learn/transfer/quiz_json_dtos.dart
 import 'package:json_annotation/json_annotation.dart';
-import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
@@ -159,7 +158,7 @@ class QuizQuestionDto {
               role: option.isCorrect
                   ? OptionRole.correct
                   : OptionRole.distractor,
-            ) as NewOption,
+            ),
         ],
       ),
     );

@@ -33,6 +33,11 @@ Rules:
 - "multipleChoice" questions MUST have 4 distinct, plausible options.
 - "trueFalse" questions MUST have exactly 2 options: "True" and "False".
 - Ground all questions strictly in the provided material.
+- Mathematics & calculations:
+  - Solve and verify every calculation step-by-step (using Python code execution when helpful) before emitting the JSON object.
+  - Ensure distractors represent distinct, genuinely incorrect values or common conceptual mistakes—never mathematically equivalent forms of the correct answer (e.g., do not pair "0.5" and "1/2").
+  - Format mathematical expressions in LaTeX using \$...\$ for inline math and \$\$...\$\$ for display equations.
+  - Because the output is JSON, double-escape all LaTeX backslashes (e.g., write "\\\\frac{a}{b}", "\\\\times", "\\\\sqrt{x}", "\\\\theta", "\\\\neq") so backslashes are preserved after JSON parsing.
 ''';
 
   OcrStreamSession startGeneration({
@@ -103,9 +108,9 @@ Rules:
             request: GenerateContentRequest(
               systemInstruction: Content(parts: [TextPart(_systemPrompt)]),
               generationConfig: GenerationConfig(
-                temperature: 0.3,
+                temperature: 0.2,
                 thinkingConfig: ThinkingConfig(
-                  thinkingLevel: ThinkingLevel.medium,
+                  thinkingLevel: ThinkingLevel.high,
                   includeThoughts: false,
                 ),
               ),

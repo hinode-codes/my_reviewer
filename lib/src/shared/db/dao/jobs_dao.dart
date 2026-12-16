@@ -216,9 +216,31 @@ class JobDao extends DatabaseAccessor<AppDatabase> with _$JobDaoMixin {
         .watch();
   }
 
+  Stream<List<JobsDbModelData>> watchAll() {
+    return (select(jobsDbModel)..orderBy([
+          (t) => OrderingTerm.desc(t.createdAt),
+          (t) => OrderingTerm.desc(t.id),
+        ]))
+        .watch();
+  }
+
+  Future<int> deleteFinished() {
+    return (delete(jobsDbModel)..where(
+          (t) => t.status.isInValues([
+            JobStatus.succeeded,
+            JobStatus.dead,
+            JobStatus.cancelled,
+          ]),
+        ))
+        .go();
+  }
+
   Stream<int> watchQueuedCount() {
     return jobsDbModel
-        .count(where: (t) => t.status.equalsValue(JobStatus.queued))
+        .count(
+          where: (t) =>
+              t.status.isInValues([JobStatus.queued, JobStatus.running]),
+        )
         .watchSingle();
   }
 

@@ -16,32 +16,34 @@ abstract final class GenerateQuizFlow {
     BuildContext context, {
     required QuizGenerationSource source,
   }) async {
-    final controller = QuizGenerationConfigController(
-      source: source,
-      questionCount: context.read<SettingsController>().quizQuestionCount,
+    // Read before the first await, while `context` is certainly live.
+    final questionCount = context.read<SettingsController>().quizQuestionCount;
+
+    final queued = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => ChangeNotifierProvider(
+        // The route's own subtree creates and disposes the controller.
+        // Disposing it after this future completes ran while the exit
+        // animation was still drawing the sheet, so a focused TextField was
+        // left holding a disposed TextEditingController, which caused the
+        // `_dependents.isEmpty` assertion.
+        create: (_) => QuizGenerationConfigController(
+          source: source,
+          questionCount: questionCount,
+        ),
+        child: const QuizGenerationSheet(),
+      ),
     );
 
-    try {
-      final queued = await showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => ChangeNotifierProvider.value(
-          value: controller,
-          child: const QuizGenerationSheet(),
-        ),
-      );
-
-      if (!queued || !context.mounted) {
-        return false;
-      }
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(t.learn.generate.queued)));
-
-      return true;
-    } finally {
-      controller.dispose();
+    if (queued != true || !context.mounted) {
+      return false;
     }
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(t.learn.generate.queued)));
+
+    return true;
   }
 }

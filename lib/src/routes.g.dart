@@ -57,11 +57,31 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
       ],
     ),
     StatefulShellBranchData.$branch(
+      observers: LearnShellBranchData.$observers,
       routes: [
         GoRouteData.$route(
           path: '/learn',
           hasOverriddenOnExit: false,
           factory: $LearnRouteData._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: 'decks/:deckId',
+              hasOverriddenOnExit: false,
+              factory: $LearnDeckRouteData._fromState,
+              routes: [
+                GoRouteData.$route(
+                  path: 'quiz',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnDeckQuizRouteData._fromState,
+                ),
+                GoRouteData.$route(
+                  path: 'flashcards',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnDeckFlashcardsRouteData._fromState,
+                ),
+              ],
+            ),
+          ],
         ),
       ],
     ),
@@ -71,6 +91,13 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
           path: '/settings',
           hasOverriddenOnExit: false,
           factory: $SettingsRouteData._fromState,
+          routes: [
+            GoRouteData.$route(
+              path: 'jobs',
+              hasOverriddenOnExit: false,
+              factory: $SettingsJobsRouteData._fromState,
+            ),
+          ],
         ),
       ],
     ),
@@ -273,12 +300,114 @@ mixin $LearnRouteData on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $LearnDeckRouteData on GoRouteData {
+  static LearnDeckRouteData _fromState(GoRouterState state) =>
+      LearnDeckRouteData(
+        deckId: state.pathParameters['deckId']!,
+        $extra: state.extra as QuizDeck?,
+      );
+
+  LearnDeckRouteData get _self => this as LearnDeckRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/decks/${Uri.encodeComponent(_self.deckId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
+}
+
+mixin $LearnDeckQuizRouteData on GoRouteData {
+  static LearnDeckQuizRouteData _fromState(GoRouterState state) =>
+      LearnDeckQuizRouteData(deckId: state.pathParameters['deckId']!);
+
+  LearnDeckQuizRouteData get _self => this as LearnDeckQuizRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/decks/${Uri.encodeComponent(_self.deckId)}/quiz',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnDeckFlashcardsRouteData on GoRouteData {
+  static LearnDeckFlashcardsRouteData _fromState(GoRouterState state) =>
+      LearnDeckFlashcardsRouteData(deckId: state.pathParameters['deckId']!);
+
+  LearnDeckFlashcardsRouteData get _self =>
+      this as LearnDeckFlashcardsRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/decks/${Uri.encodeComponent(_self.deckId)}/flashcards',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 mixin $SettingsRouteData on GoRouteData {
   static SettingsRouteData _fromState(GoRouterState state) =>
       const SettingsRouteData();
 
   @override
   String get location => GoRouteData.$location('/settings');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $SettingsJobsRouteData on GoRouteData {
+  static SettingsJobsRouteData _fromState(GoRouterState state) =>
+      const SettingsJobsRouteData();
+
+  @override
+  String get location => GoRouteData.$location('/settings/jobs');
 
   @override
   void go(BuildContext context) => context.go(location);

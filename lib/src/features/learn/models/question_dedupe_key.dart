@@ -1,6 +1,5 @@
 // lib/src/features/learn/models/question_dedupe_key.dart
 import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
-import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 
 /// Builds a canonical key from normalized prompt + options so identical
 /// questions with shuffled option order or extra whitespace deduplicate cleanly.

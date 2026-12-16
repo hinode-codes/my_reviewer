@@ -1,8 +1,180 @@
 {
   "main": {
-    "title": "@:common.navigation.learn"
+    "title": "@:common.navigation.learn",
+    "progress": {
+      "todayGoal": "Today's Goal",
+      "goalCompleted": "Daily Goal Reached!",
+      "answeredSummary": "{answered} of {goal} questions answered today",
+      "weekdays": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ]
+    },
+    "decks": {
+      "sectionTitle": {
+        "one": "1 Deck",
+        "other": "{n} Decks"
+      },
+      "questionCount": {
+        "one": "1 question",
+        "other": "{n} questions"
+      },
+      "actions": {
+        "generateMore": "Generate more questions"
+      },
+      "deleteDialog": {
+        "title": "Delete deck?",
+        "message": "Delete \"{name}\"? Your study streak and past attempts will be kept."
+      }
+    },
+    "empty": {
+      "title": "No decks yet",
+      "subtitle": "Generate a quiz from your scanned documents or import a JSON deck to start practicing.",
+      "cta": "Create Deck"
+    }
+  },
+  "deckDetail": {
+    "cover": {
+      "chooseIcon": "Choose icon",
+      "chooseImage": "Choose image",
+      "removeImage": "Reset to default",
+      "iconPickerTitle": "Choose Icon",
+      "searchIconsHint": "Search icons...",
+      "noIconsFound": "No matching icons",
+      "categories": {
+        "all": "All",
+        "study": "Study",
+        "science": "Science",
+        "math": "Math",
+        "biology": "Bio & Health",
+        "tech": "Tech",
+        "humanities": "Languages & Law",
+        "business": "Business",
+        "arts": "Arts & Life"
+      }
+    },
+    "modes": {
+      "quiz": {
+        "title": "Start Quiz",
+        "subtitle": "Test your recall and keep your streak alive"
+      },
+      "flashcards": {
+        "title": "Flashcards",
+        "subtitle": "Flip, self-rate, and master tricky cards"
+      }
+    }
   },
   "generate": {
-    "questionCountHint": "Change this in Settings."
+    "title": "Create Deck",
+    "queued": "Deck generation has been queued",
+    "deckName": "Deck name (optional)",
+    "deckNameHint": "e.g., Biology Chapter 4, Chemical Preparations...",
+    "source": {
+      "pages": {
+        "one": "1 page selected",
+        "other": "{n} pages selected"
+      },
+      "untranscribed": {
+        "one": "1 page has no transcription yet (will read from image)",
+        "other": "{n} pages have no transcription yet (will read from images)"
+      }
+    },
+    "questionCount": {
+      "one": "1 question",
+      "other": "{n} questions"
+    },
+    "questionCountHint": "Change this in Settings.",
+    "kinds": {
+      "label": "Question types",
+      "multipleChoice": "Multiple choice",
+      "trueFalse": "True / False"
+    },
+    "difficulty": {
+      "label": "Difficulty",
+      "any": "Any difficulty",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "instructions": {
+      "label": "Custom instructions (optional)",
+      "hint": "e.g., Focus on definitions, formulas, or key concepts..."
+    },
+    "actions": {
+      "generate": "Create Deck"
+    },
+    "errors": {
+      "queue": "Could not queue deck generation. Please try again."
+    }
+  },
+  "sourcePicker": {
+    "title": "Create Deck",
+    "modes": {
+      "generate": "Generate",
+      "importJson": "Import"
+    },
+    "tabs": {
+      "documents": "Documents",
+      "notes": "Notes"
+    },
+    "groupMeta": "{pages} pages · {transcribed} transcribed",
+    "actions": {
+      "pickPages": "Select specific pages",
+      "continueWithPages": {
+        "one": "Continue with 1 page",
+        "other": "Continue with {n} pages"
+      },
+      "continueNext": "Continue",
+      "importDeck": "Import"
+    },
+    "notesInput": {
+      "label": "Study notes",
+      "hint": "Paste or type notes to generate questions from..."
+    },
+    "importSection": {
+      "chooseFile": "Choose .json file",
+      "removeFile": "Remove file",
+      "orDivider": "OR",
+      "invalidFileEncoding": "Could not read file as UTF-8 JSON.",
+      "label": "Quiz JSON",
+      "hint": "Paste exported deck JSON or a list of questions...",
+      "pasteFromClipboard": "Paste",
+      "clear": "Clear",
+      "clipboardEmpty": "Clipboard is empty.",
+      "deckNameLabel": "Deck name (optional)",
+      "defaultDeckName": "Imported Deck",
+      "invalidJson": {
+        "one": "1 validation error",
+        "other": "{n} validation errors"
+      },
+      "previewDecks": {
+        "one": "1 deck",
+        "other": "{n} decks"
+      },
+      "previewQuestions": {
+        "one": "1 question",
+        "other": "{n} questions"
+      },
+      "importedDecks": {
+        "one": "Imported 1 deck ({questions} questions)",
+        "other": "Imported {n} decks ({questions} questions)"
+      },
+      "importedQuestions": {
+        "one": "Imported 1 question",
+        "other": "Imported {n} questions"
+      }
+    },
+    "empty": {
+      "title": "No scanned documents yet",
+      "subtitle": "Scan documents first, or switch to Notes to paste study material."
+    },
+    "errors": {
+      "loadFailed": "Could not load your scanned documents."
+    }
   }
 }

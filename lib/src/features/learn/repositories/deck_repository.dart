@@ -13,8 +13,15 @@ class DeckRepository {
   final DeckDao _deckDao;
 
   Future<QuizDeck?> getById(String id) async {
-    final row = await _deckDao.getById(id);
-    return row?.toDomain();
+    final result = await _deckDao.getById(id);
+    if (result == null) return null;
+
+    final coverRow = result.cover;
+    return result.deck.toDomain().copyWithCover(
+      coverRow == null
+          ? null
+          : DeckCover(kind: coverRow.kind, reference: coverRow.reference),
+    );
   }
 
   Stream<List<DeckSummary>> watchDecks({required int limit}) {
@@ -59,8 +66,8 @@ class DeckRepository {
       await _deckDao.replaceQuestions(id, questionIds);
     }
 
-    final row = await _deckDao.getById(id);
-    return row!.toDomain().copyWithCover(cover);
+    final created = await getById(id);
+    return created!;
   }
 
   Future<void> update(

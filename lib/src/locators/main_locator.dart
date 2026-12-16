@@ -2,6 +2,11 @@
 import 'dart:async';
 
 import 'package:get_it/get_it.dart';
+import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
+import 'package:my_reviewer/src/features/learn/repositories/i_quiz_job_queue.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_job_queue.dart';
+import 'package:my_reviewer/src/features/learn/services/quiz_source_inspector.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_edit_controller.dart';
@@ -10,6 +15,7 @@ import 'package:my_reviewer/src/features/scanned_documents/controllers/page_view
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_write_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/services/i_document_scanner_service.dart';
 import 'package:my_reviewer/src/features/scanned_documents/services/ml_kit_document_scanner_service.dart';
@@ -18,7 +24,9 @@ import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scan
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_groups_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/save_and_transcribe_documents_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/update_scanned_group_use_case.dart';
+import 'package:my_reviewer/src/features/settings/controllers/jobs_controller.dart';
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
+import 'package:my_reviewer/src/features/settings/services/content_archive_export_service.dart';
 import 'package:my_reviewer/src/locators/shared_locators.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
 import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
@@ -130,21 +138,30 @@ Future<void> setupLocator() async {
   getIt.registerFactory(() {
     return PageViewerTranscriptionController();
   });
-
   getIt.registerFactory<SettingsController>(() => SettingsController());
+  getIt.registerFactory<JobsController>(() => JobsController());
+  getIt.registerFactory<LearnMainController>(() => LearnMainController());
+
+  getIt.registerFactoryParam<DeckDetailController, DeckDetailArgs, void>(
+    (args, _) => DeckDetailController(args: args),
+  );
+
+  getIt.registerLazySingleton<ContentArchiveExportService>(
+    () => ContentArchiveExportService(),
+  );
 
   getIt.registerLazySingleton<QuizSourceInspector>(
     () => QuizSourceInspector(
-      documentDao: getIt<ScannedDocumentDao>(),
-      transcriptionDao: getIt<ScannedDocumentTranscriptionDao>(),
+      documentReadRepository: getIt<IScannedDocumentReadRepository>(),
+      transcriptionReadRepository: getIt<ITranscriptionReadRepository>(),
     ),
   );
+
   getIt.registerLazySingleton<IQuizJobQueue>(
     () => QuizJobQueue(
       jobWriteRepository: getIt<IJobWriteRepository>(),
       commander: getIt<ForegroundTaskCommander>(),
     ),
   );
-
   await getIt.allReady();
 }

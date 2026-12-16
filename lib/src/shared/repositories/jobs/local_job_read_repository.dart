@@ -22,6 +22,13 @@ class LocalJobReadRepository implements IJobReadRepository {
   }
 
   @override
+  Stream<List<JobModel>> watchByType(JobType type) =>
+      dao.watchByType(type).map(_mapper.models);
+
+  @override
+  Stream<List<JobModel>> watchAll() => dao.watchAll().map(_mapper.models);
+
+  @override
   Future<JobModel?> getActiveByDocId(String docId) async =>
       _mapper.maybeModel(await dao.getActiveByDocId(docId));
   @override

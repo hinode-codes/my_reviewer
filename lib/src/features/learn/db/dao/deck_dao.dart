@@ -18,9 +18,24 @@ part 'deck_dao.g.dart';
 )
 class DeckDao extends DatabaseAccessor<AppDatabase> with _$DeckDaoMixin {
   DeckDao(super.db);
+  Future<({DecksDbModelData deck, DeckCoversDbModelData? cover})?> getById(
+    String id,
+  ) async {
+    final query = select(decksDbModel).join([
+      leftOuterJoin(
+        deckCoversDbModel,
+        deckCoversDbModel.deckId.equalsExp(decksDbModel.id),
+      ),
+    ])..where(decksDbModel.id.equals(id));
 
-  Future<DecksDbModelData?> getById(String id) =>
-      (select(decksDbModel)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final row = await query.getSingleOrNull();
+    if (row == null) return null;
+
+    return (
+      deck: row.readTable(decksDbModel),
+      cover: row.readTableOrNull(deckCoversDbModel),
+    );
+  }
 
   /// Decks with their cover, size and last attempt, newest first.
   Stream<List<DeckListItem>> watchDecks({required int limit}) {
