@@ -65,6 +65,11 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
           factory: $LearnRouteData._fromState,
           routes: [
             GoRouteData.$route(
+              path: 'stats',
+              hasOverriddenOnExit: false,
+              factory: $LearnStatsRouteData._fromState,
+            ),
+            GoRouteData.$route(
               path: 'questions',
               hasOverriddenOnExit: false,
               factory: $LearnQuestionsRouteData._fromState,
@@ -307,6 +312,27 @@ mixin $LearnRouteData on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/learn');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnStatsRouteData on GoRouteData {
+  static LearnStatsRouteData _fromState(GoRouterState state) =>
+      const LearnStatsRouteData();
+
+  @override
+  String get location => GoRouteData.$location('/learn/stats');
 
   @override
   void go(BuildContext context) => context.go(location);

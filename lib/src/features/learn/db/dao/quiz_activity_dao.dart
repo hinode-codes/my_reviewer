@@ -10,6 +10,18 @@ import 'package:my_reviewer/src/shared/db/app_database.dart';
 
 part 'quiz_activity_dao.g.dart';
 
+typedef CompletedQuizAttemptRow = ({
+  String attemptId,
+  String? deckId,
+  String? deckName,
+  DateTime startedAt,
+  DateTime? finishedAt,
+  int correct,
+  int incorrect,
+  int skipped,
+  int timeMs,
+});
+
 @DriftAccessor(
   tables: [
     AttemptsDbModel,
@@ -391,5 +403,61 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
       ..limit(1);
 
     return query.map((row) => row.read(attemptsDbModel.id)).watchSingleOrNull();
+  }
+
+  Stream<List<CompletedQuizAttemptRow>> watchCompletedQuizAttempts() {
+    final answers = attemptAnswersDbModel;
+
+    Expression<int> countOutcome(AnswerOutcome outcome) =>
+        subqueryExpression<int>(
+          selectOnly(answers)
+            ..addColumns([answers.id.count()])
+            ..where(
+              answers.attemptId.equalsExp(attemptsDbModel.id) &
+                  answers.outcome.equalsValue(outcome),
+            ),
+        );
+
+    final correct = countOutcome(AnswerOutcome.correct);
+    final incorrect = countOutcome(AnswerOutcome.incorrect);
+    final skipped = countOutcome(AnswerOutcome.skipped);
+    final timeMs = subqueryExpression<int>(
+      selectOnly(answers)
+        ..addColumns([answers.timeMs.sum()])
+        ..where(answers.attemptId.equalsExp(attemptsDbModel.id)),
+    );
+
+    final query =
+        select(attemptsDbModel).join([
+            leftOuterJoin(
+              decksDbModel,
+              decksDbModel.id.equalsExp(attemptsDbModel.deckId),
+            ),
+          ])
+          ..addColumns([correct, incorrect, skipped, timeMs])
+          ..where(
+            _isQuizAttempt &
+                attemptsDbModel.status.equalsValue(AttemptStatus.completed),
+          )
+          ..orderBy([
+            OrderingTerm.desc(attemptsDbModel.finishedAt),
+            OrderingTerm.desc(attemptsDbModel.startedAt),
+          ]);
+
+    return query.map<CompletedQuizAttemptRow>((row) {
+      final attempt = row.readTable(attemptsDbModel);
+      final deck = row.readTableOrNull(decksDbModel);
+      return (
+        attemptId: attempt.id,
+        deckId: attempt.deckId,
+        deckName: deck?.name,
+        startedAt: attempt.startedAt,
+        finishedAt: attempt.finishedAt,
+        correct: row.read(correct) ?? 0,
+        incorrect: row.read(incorrect) ?? 0,
+        skipped: row.read(skipped) ?? 0,
+        timeMs: row.read(timeMs) ?? 0,
+      );
+    }).watch();
   }
 }

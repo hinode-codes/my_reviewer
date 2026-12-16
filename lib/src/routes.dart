@@ -9,6 +9,7 @@ import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_session_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_stats_controller.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/screens/deck_detail_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/deck_edit_screen.dart';
@@ -17,6 +18,7 @@ import 'package:my_reviewer/src/features/learn/screens/learn_main_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/question_bank_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/question_edit_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/quiz_session_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_stats_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/group_edit_controller.dart';
@@ -79,9 +81,11 @@ final pageViewerNavigatorKey = GlobalKey<NavigatorState>(
     ),
     TypedStatefulShellBranch<LearnShellBranchData>(
       routes: <TypedRoute<RouteData>>[
+        // Under LearnShellBranchData -> LearnRouteData:
         TypedGoRoute<LearnRouteData>(
           path: "/learn",
           routes: <TypedRoute<RouteData>>[
+            TypedGoRoute<LearnStatsRouteData>(path: "stats"),
             TypedGoRoute<LearnQuestionsRouteData>(
               path: "questions",
               routes: <TypedRoute<RouteData>>[
@@ -308,6 +312,22 @@ class LearnRouteData extends GoRouteData with $LearnRouteData {
       child: LearnMainScreen(
         onOpenDeck: (QuizDeck deck) {
           LearnDeckRouteData(deckId: deck.id, $extra: deck).go(context);
+        },
+      ),
+    );
+  }
+}
+
+class LearnStatsRouteData extends GoRouteData with $LearnStatsRouteData {
+  const LearnStatsRouteData();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuizStatsController>(
+      create: (_) => getIt<QuizStatsController>(),
+      child: QuizStatsScreen(
+        onSelectDeck: (String deckId) {
+          // Wired to LearnDeckStatsRouteData(deckId: deckId).go(context) in Step 2
         },
       ),
     );

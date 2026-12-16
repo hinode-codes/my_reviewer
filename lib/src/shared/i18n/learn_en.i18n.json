@@ -1,6 +1,51 @@
 {
   "main": {
     "title": "@:common.navigation.learn",
+    "stats": {
+      "title": "Quiz Stats",
+      "emptyTitle": "No quiz stats yet",
+      "emptySubtitle": "Finish at least one quiz to see your average score, consistency, and progress by deck.",
+      "backToLearn": "Back to Learn",
+      "deletedDeck": "Deleted deck",
+      "overview": {
+        "avgScore": "Avg quiz score",
+        "quizzesTaken": "Quizzes taken",
+        "consistency": "Consistency",
+        "studyTime": "Study time",
+        "swingSubtitle": "±{swing}% score swing",
+        "notEnoughQuizzes": "Take 2+ quizzes"
+      },
+      "consistency": {
+        "verySteady": "Very steady",
+        "fairlySteady": "Fairly steady",
+        "upAndDown": "Up & down",
+        "notEnoughData": "—"
+      },
+      "trend": {
+        "title": "Recent quiz scores",
+        "notEnoughData": "Finish at least 2 quizzes to see your score trend.",
+        "subtitleTrendingUp": "Last {count} quizzes • Up {delta}% vs your average",
+        "subtitleTrendingDown": "Last {count} quizzes • Down {delta}% vs your average",
+        "subtitleSteady": "Last {count} quizzes • Holding steady near your average",
+        "scoreLegend": "Quiz score",
+        "avgLegend": "Your average ({avg}%)"
+      },
+      "categories": {
+        "strongestLabel": "Strongest topic",
+        "weakestLabel": "Needs practice",
+        "uncategorized": "Uncategorized"
+      },
+      "decks": {
+        "sectionTitle": "By deck",
+        "attemptCount": {
+          "one": "1 quiz",
+          "other": "{n} quizzes"
+        },
+        "avgScoreLabel": "Avg score",
+        "bestLabel": "Best: {value}%",
+        "noAttempts": "No quizzes yet"
+      }
+    },
     "focusArea": {
       "weakestCategory": "{category} • {accuracy}%",
       "missedSummary": "{count} wrong or skipped questions from your latest attempt",

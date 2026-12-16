@@ -106,22 +106,25 @@ class QuizQuestionScene extends StatelessWidget {
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: isAnswered
-                ? FilledButton.icon(
-                    style: actionStyle,
-                    onPressed: () => unawaited(controller.goToNextQuestion()),
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 24),
-                    label: Text(strings.nextAction),
-                  )
-                : OutlinedButton.icon(
-                    style: actionStyle,
-                    onPressed: () =>
-                        unawaited(controller.skipCurrentQuestion()),
-                    icon: const Icon(Icons.skip_next_rounded, size: 24),
-                    label: Text(strings.skipAction),
-                  ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(0, AppSpacing.xs, 0, 0),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: isAnswered
+                  ? FilledButton.icon(
+                      style: actionStyle,
+                      onPressed: () => unawaited(controller.goToNextQuestion()),
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 24),
+                      label: Text(strings.nextAction),
+                    )
+                  : OutlinedButton.icon(
+                      style: actionStyle,
+                      onPressed: () =>
+                          unawaited(controller.skipCurrentQuestion()),
+                      icon: const Icon(Icons.skip_next_rounded, size: 24),
+                      label: Text(strings.skipAction),
+                    ),
+            ),
           ),
         ],
       ),

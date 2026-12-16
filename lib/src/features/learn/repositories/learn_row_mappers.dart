@@ -1,11 +1,13 @@
 // lib/src/features/learn/db/mappers/learn_row_mappers.dart
 import 'package:drift/drift.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/quiz_activity_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_activity.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_attempt.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_category.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_stats_models.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 
 // ---- Categories ------------------------------------------------------------
@@ -19,6 +21,19 @@ extension QuizCategoryRowMapper on QuizCategoriesDbModelData {
   );
 }
 
+extension CompletedQuizAttemptRowMapper on CompletedQuizAttemptRow {
+  CompletedQuizAttemptRecord toDomain() => CompletedQuizAttemptRecord(
+    attemptId: attemptId,
+    deckId: deckId,
+    deckName: deckName,
+    startedAt: startedAt,
+    finishedAt: finishedAt,
+    correctCount: correct,
+    incorrectCount: incorrect,
+    skippedCount: skipped,
+    timeMs: timeMs,
+  );
+}
 // ---- Questions & Options ---------------------------------------------------
 
 extension QuestionOptionRowMapper on QuestionOptionsDbModelData {

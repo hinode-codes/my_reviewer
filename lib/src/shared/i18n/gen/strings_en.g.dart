@@ -350,6 +350,7 @@ class Translations$learn$main$en {
 	/// en: 'Learn'
 	String get title => _root.common.navigation.learn;
 
+	late final Translations$learn$main$stats$en stats = Translations$learn$main$stats$en._(_root);
 	late final Translations$learn$main$focusArea$en focusArea = Translations$learn$main$focusArea$en._(_root);
 	late final Translations$learn$main$progress$en progress = Translations$learn$main$progress$en._(_root);
 	late final Translations$learn$main$actions$en actions = Translations$learn$main$actions$en._(_root);
@@ -1185,6 +1186,36 @@ class Translations$docs$transcription$stats$en {
 
 	/// en: 'Transcribed in {seconds: int}s'
 	String transcribeTime({required int seconds}) => 'Transcribed in ${seconds}s';
+}
+
+// Path: learn.main.stats
+class Translations$learn$main$stats$en {
+	Translations$learn$main$stats$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Quiz Stats'
+	String get title => 'Quiz Stats';
+
+	/// en: 'No quiz stats yet'
+	String get emptyTitle => 'No quiz stats yet';
+
+	/// en: 'Finish at least one quiz to see your average score, consistency, and progress by deck.'
+	String get emptySubtitle => 'Finish at least one quiz to see your average score, consistency, and progress by deck.';
+
+	/// en: 'Back to Learn'
+	String get backToLearn => 'Back to Learn';
+
+	/// en: 'Deleted deck'
+	String get deletedDeck => 'Deleted deck';
+
+	late final Translations$learn$main$stats$overview$en overview = Translations$learn$main$stats$overview$en._(_root);
+	late final Translations$learn$main$stats$consistency$en consistency = Translations$learn$main$stats$consistency$en._(_root);
+	late final Translations$learn$main$stats$trend$en trend = Translations$learn$main$stats$trend$en._(_root);
+	late final Translations$learn$main$stats$categories$en categories = Translations$learn$main$stats$categories$en._(_root);
+	late final Translations$learn$main$stats$decks$en decks = Translations$learn$main$stats$decks$en._(_root);
 }
 
 // Path: learn.main.focusArea
@@ -2749,6 +2780,129 @@ class Translations$docs$transcription$dialogs$transcribeAgain$en {
 	late final Translations$docs$transcription$dialogs$transcribeAgain$actions$en actions = Translations$docs$transcription$dialogs$transcribeAgain$actions$en._(_root);
 }
 
+// Path: learn.main.stats.overview
+class Translations$learn$main$stats$overview$en {
+	Translations$learn$main$stats$overview$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Avg quiz score'
+	String get avgScore => 'Avg quiz score';
+
+	/// en: 'Quizzes taken'
+	String get quizzesTaken => 'Quizzes taken';
+
+	/// en: 'Consistency'
+	String get consistency => 'Consistency';
+
+	/// en: 'Study time'
+	String get studyTime => 'Study time';
+
+	/// en: '±{swing}% score swing'
+	String swingSubtitle({required Object swing}) => '±${swing}% score swing';
+
+	/// en: 'Take 2+ quizzes'
+	String get notEnoughQuizzes => 'Take 2+ quizzes';
+}
+
+// Path: learn.main.stats.consistency
+class Translations$learn$main$stats$consistency$en {
+	Translations$learn$main$stats$consistency$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Very steady'
+	String get verySteady => 'Very steady';
+
+	/// en: 'Fairly steady'
+	String get fairlySteady => 'Fairly steady';
+
+	/// en: 'Up & down'
+	String get upAndDown => 'Up & down';
+
+	/// en: '—'
+	String get notEnoughData => '—';
+}
+
+// Path: learn.main.stats.trend
+class Translations$learn$main$stats$trend$en {
+	Translations$learn$main$stats$trend$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Recent quiz scores'
+	String get title => 'Recent quiz scores';
+
+	/// en: 'Finish at least 2 quizzes to see your score trend.'
+	String get notEnoughData => 'Finish at least 2 quizzes to see your score trend.';
+
+	/// en: 'Last {count} quizzes • Up {delta}% vs your average'
+	String subtitleTrendingUp({required Object count, required Object delta}) => 'Last ${count} quizzes • Up ${delta}% vs your average';
+
+	/// en: 'Last {count} quizzes • Down {delta}% vs your average'
+	String subtitleTrendingDown({required Object count, required Object delta}) => 'Last ${count} quizzes • Down ${delta}% vs your average';
+
+	/// en: 'Last {count} quizzes • Holding steady near your average'
+	String subtitleSteady({required Object count}) => 'Last ${count} quizzes • Holding steady near your average';
+
+	/// en: 'Quiz score'
+	String get scoreLegend => 'Quiz score';
+
+	/// en: 'Your average ({avg}%)'
+	String avgLegend({required Object avg}) => 'Your average (${avg}%)';
+}
+
+// Path: learn.main.stats.categories
+class Translations$learn$main$stats$categories$en {
+	Translations$learn$main$stats$categories$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Strongest topic'
+	String get strongestLabel => 'Strongest topic';
+
+	/// en: 'Needs practice'
+	String get weakestLabel => 'Needs practice';
+
+	/// en: 'Uncategorized'
+	String get uncategorized => 'Uncategorized';
+}
+
+// Path: learn.main.stats.decks
+class Translations$learn$main$stats$decks$en {
+	Translations$learn$main$stats$decks$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'By deck'
+	String get sectionTitle => 'By deck';
+
+	/// en: '(one) {1 quiz} (other) {{n} quizzes}'
+	String attemptCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 quiz',
+		other: '${n} quizzes',
+	);
+
+	/// en: 'Avg score'
+	String get avgScoreLabel => 'Avg score';
+
+	/// en: 'Best: {value}%'
+	String bestLabel({required Object value}) => 'Best: ${value}%';
+
+	/// en: 'No quizzes yet'
+	String get noAttempts => 'No quizzes yet';
+}
+
 // Path: learn.main.decks.actions
 class Translations$learn$main$decks$actions$en {
 	Translations$learn$main$decks$actions$en._(this._root);
@@ -3322,6 +3476,36 @@ extension on Translations {
 			'jobs.transcription.title' => 'Transcribing documents',
 			'jobs.transcription.message' => 'Turning scanned documents into readable text.',
 			'learn.main.title' => _root.common.navigation.learn,
+			'learn.main.stats.title' => 'Quiz Stats',
+			'learn.main.stats.emptyTitle' => 'No quiz stats yet',
+			'learn.main.stats.emptySubtitle' => 'Finish at least one quiz to see your average score, consistency, and progress by deck.',
+			'learn.main.stats.backToLearn' => 'Back to Learn',
+			'learn.main.stats.deletedDeck' => 'Deleted deck',
+			'learn.main.stats.overview.avgScore' => 'Avg quiz score',
+			'learn.main.stats.overview.quizzesTaken' => 'Quizzes taken',
+			'learn.main.stats.overview.consistency' => 'Consistency',
+			'learn.main.stats.overview.studyTime' => 'Study time',
+			'learn.main.stats.overview.swingSubtitle' => ({required Object swing}) => '±${swing}% score swing',
+			'learn.main.stats.overview.notEnoughQuizzes' => 'Take 2+ quizzes',
+			'learn.main.stats.consistency.verySteady' => 'Very steady',
+			'learn.main.stats.consistency.fairlySteady' => 'Fairly steady',
+			'learn.main.stats.consistency.upAndDown' => 'Up & down',
+			'learn.main.stats.consistency.notEnoughData' => '—',
+			'learn.main.stats.trend.title' => 'Recent quiz scores',
+			'learn.main.stats.trend.notEnoughData' => 'Finish at least 2 quizzes to see your score trend.',
+			'learn.main.stats.trend.subtitleTrendingUp' => ({required Object count, required Object delta}) => 'Last ${count} quizzes • Up ${delta}% vs your average',
+			'learn.main.stats.trend.subtitleTrendingDown' => ({required Object count, required Object delta}) => 'Last ${count} quizzes • Down ${delta}% vs your average',
+			'learn.main.stats.trend.subtitleSteady' => ({required Object count}) => 'Last ${count} quizzes • Holding steady near your average',
+			'learn.main.stats.trend.scoreLegend' => 'Quiz score',
+			'learn.main.stats.trend.avgLegend' => ({required Object avg}) => 'Your average (${avg}%)',
+			'learn.main.stats.categories.strongestLabel' => 'Strongest topic',
+			'learn.main.stats.categories.weakestLabel' => 'Needs practice',
+			'learn.main.stats.categories.uncategorized' => 'Uncategorized',
+			'learn.main.stats.decks.sectionTitle' => 'By deck',
+			'learn.main.stats.decks.attemptCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 quiz', other: '${n} quizzes', ), 
+			'learn.main.stats.decks.avgScoreLabel' => 'Avg score',
+			'learn.main.stats.decks.bestLabel' => ({required Object value}) => 'Best: ${value}%',
+			'learn.main.stats.decks.noAttempts' => 'No quizzes yet',
 			'learn.main.focusArea.weakestCategory' => ({required Object category, required Object accuracy}) => '${category} • ${accuracy}%',
 			'learn.main.focusArea.missedSummary' => ({required Object count}) => '${count} wrong or skipped questions from your latest attempt',
 			'learn.main.focusArea.topMissedLabel' => 'Needs review',
@@ -3675,6 +3859,8 @@ extension on Translations {
 			'settings.main.learn.srs.startingEase.title' => 'Starting ease factor',
 			'settings.main.learn.srs.startingEase.description' => 'Controls how quickly review intervals grow after a \'Good\' rating (130%–300%). Higher values space reviews further apart; lower values repeat cards more often.',
 			'settings.main.learn.srs.graduatingInterval.title' => 'Graduating interval',
+			_ => null,
+		} ?? switch (path) {
 			'settings.main.learn.srs.graduatingInterval.description' => 'Number of days until a newly learned card returns for its first review after completing its initial learning steps.',
 			'settings.main.learn.srs.intervalModifier.title' => 'Interval modifier',
 			'settings.main.learn.srs.intervalModifier.description' => 'Global percentage multiplier applied to every review interval. Values below 100% increase review frequency; values above 100% reduce workload.',
@@ -3705,8 +3891,6 @@ extension on Translations {
 			'settings.jobs.title' => 'Background Jobs',
 			'settings.jobs.filters.all' => 'All',
 			'settings.jobs.filters.active' => 'Active',
-			_ => null,
-		} ?? switch (path) {
 			'settings.jobs.filters.failed' => 'Failed',
 			'settings.jobs.filters.completed' => 'Completed',
 			'settings.jobs.types.ocr' => 'Document Transcription',

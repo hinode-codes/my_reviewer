@@ -47,6 +47,11 @@ class LearnMainScreen extends StatelessWidget {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: t.learn.main.stats.title,
+            icon: const Icon(Icons.bar_chart_outlined),
+            onPressed: () => const LearnStatsRouteData().go(context),
+          ),
           PopupMenuButton<_LearnMainAction>(
             onSelected: (action) => unawaited(_handleAction(context, action)),
             itemBuilder: (_) => [

@@ -150,7 +150,7 @@ class QuizOptionTile extends StatelessWidget {
         if (isAnswered && isChosen)
           Positioned(
             top: -8,
-            left: -12,
+            left: 12,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(

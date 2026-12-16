@@ -3,6 +3,7 @@ import 'package:my_reviewer/src/features/learn/db/dao/quiz_activity_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_db_constants.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_activity.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_stats_models.dart';
 import 'package:my_reviewer/src/features/learn/repositories/learn_row_mappers.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
 
@@ -47,6 +48,12 @@ class QuizActivityRepository {
 
   Stream<List<CategoryPerformance>> watchCategoryAccuracy() {
     return _activityDao.watchCategoryAccuracy().map(
+      (rows) => [for (final row in rows) row.toDomain()],
+    );
+  }
+
+  Stream<List<CompletedQuizAttemptRecord>> watchCompletedQuizAttempts() {
+    return _activityDao.watchCompletedQuizAttempts().map(
       (rows) => [for (final row in rows) row.toDomain()],
     );
   }

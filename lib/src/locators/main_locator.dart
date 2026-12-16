@@ -9,10 +9,12 @@ import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_session_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_stats_controller.dart';
 import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/i_quiz_job_queue.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_srs_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_activity_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_attempt_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_category_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_job_queue.dart';
@@ -217,6 +219,12 @@ Future<void> setupLocator() async {
       attemptRepository: getIt<QuizAttemptRepository>(),
     );
   });
+  getIt.registerFactory<QuizStatsController>(
+    () => QuizStatsController(
+      activityRepository: getIt<QuizActivityRepository>(),
+      deckRepository: getIt<DeckRepository>(),
+    ),
+  );
 
   await getIt.allReady();
 }
