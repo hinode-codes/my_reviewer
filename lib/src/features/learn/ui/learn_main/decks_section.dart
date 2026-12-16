@@ -52,7 +52,7 @@ class DecksSection extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: AppSpacing.md,
             crossAxisSpacing: AppSpacing.md,
-            mainAxisExtent: 208,
+            mainAxisExtent: 232,
           ),
           itemCount: decks.length + 1,
           itemBuilder: (context, index) {
@@ -133,8 +133,12 @@ class _DeckTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final deck = summary.deck;
+    final dueCount = context.select<LearnMainController, int>(
+      (c) => c.dueCountForDeck(deck.id),
+    );
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final decksStrings = t.learn.main.decks;
 
     return InkWell(
       borderRadius: BorderRadius.circular(24),
@@ -155,9 +159,9 @@ class _DeckTile extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
-              t.learn.main.decks.questionCount(n: summary.questionCount),
+              decksStrings.questionCount(n: summary.questionCount),
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
@@ -166,6 +170,34 @@ class _DeckTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+            if (dueCount > 0) ...[
+              const SizedBox(height: 4),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: colorScheme.tertiaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.style_outlined,
+                      size: 12,
+                      color: colorScheme.onTertiaryContainer,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      decksStrings.dueCount(count: dueCount),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onTertiaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),

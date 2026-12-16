@@ -7,6 +7,7 @@ import 'package:my_reviewer/src/features/learn/db/dao/quiz_attempt_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/dao/quiz_category_dao.dart';
 import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/question_srs_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_activity_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_attempt_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_category_repository.dart';
@@ -24,6 +25,7 @@ import 'package:my_reviewer/src/features/scanned_documents/repositories/local_sc
 import 'package:my_reviewer/src/features/scanned_documents/repositories/local_transcription_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/local_transcription_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
@@ -44,7 +46,19 @@ void setupCoreLocators(GetIt getIt, {bool isBackgroundIsolate = false}) {
   getIt.registerLazySingleton<GroupStorageLayout>(
     () => GroupStorageLayout(getIt<IFileStorageService>()),
   );
+  getIt.registerSingletonAsync<AppSettingsService>(() async {
+    final settings = AppSettingsService();
+    await settings.initialize();
+    return settings;
+  });
 
+  getIt.registerSingletonWithDependencies<QuestionSrsRepository>(
+    () => QuestionSrsRepository(
+      getIt<AppDatabase>().questionSrsDao,
+      getIt<AppSettingsService>(),
+    ),
+    dependsOn: [AppSettingsService],
+  );
   // --- Database & DAOs ---
   getIt.registerLazySingleton<AppDatabase>(
     () => AppDatabase(),

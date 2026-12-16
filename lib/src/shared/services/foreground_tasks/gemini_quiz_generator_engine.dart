@@ -5,40 +5,23 @@ import 'package:googleai_dart/googleai_dart.dart' hide TimeoutException;
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_generation_job_payload.dart';
 import 'package:my_reviewer/src/features/learn/services/quiz_source_loader.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/shared/constants/ai_model.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/gemini_ocr_engine.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/ocr_prompt.dart';
 
 class GeminiQuizGeneratorEngine {
-  GeminiQuizGeneratorEngine({required String apiToken})
-    : _client = GoogleAIClient(
+  GeminiQuizGeneratorEngine({required AppSettingsService settings})
+    : _settings = settings,
+      _client = GoogleAIClient(
         config: GoogleAIConfig.googleAI(
-          authProvider: ApiKeyProvider(apiToken),
+          authProvider: ApiKeyProvider(settings.effectiveAiToken),
           timeout: geminiRequestTimeout,
         ),
       );
 
+  final AppSettingsService _settings;
   final GoogleAIClient _client;
-
-  static const _systemPrompt = '''
-You are an expert educator generating high-yield study questions from provided study material.
-Output ONLY JSON Lines (JSONL): one valid, self-contained JSON object per line, with no markdown code fences, no commentary, and no surrounding array.
-
-Each line MUST match this exact schema:
-{"kind":"multipleChoice"|"trueFalse","difficulty":"easy"|"medium"|"hard","category":"Short Topic Name","prompt":"Question text","explanation":"Concise explanation of why the answer is correct","options":[{"label":"Option text","isCorrect":true},{"label":"Distractor text","isCorrect":false}]}
-
-Rules:
-- Emit exactly one JSON object per line (no pretty-printing across multiple lines).
-- Every question MUST have strictly ONE option with "isCorrect": true.
-- "multipleChoice" questions MUST have 4 distinct, plausible options.
-- "trueFalse" questions MUST have exactly 2 options: "True" and "False".
-- Ground all questions strictly in the provided material.
-- Mathematics & calculations:
-  - Solve and verify every calculation step-by-step (using Python code execution when helpful) before emitting the JSON object.
-  - Ensure distractors represent distinct, genuinely incorrect values or common conceptual mistakes—never mathematically equivalent forms of the correct answer (e.g., do not pair "0.5" and "1/2").
-  - Format mathematical expressions in LaTeX using \$...\$ for inline math and \$\$...\$\$ for display equations.
-  - Because the output is JSON, double-escape all LaTeX backslashes (e.g., write "\\\\frac{a}{b}", "\\\\times", "\\\\sqrt{x}", "\\\\theta", "\\\\neq") so backslashes are preserved after JSON parsing.
-''';
 
   OcrStreamSession startGeneration({
     required QuizGenerationJobPayload payload,
@@ -104,9 +87,11 @@ Rules:
 
       final sub = _client.models
           .streamGenerateContent(
-            model: geminiQuizModel,
+            model: _settings.quizGenerationModel,
             request: GenerateContentRequest(
-              systemInstruction: Content(parts: [TextPart(_systemPrompt)]),
+              systemInstruction: Content(
+                parts: [TextPart(_settings.quizGenerationPrompt)],
+              ),
               generationConfig: GenerationConfig(
                 temperature: 0.2,
                 thinkingConfig: ThinkingConfig(

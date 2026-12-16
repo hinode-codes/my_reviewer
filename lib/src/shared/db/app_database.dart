@@ -2,12 +2,14 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:my_reviewer/src/features/learn/db/dao/deck_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/dao/question_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/question_srs_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/dao/quiz_activity_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/dao/quiz_attempt_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/dao/quiz_category_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/models/attempts_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/decks_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/question_options_db_model.dart';
+import 'package:my_reviewer/src/features/learn/db/models/question_srs_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/questions_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/quiz_categories_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_schema.dart';
@@ -19,15 +21,13 @@ import 'package:my_reviewer/src/features/scanned_documents/db/models/scanned_doc
 import 'package:my_reviewer/src/features/scanned_documents/db/models/scanned_documents_db_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/views/scanned_document_group_count.dart';
 import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
+import 'package:my_reviewer/src/shared/db/models/folders_db_model.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:my_reviewer/src/shared/db/models/folders_db_model.dart';
-import "package:my_reviewer/src/features/learn/models/quiz_enums.dart";
+import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 
-part "app_database.g.dart";
-
-/// Actual SQL table name of [JobsDbModel] (drift's snake_case of the class).
+part 'app_database.g.dart';
 
 @DriftDatabase(
   tables: [
@@ -44,6 +44,7 @@ part "app_database.g.dart";
     DeckQuestionsDbModel,
     AttemptsDbModel,
     AttemptAnswersDbModel,
+    QuestionSrsDbModel,
   ],
   daos: [
     ScannedDocumentGroupsDao,
@@ -55,6 +56,7 @@ part "app_database.g.dart";
     DeckDao,
     QuizAttemptDao,
     QuizActivityDao,
+    QuestionSrsDao,
   ],
   views: [ScannedDocumentGroupCount],
 )
@@ -62,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,9 +86,11 @@ class AppDatabase extends _$AppDatabase {
           ),
         );
       }
-
       if (from < 6) {
         await m.addColumn(jobsDbModel, jobsDbModel.finalOutput);
+      }
+      if (from < 7) {
+        await m.createTable(questionSrsDbModel);
       }
     },
   );

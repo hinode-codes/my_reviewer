@@ -5883,6 +5883,547 @@ class AttemptAnswersDbModelCompanion
   }
 }
 
+class $QuestionSrsDbModelTable extends QuestionSrsDbModel
+    with TableInfo<$QuestionSrsDbModelTable, QuestionSrsDbModelData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestionSrsDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES questions_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SrsCardState, int> state =
+      GeneratedColumn<int>(
+        'state',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<SrsCardState>($QuestionSrsDbModelTable.$converterstate);
+  static const VerificationMeta _repetitionsMeta = const VerificationMeta(
+    'repetitions',
+  );
+  @override
+  late final GeneratedColumn<int> repetitions = GeneratedColumn<int>(
+    'repetitions',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _intervalMinutesMeta = const VerificationMeta(
+    'intervalMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> intervalMinutes = GeneratedColumn<int>(
+    'interval_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _easeFactorMeta = const VerificationMeta(
+    'easeFactor',
+  );
+  @override
+  late final GeneratedColumn<double> easeFactor = GeneratedColumn<double>(
+    'ease_factor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2.5),
+  );
+  static const VerificationMeta _lapsesMeta = const VerificationMeta('lapses');
+  @override
+  late final GeneratedColumn<int> lapses = GeneratedColumn<int>(
+    'lapses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _dueAtMeta = const VerificationMeta('dueAt');
+  @override
+  late final GeneratedColumn<DateTime> dueAt = GeneratedColumn<DateTime>(
+    'due_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastReviewedAtMeta = const VerificationMeta(
+    'lastReviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastReviewedAt =
+      GeneratedColumn<DateTime>(
+        'last_reviewed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    questionId,
+    state,
+    repetitions,
+    intervalMinutes,
+    easeFactor,
+    lapses,
+    dueAt,
+    lastReviewedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'question_srs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestionSrsDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('repetitions')) {
+      context.handle(
+        _repetitionsMeta,
+        repetitions.isAcceptableOrUnknown(
+          data['repetitions']!,
+          _repetitionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('interval_minutes')) {
+      context.handle(
+        _intervalMinutesMeta,
+        intervalMinutes.isAcceptableOrUnknown(
+          data['interval_minutes']!,
+          _intervalMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ease_factor')) {
+      context.handle(
+        _easeFactorMeta,
+        easeFactor.isAcceptableOrUnknown(data['ease_factor']!, _easeFactorMeta),
+      );
+    }
+    if (data.containsKey('lapses')) {
+      context.handle(
+        _lapsesMeta,
+        lapses.isAcceptableOrUnknown(data['lapses']!, _lapsesMeta),
+      );
+    }
+    if (data.containsKey('due_at')) {
+      context.handle(
+        _dueAtMeta,
+        dueAt.isAcceptableOrUnknown(data['due_at']!, _dueAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dueAtMeta);
+    }
+    if (data.containsKey('last_reviewed_at')) {
+      context.handle(
+        _lastReviewedAtMeta,
+        lastReviewedAt.isAcceptableOrUnknown(
+          data['last_reviewed_at']!,
+          _lastReviewedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {questionId};
+  @override
+  QuestionSrsDbModelData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestionSrsDbModelData(
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      )!,
+      state: $QuestionSrsDbModelTable.$converterstate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}state'],
+        )!,
+      ),
+      repetitions: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repetitions'],
+      )!,
+      intervalMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_minutes'],
+      )!,
+      easeFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ease_factor'],
+      )!,
+      lapses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lapses'],
+      )!,
+      dueAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_at'],
+      )!,
+      lastReviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_reviewed_at'],
+      ),
+    );
+  }
+
+  @override
+  $QuestionSrsDbModelTable createAlias(String alias) {
+    return $QuestionSrsDbModelTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SrsCardState, int, int> $converterstate =
+      const EnumIndexConverter<SrsCardState>(SrsCardState.values);
+}
+
+class QuestionSrsDbModelData extends DataClass
+    implements Insertable<QuestionSrsDbModelData> {
+  final String questionId;
+  final SrsCardState state;
+  final int repetitions;
+
+  /// Current scheduled interval in minutes (supports <1d learning steps and
+  /// multi-day intervals in a single column).
+  final int intervalMinutes;
+  final double easeFactor;
+  final int lapses;
+  final DateTime dueAt;
+  final DateTime? lastReviewedAt;
+  const QuestionSrsDbModelData({
+    required this.questionId,
+    required this.state,
+    required this.repetitions,
+    required this.intervalMinutes,
+    required this.easeFactor,
+    required this.lapses,
+    required this.dueAt,
+    this.lastReviewedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['question_id'] = Variable<String>(questionId);
+    {
+      map['state'] = Variable<int>(
+        $QuestionSrsDbModelTable.$converterstate.toSql(state),
+      );
+    }
+    map['repetitions'] = Variable<int>(repetitions);
+    map['interval_minutes'] = Variable<int>(intervalMinutes);
+    map['ease_factor'] = Variable<double>(easeFactor);
+    map['lapses'] = Variable<int>(lapses);
+    map['due_at'] = Variable<DateTime>(dueAt);
+    if (!nullToAbsent || lastReviewedAt != null) {
+      map['last_reviewed_at'] = Variable<DateTime>(lastReviewedAt);
+    }
+    return map;
+  }
+
+  QuestionSrsDbModelCompanion toCompanion(bool nullToAbsent) {
+    return QuestionSrsDbModelCompanion(
+      questionId: Value(questionId),
+      state: Value(state),
+      repetitions: Value(repetitions),
+      intervalMinutes: Value(intervalMinutes),
+      easeFactor: Value(easeFactor),
+      lapses: Value(lapses),
+      dueAt: Value(dueAt),
+      lastReviewedAt: lastReviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastReviewedAt),
+    );
+  }
+
+  factory QuestionSrsDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestionSrsDbModelData(
+      questionId: serializer.fromJson<String>(json['questionId']),
+      state: $QuestionSrsDbModelTable.$converterstate.fromJson(
+        serializer.fromJson<int>(json['state']),
+      ),
+      repetitions: serializer.fromJson<int>(json['repetitions']),
+      intervalMinutes: serializer.fromJson<int>(json['intervalMinutes']),
+      easeFactor: serializer.fromJson<double>(json['easeFactor']),
+      lapses: serializer.fromJson<int>(json['lapses']),
+      dueAt: serializer.fromJson<DateTime>(json['dueAt']),
+      lastReviewedAt: serializer.fromJson<DateTime?>(json['lastReviewedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'questionId': serializer.toJson<String>(questionId),
+      'state': serializer.toJson<int>(
+        $QuestionSrsDbModelTable.$converterstate.toJson(state),
+      ),
+      'repetitions': serializer.toJson<int>(repetitions),
+      'intervalMinutes': serializer.toJson<int>(intervalMinutes),
+      'easeFactor': serializer.toJson<double>(easeFactor),
+      'lapses': serializer.toJson<int>(lapses),
+      'dueAt': serializer.toJson<DateTime>(dueAt),
+      'lastReviewedAt': serializer.toJson<DateTime?>(lastReviewedAt),
+    };
+  }
+
+  QuestionSrsDbModelData copyWith({
+    String? questionId,
+    SrsCardState? state,
+    int? repetitions,
+    int? intervalMinutes,
+    double? easeFactor,
+    int? lapses,
+    DateTime? dueAt,
+    Value<DateTime?> lastReviewedAt = const Value.absent(),
+  }) => QuestionSrsDbModelData(
+    questionId: questionId ?? this.questionId,
+    state: state ?? this.state,
+    repetitions: repetitions ?? this.repetitions,
+    intervalMinutes: intervalMinutes ?? this.intervalMinutes,
+    easeFactor: easeFactor ?? this.easeFactor,
+    lapses: lapses ?? this.lapses,
+    dueAt: dueAt ?? this.dueAt,
+    lastReviewedAt: lastReviewedAt.present
+        ? lastReviewedAt.value
+        : this.lastReviewedAt,
+  );
+  QuestionSrsDbModelData copyWithCompanion(QuestionSrsDbModelCompanion data) {
+    return QuestionSrsDbModelData(
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      state: data.state.present ? data.state.value : this.state,
+      repetitions: data.repetitions.present
+          ? data.repetitions.value
+          : this.repetitions,
+      intervalMinutes: data.intervalMinutes.present
+          ? data.intervalMinutes.value
+          : this.intervalMinutes,
+      easeFactor: data.easeFactor.present
+          ? data.easeFactor.value
+          : this.easeFactor,
+      lapses: data.lapses.present ? data.lapses.value : this.lapses,
+      dueAt: data.dueAt.present ? data.dueAt.value : this.dueAt,
+      lastReviewedAt: data.lastReviewedAt.present
+          ? data.lastReviewedAt.value
+          : this.lastReviewedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionSrsDbModelData(')
+          ..write('questionId: $questionId, ')
+          ..write('state: $state, ')
+          ..write('repetitions: $repetitions, ')
+          ..write('intervalMinutes: $intervalMinutes, ')
+          ..write('easeFactor: $easeFactor, ')
+          ..write('lapses: $lapses, ')
+          ..write('dueAt: $dueAt, ')
+          ..write('lastReviewedAt: $lastReviewedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    questionId,
+    state,
+    repetitions,
+    intervalMinutes,
+    easeFactor,
+    lapses,
+    dueAt,
+    lastReviewedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestionSrsDbModelData &&
+          other.questionId == this.questionId &&
+          other.state == this.state &&
+          other.repetitions == this.repetitions &&
+          other.intervalMinutes == this.intervalMinutes &&
+          other.easeFactor == this.easeFactor &&
+          other.lapses == this.lapses &&
+          other.dueAt == this.dueAt &&
+          other.lastReviewedAt == this.lastReviewedAt);
+}
+
+class QuestionSrsDbModelCompanion
+    extends UpdateCompanion<QuestionSrsDbModelData> {
+  final Value<String> questionId;
+  final Value<SrsCardState> state;
+  final Value<int> repetitions;
+  final Value<int> intervalMinutes;
+  final Value<double> easeFactor;
+  final Value<int> lapses;
+  final Value<DateTime> dueAt;
+  final Value<DateTime?> lastReviewedAt;
+  final Value<int> rowid;
+  const QuestionSrsDbModelCompanion({
+    this.questionId = const Value.absent(),
+    this.state = const Value.absent(),
+    this.repetitions = const Value.absent(),
+    this.intervalMinutes = const Value.absent(),
+    this.easeFactor = const Value.absent(),
+    this.lapses = const Value.absent(),
+    this.dueAt = const Value.absent(),
+    this.lastReviewedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuestionSrsDbModelCompanion.insert({
+    required String questionId,
+    required SrsCardState state,
+    this.repetitions = const Value.absent(),
+    this.intervalMinutes = const Value.absent(),
+    this.easeFactor = const Value.absent(),
+    this.lapses = const Value.absent(),
+    required DateTime dueAt,
+    this.lastReviewedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : questionId = Value(questionId),
+       state = Value(state),
+       dueAt = Value(dueAt);
+  static Insertable<QuestionSrsDbModelData> custom({
+    Expression<String>? questionId,
+    Expression<int>? state,
+    Expression<int>? repetitions,
+    Expression<int>? intervalMinutes,
+    Expression<double>? easeFactor,
+    Expression<int>? lapses,
+    Expression<DateTime>? dueAt,
+    Expression<DateTime>? lastReviewedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (questionId != null) 'question_id': questionId,
+      if (state != null) 'state': state,
+      if (repetitions != null) 'repetitions': repetitions,
+      if (intervalMinutes != null) 'interval_minutes': intervalMinutes,
+      if (easeFactor != null) 'ease_factor': easeFactor,
+      if (lapses != null) 'lapses': lapses,
+      if (dueAt != null) 'due_at': dueAt,
+      if (lastReviewedAt != null) 'last_reviewed_at': lastReviewedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuestionSrsDbModelCompanion copyWith({
+    Value<String>? questionId,
+    Value<SrsCardState>? state,
+    Value<int>? repetitions,
+    Value<int>? intervalMinutes,
+    Value<double>? easeFactor,
+    Value<int>? lapses,
+    Value<DateTime>? dueAt,
+    Value<DateTime?>? lastReviewedAt,
+    Value<int>? rowid,
+  }) {
+    return QuestionSrsDbModelCompanion(
+      questionId: questionId ?? this.questionId,
+      state: state ?? this.state,
+      repetitions: repetitions ?? this.repetitions,
+      intervalMinutes: intervalMinutes ?? this.intervalMinutes,
+      easeFactor: easeFactor ?? this.easeFactor,
+      lapses: lapses ?? this.lapses,
+      dueAt: dueAt ?? this.dueAt,
+      lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<int>(
+        $QuestionSrsDbModelTable.$converterstate.toSql(state.value),
+      );
+    }
+    if (repetitions.present) {
+      map['repetitions'] = Variable<int>(repetitions.value);
+    }
+    if (intervalMinutes.present) {
+      map['interval_minutes'] = Variable<int>(intervalMinutes.value);
+    }
+    if (easeFactor.present) {
+      map['ease_factor'] = Variable<double>(easeFactor.value);
+    }
+    if (lapses.present) {
+      map['lapses'] = Variable<int>(lapses.value);
+    }
+    if (dueAt.present) {
+      map['due_at'] = Variable<DateTime>(dueAt.value);
+    }
+    if (lastReviewedAt.present) {
+      map['last_reviewed_at'] = Variable<DateTime>(lastReviewedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionSrsDbModelCompanion(')
+          ..write('questionId: $questionId, ')
+          ..write('state: $state, ')
+          ..write('repetitions: $repetitions, ')
+          ..write('intervalMinutes: $intervalMinutes, ')
+          ..write('easeFactor: $easeFactor, ')
+          ..write('lapses: $lapses, ')
+          ..write('dueAt: $dueAt, ')
+          ..write('lastReviewedAt: $lastReviewedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class ScannedDocumentGroupCountData extends DataClass {
   final String id;
   final int? docCount;
@@ -6036,6 +6577,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $AttemptAnswersDbModelTable attemptAnswersDbModel =
       $AttemptAnswersDbModelTable(this);
+  late final $QuestionSrsDbModelTable questionSrsDbModel =
+      $QuestionSrsDbModelTable(this);
   late final $ScannedDocumentGroupCountView scannedDocumentGroupCount =
       $ScannedDocumentGroupCountView(this);
   late final Index jobsRunnableIdx = Index(
@@ -6089,6 +6632,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final QuizActivityDao quizActivityDao = QuizActivityDao(
     this as AppDatabase,
   );
+  late final QuestionSrsDao questionSrsDao = QuestionSrsDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6107,6 +6653,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     deckQuestionsDbModel,
     attemptsDbModel,
     attemptAnswersDbModel,
+    questionSrsDbModel,
     scannedDocumentGroupCount,
     jobsRunnableIdx,
     jobsTypeStatusIdx,
@@ -6236,6 +6783,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       result: [
         TableUpdate('attempt_answers_db_model', kind: UpdateKind.update),
       ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'questions_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('question_srs', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -8997,6 +9551,30 @@ final class $$QuestionsDbModelTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $QuestionSrsDbModelTable,
+    List<QuestionSrsDbModelData>
+  >
+  _questionSrsDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.questionSrsDbModel,
+        aliasName: 'questions_db_model__id__question_srs__question_id',
+      );
+
+  $$QuestionSrsDbModelTableProcessedTableManager get questionSrsDbModelRefs {
+    final manager = $$QuestionSrsDbModelTableTableManager(
+      $_db,
+      $_db.questionSrsDbModel,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _questionSrsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$QuestionsDbModelTableFilterComposer
@@ -9178,6 +9756,31 @@ class $$QuestionsDbModelTableFilterComposer
                     $removeJoinBuilderFromRootComposer,
               ),
         );
+    return f(composer);
+  }
+
+  Expression<bool> questionSrsDbModelRefs(
+    Expression<bool> Function($$QuestionSrsDbModelTableFilterComposer f) f,
+  ) {
+    final $$QuestionSrsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questionSrsDbModel,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionSrsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.questionSrsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -9451,6 +10054,32 @@ class $$QuestionsDbModelTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> questionSrsDbModelRefs<T extends Object>(
+    Expression<T> Function($$QuestionSrsDbModelTableAnnotationComposer a) f,
+  ) {
+    final $$QuestionSrsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.questionSrsDbModel,
+          getReferencedColumn: (t) => t.questionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuestionSrsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.questionSrsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$QuestionsDbModelTableTableManager
@@ -9472,6 +10101,7 @@ class $$QuestionsDbModelTableTableManager
             bool questionOptionsDbModelRefs,
             bool deckQuestionsDbModelRefs,
             bool attemptAnswersDbModelRefs,
+            bool questionSrsDbModelRefs,
           })
         > {
   $$QuestionsDbModelTableTableManager(
@@ -9560,6 +10190,7 @@ class $$QuestionsDbModelTableTableManager
                 questionOptionsDbModelRefs = false,
                 deckQuestionsDbModelRefs = false,
                 attemptAnswersDbModelRefs = false,
+                questionSrsDbModelRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -9567,6 +10198,7 @@ class $$QuestionsDbModelTableTableManager
                     if (questionOptionsDbModelRefs) db.questionOptionsDbModel,
                     if (deckQuestionsDbModelRefs) db.deckQuestionsDbModel,
                     if (attemptAnswersDbModelRefs) db.attemptAnswersDbModel,
+                    if (questionSrsDbModelRefs) db.questionSrsDbModel,
                   ],
                   addJoins:
                       <
@@ -9671,6 +10303,26 @@ class $$QuestionsDbModelTableTableManager
                           referencedColumn: 'question_id',
                           typedResults: items,
                         ),
+                      if (questionSrsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          QuestionsDbModelData,
+                          $QuestionsDbModelTable,
+                          QuestionSrsDbModelData,
+                          $QuestionSrsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsDbModelTableReferences
+                              ._questionSrsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).questionSrsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'question_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -9697,6 +10349,7 @@ typedef $$QuestionsDbModelTableProcessedTableManager =
         bool questionOptionsDbModelRefs,
         bool deckQuestionsDbModelRefs,
         bool attemptAnswersDbModelRefs,
+        bool questionSrsDbModelRefs,
       })
     >;
 typedef $$QuestionOptionsDbModelTableCreateCompanionBuilder =
@@ -12412,6 +13065,404 @@ typedef $$AttemptAnswersDbModelTableProcessedTableManager =
         bool selectedOptionId,
       })
     >;
+typedef $$QuestionSrsDbModelTableCreateCompanionBuilder =
+    QuestionSrsDbModelCompanion Function({
+      required String questionId,
+      required SrsCardState state,
+      Value<int> repetitions,
+      Value<int> intervalMinutes,
+      Value<double> easeFactor,
+      Value<int> lapses,
+      required DateTime dueAt,
+      Value<DateTime?> lastReviewedAt,
+      Value<int> rowid,
+    });
+typedef $$QuestionSrsDbModelTableUpdateCompanionBuilder =
+    QuestionSrsDbModelCompanion Function({
+      Value<String> questionId,
+      Value<SrsCardState> state,
+      Value<int> repetitions,
+      Value<int> intervalMinutes,
+      Value<double> easeFactor,
+      Value<int> lapses,
+      Value<DateTime> dueAt,
+      Value<DateTime?> lastReviewedAt,
+      Value<int> rowid,
+    });
+
+final class $$QuestionSrsDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $QuestionSrsDbModelTable,
+          QuestionSrsDbModelData
+        > {
+  $$QuestionSrsDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuestionsDbModelTable _questionIdTable(_$AppDatabase db) => db
+      .questionsDbModel
+      .createAlias('question_srs__question_id__questions_db_model__id');
+
+  $$QuestionsDbModelTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<String>('question_id')!;
+
+    final manager = $$QuestionsDbModelTableTableManager(
+      $_db,
+      $_db.questionsDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$QuestionSrsDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $QuestionSrsDbModelTable> {
+  $$QuestionSrsDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<SrsCardState, SrsCardState, int> get state =>
+      $composableBuilder(
+        column: $table.state,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get repetitions => $composableBuilder(
+    column: $table.repetitions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalMinutes => $composableBuilder(
+    column: $table.intervalMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lapses => $composableBuilder(
+    column: $table.lapses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueAt => $composableBuilder(
+    column: $table.dueAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastReviewedAt => $composableBuilder(
+    column: $table.lastReviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuestionsDbModelTableFilterComposer get questionId {
+    final $$QuestionsDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionSrsDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuestionSrsDbModelTable> {
+  $$QuestionSrsDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repetitions => $composableBuilder(
+    column: $table.repetitions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalMinutes => $composableBuilder(
+    column: $table.intervalMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lapses => $composableBuilder(
+    column: $table.lapses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dueAt => $composableBuilder(
+    column: $table.dueAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastReviewedAt => $composableBuilder(
+    column: $table.lastReviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuestionsDbModelTableOrderingComposer get questionId {
+    final $$QuestionsDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionSrsDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuestionSrsDbModelTable> {
+  $$QuestionSrsDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<SrsCardState, int> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<int> get repetitions => $composableBuilder(
+    column: $table.repetitions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get intervalMinutes => $composableBuilder(
+    column: $table.intervalMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lapses =>
+      $composableBuilder(column: $table.lapses, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dueAt =>
+      $composableBuilder(column: $table.dueAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastReviewedAt => $composableBuilder(
+    column: $table.lastReviewedAt,
+    builder: (column) => column,
+  );
+
+  $$QuestionsDbModelTableAnnotationComposer get questionId {
+    final $$QuestionsDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questionsDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questionsDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestionSrsDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuestionSrsDbModelTable,
+          QuestionSrsDbModelData,
+          $$QuestionSrsDbModelTableFilterComposer,
+          $$QuestionSrsDbModelTableOrderingComposer,
+          $$QuestionSrsDbModelTableAnnotationComposer,
+          $$QuestionSrsDbModelTableCreateCompanionBuilder,
+          $$QuestionSrsDbModelTableUpdateCompanionBuilder,
+          (QuestionSrsDbModelData, $$QuestionSrsDbModelTableReferences),
+          QuestionSrsDbModelData,
+          PrefetchHooks Function({bool questionId})
+        > {
+  $$QuestionSrsDbModelTableTableManager(
+    _$AppDatabase db,
+    $QuestionSrsDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuestionSrsDbModelTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuestionSrsDbModelTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuestionSrsDbModelTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> questionId = const Value.absent(),
+                Value<SrsCardState> state = const Value.absent(),
+                Value<int> repetitions = const Value.absent(),
+                Value<int> intervalMinutes = const Value.absent(),
+                Value<double> easeFactor = const Value.absent(),
+                Value<int> lapses = const Value.absent(),
+                Value<DateTime> dueAt = const Value.absent(),
+                Value<DateTime?> lastReviewedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionSrsDbModelCompanion(
+                questionId: questionId,
+                state: state,
+                repetitions: repetitions,
+                intervalMinutes: intervalMinutes,
+                easeFactor: easeFactor,
+                lapses: lapses,
+                dueAt: dueAt,
+                lastReviewedAt: lastReviewedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String questionId,
+                required SrsCardState state,
+                Value<int> repetitions = const Value.absent(),
+                Value<int> intervalMinutes = const Value.absent(),
+                Value<double> easeFactor = const Value.absent(),
+                Value<int> lapses = const Value.absent(),
+                required DateTime dueAt,
+                Value<DateTime?> lastReviewedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionSrsDbModelCompanion.insert(
+                questionId: questionId,
+                state: state,
+                repetitions: repetitions,
+                intervalMinutes: intervalMinutes,
+                easeFactor: easeFactor,
+                lapses: lapses,
+                dueAt: dueAt,
+                lastReviewedAt: lastReviewedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuestionSrsDbModelTable, QuestionSrsDbModelData>(
+                    table,
+                  ),
+                  $$QuestionSrsDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({questionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (questionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.questionId,
+                        referencedTable: $$QuestionSrsDbModelTableReferences
+                            ._questionIdTable(db),
+                        referencedColumn: $$QuestionSrsDbModelTableReferences
+                            ._questionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$QuestionSrsDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuestionSrsDbModelTable,
+      QuestionSrsDbModelData,
+      $$QuestionSrsDbModelTableFilterComposer,
+      $$QuestionSrsDbModelTableOrderingComposer,
+      $$QuestionSrsDbModelTableAnnotationComposer,
+      $$QuestionSrsDbModelTableCreateCompanionBuilder,
+      $$QuestionSrsDbModelTableUpdateCompanionBuilder,
+      (QuestionSrsDbModelData, $$QuestionSrsDbModelTableReferences),
+      QuestionSrsDbModelData,
+      PrefetchHooks Function({bool questionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12456,4 +13507,6 @@ class $AppDatabaseManager {
       $$AttemptsDbModelTableTableManager(_db, _db.attemptsDbModel);
   $$AttemptAnswersDbModelTableTableManager get attemptAnswersDbModel =>
       $$AttemptAnswersDbModelTableTableManager(_db, _db.attemptAnswersDbModel);
+  $$QuestionSrsDbModelTableTableManager get questionSrsDbModel =>
+      $$QuestionSrsDbModelTableTableManager(_db, _db.questionSrsDbModel);
 }

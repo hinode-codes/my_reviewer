@@ -63,3 +63,5 @@ optional:
 
 investigate whether sourceDocId from questions is populated properly, or is
 the only last selected doc in list the one being used as the 'source' if more than one is selected for quiz generation?
+
+scanning of doc (like questionnare or handout) para direkta generate quiz, di na store sa app.

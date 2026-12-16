@@ -6,6 +6,7 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:googleai_dart/googleai_dart.dart' hide TimeoutException, File;
 import 'package:my_reviewer/src/features/scanned_documents/utils/strings.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/shared/constants/ai_model.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/ocr_prompt.dart';
 
@@ -21,14 +22,16 @@ class OcrStreamSession {
 }
 
 class GeminiOcrEngine {
-  GeminiOcrEngine({required String apiToken})
-    : _client = GoogleAIClient(
+  GeminiOcrEngine({required AppSettingsService settings})
+    : _settings = settings,
+      _client = GoogleAIClient(
         config: GoogleAIConfig.googleAI(
-          authProvider: ApiKeyProvider(apiToken),
+          authProvider: ApiKeyProvider(settings.effectiveAiToken),
           timeout: geminiRequestTimeout,
         ),
       );
 
+  final AppSettingsService _settings;
   final GoogleAIClient _client;
 
   OcrStreamSession startTranscription({
@@ -85,7 +88,7 @@ class GeminiOcrEngine {
 
       final sub = _client.models
           .streamGenerateContent(
-            model: geminiOcrModel,
+            model: _settings.transcriptionModel,
             request: _buildRequest(
               userInstruction: userInstruction,
               imageBytes: imageBytes,
@@ -168,7 +171,9 @@ class GeminiOcrEngine {
     required Uint8List imageBytes,
   }) {
     return GenerateContentRequest(
-      systemInstruction: Content(parts: [TextPart(ocrTranscriptionPrompt)]),
+      systemInstruction: Content(
+        parts: [TextPart(_settings.transcriptionPrompt)],
+      ),
       generationConfig: GenerationConfig(
         temperature: 0.0,
         thinkingConfig: ThinkingConfig(

@@ -69,6 +69,7 @@ dependencies:
   flutter_svg: ^2.6.0
   archive: ^4.7.1
   file_picker: ^13.6.3
+  emojis: ^3.3.0
 
 dev_dependencies:
   flutter_test:

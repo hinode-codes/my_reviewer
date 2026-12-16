@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_edit_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/flashcard_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
@@ -423,7 +424,14 @@ class LearnDeckFlashcardsRouteData extends GoRouteData
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return FlashcardSessionScreen(deckId: deckId);
+    return ChangeNotifierProvider<FlashcardSessionController>(
+      create: (_) {
+        final controller = getIt<FlashcardSessionController>(param1: deckId);
+        unawaited(controller.initialize());
+        return controller;
+      },
+      child: FlashcardSessionScreen(deckId: deckId),
+    );
   }
 }
 

@@ -9,6 +9,7 @@ import 'package:my_reviewer/src/features/learn/services/quiz_source_loader.dart'
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/locators/background_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/constants/ai_model.dart';
@@ -60,11 +61,14 @@ class OcrForegroundTask extends TaskHandler {
 
     final jobReadRepo = getItBackground<IJobReadRepository>();
     final jobWriteRepo = getItBackground<IJobWriteRepository>();
+    final settings = await getItBackground.getAsync<AppSettingsService>();
 
-    final engine = GeminiOcrEngine(apiToken: aiToken);
-    _engine = engine;
+    await settings.reload();
+
+    final ocrEngine = GeminiOcrEngine(settings: settings);
+    _engine = ocrEngine;
     _runner = OcrJobRunner(
-      engine: engine,
+      engine: ocrEngine,
       jobReadRepo: jobReadRepo,
       jobWriteRepo: jobWriteRepo,
       documentDao: getItBackground<ScannedDocumentDao>(),
@@ -72,7 +76,7 @@ class OcrForegroundTask extends TaskHandler {
       transcriptionRepo: getItBackground<ITranscriptionWriteRepository>(),
     );
 
-    final quizEngine = GeminiQuizGeneratorEngine(apiToken: aiToken);
+    final quizEngine = GeminiQuizGeneratorEngine(settings: settings);
     _quizEngine = quizEngine;
     _quizRunner = QuizGenerationJobRunner(
       engine: quizEngine,

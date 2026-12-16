@@ -1,10 +1,32 @@
 {
   "main": {
     "title": "@:common.navigation.learn",
+    "focusArea": {
+      "weakestCategory": "{category} • {accuracy}%",
+      "missedSummary": "{count} missed questions ready to review",
+      "topMissedLabel": "Most missed",
+      "retryMissed": "Retry missed ({count})",
+      "drillTitle": "Retry missed questions",
+      "questionProgress": "Question {current} of {total}",
+      "checkAnswer": "Check answer",
+      "nextQuestion": "Next question",
+      "finishDrill": "Finish review",
+      "drillCompleteTitle": "Review complete!",
+      "drillCompleteSummary": "You answered {correct} of {total} missed questions correctly.",
+      "tryAgain": "Practice again",
+      "title": "Focus area",
+      "uncategorized": "Uncategorized",
+      "weakestCategorySummary": "Lowest accuracy: {category} ({accuracy}%)",
+      "missedCountSummary": "{count} missed quiz questions ready to review",
+      "retryMissedAction": "Retry Missed ({count})",
+      "practiceProgress": "Question {current} of {total}",
+      "practiceScore": "{correct}/{total}",
+      "nextQuestionAction": "Next question"
+    },
     "progress": {
       "todayGoal": "Today's Goal",
       "goalCompleted": "Daily Goal Reached!",
-      "answeredSummary": "{answered} of {goal} questions answered today",
+      "answeredSummary": "{answered} of {goal} questions answered this day",
       "weekdays": [
         "Mon",
         "Tue",
@@ -13,7 +35,25 @@
         "Fri",
         "Sat",
         "Sun"
-      ]
+      ],
+      "dayBreakdownTitle": "Study breakdown",
+      "totalTimeLabel": "Study time",
+      "quizAccuracyLabel": "Quiz accuracy",
+      "inProgressStatus": "In progress",
+      "openCalendar": "Open full calendar",
+      "goalCompleteStreakLit": "Today's goal complete — streak lit!",
+      "remainingToIgniteStreak": "{count} more to ignite today's streak",
+      "remainingToStartStreak": "{count} more to start a streak",
+      "bestStreak": "Best: {days}d",
+      "calendarTitle": "Activity calendar",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "goalDaysLabel": "Goal days",
+      "practicedLabel": "Practiced",
+      "bestRunLabel": "Best run",
+      "noActivityOnDay": "No completed study sessions on this day.",
+      "flashcardSessionCount": "{count} cards reviewed",
+      "quizSessionScore": "{correct}/{total} correct"
     },
     "actions": {
       "viewAllQuestions": "View all questions",
@@ -24,6 +64,7 @@
       "message": "This help guide is currently being worked on and will be available in a future update."
     },
     "decks": {
+      "dueCount": "{count} due",
       "sectionTitle": {
         "one": "1 Deck",
         "other": "{n} Decks"
@@ -289,6 +330,41 @@
     "createSaveDialog": {
       "title": "Add question?",
       "message": "Add this question to your question bank?"
+    }
+  },
+  "attemptResumeDialog": {
+    "flashcardsTitle": "Continue flashcards?",
+    "quizTitle": "Continue quiz?",
+    "message": "You have an unfinished session ({answered} of {total} completed). Would you like to continue where you left off or restart?",
+    "continueAction": "Continue",
+    "restartAction": "Restart"
+  },
+  "flashcards": {
+    "defaultTitle": "Flashcards",
+    "cardsLeft": "Cards left: {count}",
+    "tapToFlip": "Tap card to reveal answer",
+    "rateSectionTitle": "How well did you remember this?",
+    "ratings": {
+      "again": "Try again please!",
+      "hard": "Not that good...",
+      "good": "Good enough",
+      "easy": "Very well!",
+      "now": "Now"
+    },
+    "ratingTooltips": {
+      "again": "Forgot it — practice this card again shortly",
+      "hard": "Hard to recall — review again sooner",
+      "good": "Recalled after thinking — review at the normal interval",
+      "easy": "Instant recall — push the next review further out"
+    },
+    "caughtUp": {
+      "message": "You're all caught up! Next card is due in {nextDue}.",
+      "studyAhead": "Study ahead"
+    },
+    "complete": {
+      "message": "No more questions for this deck. Would you like to try the quiz now?",
+      "tryQuiz": "Try Quiz",
+      "tryAgain": "Try again"
     }
   }
 }

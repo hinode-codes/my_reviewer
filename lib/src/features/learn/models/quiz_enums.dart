@@ -17,4 +17,8 @@ enum AttemptMode { flashcards, quiz }
 
 enum AttemptStatus { inProgress, completed, abandoned }
 
-enum AnswerOutcome { correct, incorrect, skipped }
+enum AnswerOutcome { correct, incorrect, skipped, reviewed }
+
+enum SrsCardState { newCard, learning, review, relearning }
+
+enum FlashcardRating { again, hard, good, easy }

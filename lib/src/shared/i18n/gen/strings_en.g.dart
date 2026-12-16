@@ -104,6 +104,8 @@ class Translations$learn$en {
 	late final Translations$learn$sourcePicker$en sourcePicker = Translations$learn$sourcePicker$en._(_root);
 	late final Translations$learn$questionBank$en questionBank = Translations$learn$questionBank$en._(_root);
 	late final Translations$learn$questionEdit$en questionEdit = Translations$learn$questionEdit$en._(_root);
+	late final Translations$learn$attemptResumeDialog$en attemptResumeDialog = Translations$learn$attemptResumeDialog$en._(_root);
+	late final Translations$learn$flashcards$en flashcards = Translations$learn$flashcards$en._(_root);
 }
 
 // Path: settings
@@ -114,6 +116,9 @@ class Translations$settings$en {
 
 	// Translations
 	late final Translations$settings$main$en main = Translations$settings$main$en._(_root);
+	late final Translations$settings$model$en model = Translations$settings$model$en._(_root);
+	late final Translations$settings$autoTranscribe$en autoTranscribe = Translations$settings$autoTranscribe$en._(_root);
+	late final Translations$settings$learn$en learn = Translations$settings$learn$en._(_root);
 	late final Translations$settings$jobs$en jobs = Translations$settings$jobs$en._(_root);
 }
 
@@ -344,6 +349,7 @@ class Translations$learn$main$en {
 	/// en: 'Learn'
 	String get title => _root.common.navigation.learn;
 
+	late final Translations$learn$main$focusArea$en focusArea = Translations$learn$main$focusArea$en._(_root);
 	late final Translations$learn$main$progress$en progress = Translations$learn$main$progress$en._(_root);
 	late final Translations$learn$main$actions$en actions = Translations$learn$main$actions$en._(_root);
 	late final Translations$learn$main$helpDialog$en helpDialog = Translations$learn$main$helpDialog$en._(_root);
@@ -548,6 +554,56 @@ class Translations$learn$questionEdit$en {
 	late final Translations$learn$questionEdit$createSaveDialog$en createSaveDialog = Translations$learn$questionEdit$createSaveDialog$en._(_root);
 }
 
+// Path: learn.attemptResumeDialog
+class Translations$learn$attemptResumeDialog$en {
+	Translations$learn$attemptResumeDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Continue flashcards?'
+	String get flashcardsTitle => 'Continue flashcards?';
+
+	/// en: 'Continue quiz?'
+	String get quizTitle => 'Continue quiz?';
+
+	/// en: 'You have an unfinished session ({answered} of {total} completed). Would you like to continue where you left off or restart?'
+	String message({required Object answered, required Object total}) => 'You have an unfinished session (${answered} of ${total} completed). Would you like to continue where you left off or restart?';
+
+	/// en: 'Continue'
+	String get continueAction => 'Continue';
+
+	/// en: 'Restart'
+	String get restartAction => 'Restart';
+}
+
+// Path: learn.flashcards
+class Translations$learn$flashcards$en {
+	Translations$learn$flashcards$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Flashcards'
+	String get defaultTitle => 'Flashcards';
+
+	/// en: 'Cards left: {count}'
+	String cardsLeft({required Object count}) => 'Cards left: ${count}';
+
+	/// en: 'Tap card to reveal answer'
+	String get tapToFlip => 'Tap card to reveal answer';
+
+	/// en: 'How well did you remember this?'
+	String get rateSectionTitle => 'How well did you remember this?';
+
+	late final Translations$learn$flashcards$ratings$en ratings = Translations$learn$flashcards$ratings$en._(_root);
+	late final Translations$learn$flashcards$ratingTooltips$en ratingTooltips = Translations$learn$flashcards$ratingTooltips$en._(_root);
+	late final Translations$learn$flashcards$caughtUp$en caughtUp = Translations$learn$flashcards$caughtUp$en._(_root);
+	late final Translations$learn$flashcards$complete$en complete = Translations$learn$flashcards$complete$en._(_root);
+}
+
 // Path: settings.main
 class Translations$settings$main$en {
 	Translations$settings$main$en._(this._root);
@@ -560,10 +616,64 @@ class Translations$settings$main$en {
 	String get title => _root.common.navigation.settings;
 
 	late final Translations$settings$main$data$en data = Translations$settings$main$data$en._(_root);
-	late final Translations$settings$main$model$en model = Translations$settings$main$model$en._(_root);
+	late final Translations$settings$main$aiCredentials$en aiCredentials = Translations$settings$main$aiCredentials$en._(_root);
 	late final Translations$settings$main$autoTranscribe$en autoTranscribe = Translations$settings$main$autoTranscribe$en._(_root);
+	late final Translations$settings$main$quizGeneration$en quizGeneration = Translations$settings$main$quizGeneration$en._(_root);
+	late final Translations$settings$main$prompt$en prompt = Translations$settings$main$prompt$en._(_root);
 	late final Translations$settings$main$learn$en learn = Translations$settings$main$learn$en._(_root);
 	late final Translations$settings$main$jobs$en jobs = Translations$settings$main$jobs$en._(_root);
+}
+
+// Path: settings.model
+class Translations$settings$model$en {
+	Translations$settings$model$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Offline AI Model'
+	String get section => 'Offline AI Model';
+
+	/// en: 'Qwen3-VL Handwriting Model'
+	String get name => 'Qwen3-VL Handwriting Model';
+
+	late final Translations$settings$model$actions$en actions = Translations$settings$model$actions$en._(_root);
+	late final Translations$settings$model$wifiOnly$en wifiOnly = Translations$settings$model$wifiOnly$en._(_root);
+	late final Translations$settings$model$status$en status = Translations$settings$model$status$en._(_root);
+}
+
+// Path: settings.autoTranscribe
+class Translations$settings$autoTranscribe$en {
+	Translations$settings$autoTranscribe$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Transcription'
+	String get section => 'Transcription';
+
+	/// en: 'Auto-transcribe new documents'
+	String get title => 'Auto-transcribe new documents';
+
+	/// en: 'Start transcribing as soon as a scan is saved'
+	String get description => 'Start transcribing as soon as a scan is saved';
+}
+
+// Path: settings.learn
+class Translations$settings$learn$en {
+	Translations$settings$learn$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Learn'
+	String get section => 'Learn';
+
+	late final Translations$settings$learn$dailyGoal$en dailyGoal = Translations$settings$learn$dailyGoal$en._(_root);
+	late final Translations$settings$learn$quizQuestionCount$en quizQuestionCount = Translations$settings$learn$quizQuestionCount$en._(_root);
 }
 
 // Path: settings.jobs
@@ -1039,6 +1149,75 @@ class Translations$docs$transcription$stats$en {
 	String transcribeTime({required int seconds}) => 'Transcribed in ${seconds}s';
 }
 
+// Path: learn.main.focusArea
+class Translations$learn$main$focusArea$en {
+	Translations$learn$main$focusArea$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '{category} • {accuracy}%'
+	String weakestCategory({required Object category, required Object accuracy}) => '${category} • ${accuracy}%';
+
+	/// en: '{count} missed questions ready to review'
+	String missedSummary({required Object count}) => '${count} missed questions ready to review';
+
+	/// en: 'Most missed'
+	String get topMissedLabel => 'Most missed';
+
+	/// en: 'Retry missed ({count})'
+	String retryMissed({required Object count}) => 'Retry missed (${count})';
+
+	/// en: 'Retry missed questions'
+	String get drillTitle => 'Retry missed questions';
+
+	/// en: 'Question {current} of {total}'
+	String questionProgress({required Object current, required Object total}) => 'Question ${current} of ${total}';
+
+	/// en: 'Check answer'
+	String get checkAnswer => 'Check answer';
+
+	/// en: 'Next question'
+	String get nextQuestion => 'Next question';
+
+	/// en: 'Finish review'
+	String get finishDrill => 'Finish review';
+
+	/// en: 'Review complete!'
+	String get drillCompleteTitle => 'Review complete!';
+
+	/// en: 'You answered {correct} of {total} missed questions correctly.'
+	String drillCompleteSummary({required Object correct, required Object total}) => 'You answered ${correct} of ${total} missed questions correctly.';
+
+	/// en: 'Practice again'
+	String get tryAgain => 'Practice again';
+
+	/// en: 'Focus area'
+	String get title => 'Focus area';
+
+	/// en: 'Uncategorized'
+	String get uncategorized => 'Uncategorized';
+
+	/// en: 'Lowest accuracy: {category} ({accuracy}%)'
+	String weakestCategorySummary({required Object category, required Object accuracy}) => 'Lowest accuracy: ${category} (${accuracy}%)';
+
+	/// en: '{count} missed quiz questions ready to review'
+	String missedCountSummary({required Object count}) => '${count} missed quiz questions ready to review';
+
+	/// en: 'Retry Missed ({count})'
+	String retryMissedAction({required Object count}) => 'Retry Missed (${count})';
+
+	/// en: 'Question {current} of {total}'
+	String practiceProgress({required Object current, required Object total}) => 'Question ${current} of ${total}';
+
+	/// en: '{correct}/{total}'
+	String practiceScore({required Object correct, required Object total}) => '${correct}/${total}';
+
+	/// en: 'Next question'
+	String get nextQuestionAction => 'Next question';
+}
+
 // Path: learn.main.progress
 class Translations$learn$main$progress$en {
 	Translations$learn$main$progress$en._(this._root);
@@ -1053,8 +1232,8 @@ class Translations$learn$main$progress$en {
 	/// en: 'Daily Goal Reached!'
 	String get goalCompleted => 'Daily Goal Reached!';
 
-	/// en: '{answered} of {goal} questions answered today'
-	String answeredSummary({required Object answered, required Object goal}) => '${answered} of ${goal} questions answered today';
+	/// en: '{answered} of {goal} questions answered this day'
+	String answeredSummary({required Object answered, required Object goal}) => '${answered} of ${goal} questions answered this day';
 
 	List<String> get weekdays => [
 		'Mon',
@@ -1065,6 +1244,60 @@ class Translations$learn$main$progress$en {
 		'Sat',
 		'Sun',
 	];
+
+	/// en: 'Study breakdown'
+	String get dayBreakdownTitle => 'Study breakdown';
+
+	/// en: 'Study time'
+	String get totalTimeLabel => 'Study time';
+
+	/// en: 'Quiz accuracy'
+	String get quizAccuracyLabel => 'Quiz accuracy';
+
+	/// en: 'In progress'
+	String get inProgressStatus => 'In progress';
+
+	/// en: 'Open full calendar'
+	String get openCalendar => 'Open full calendar';
+
+	/// en: 'Today's goal complete — streak lit!'
+	String get goalCompleteStreakLit => 'Today\'s goal complete — streak lit!';
+
+	/// en: '{count} more to ignite today's streak'
+	String remainingToIgniteStreak({required Object count}) => '${count} more to ignite today\'s streak';
+
+	/// en: '{count} more to start a streak'
+	String remainingToStartStreak({required Object count}) => '${count} more to start a streak';
+
+	/// en: 'Best: {days}d'
+	String bestStreak({required Object days}) => 'Best: ${days}d';
+
+	/// en: 'Activity calendar'
+	String get calendarTitle => 'Activity calendar';
+
+	/// en: 'Previous month'
+	String get previousMonth => 'Previous month';
+
+	/// en: 'Next month'
+	String get nextMonth => 'Next month';
+
+	/// en: 'Goal days'
+	String get goalDaysLabel => 'Goal days';
+
+	/// en: 'Practiced'
+	String get practicedLabel => 'Practiced';
+
+	/// en: 'Best run'
+	String get bestRunLabel => 'Best run';
+
+	/// en: 'No completed study sessions on this day.'
+	String get noActivityOnDay => 'No completed study sessions on this day.';
+
+	/// en: '{count} cards reviewed'
+	String flashcardSessionCount({required Object count}) => '${count} cards reviewed';
+
+	/// en: '{correct}/{total} correct'
+	String quizSessionScore({required Object correct, required Object total}) => '${correct}/${total} correct';
 }
 
 // Path: learn.main.actions
@@ -1104,6 +1337,9 @@ class Translations$learn$main$decks$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: '{count} due'
+	String dueCount({required Object count}) => '${count} due';
 
 	/// en: '(one) {1 Deck} (other) {{n} Decks}'
 	String sectionTitle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -1698,6 +1934,84 @@ class Translations$learn$questionEdit$createSaveDialog$en {
 	String get message => 'Add this question to your question bank?';
 }
 
+// Path: learn.flashcards.ratings
+class Translations$learn$flashcards$ratings$en {
+	Translations$learn$flashcards$ratings$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Try again please!'
+	String get again => 'Try again please!';
+
+	/// en: 'Not that good...'
+	String get hard => 'Not that good...';
+
+	/// en: 'Good enough'
+	String get good => 'Good enough';
+
+	/// en: 'Very well!'
+	String get easy => 'Very well!';
+
+	/// en: 'Now'
+	String get now => 'Now';
+}
+
+// Path: learn.flashcards.ratingTooltips
+class Translations$learn$flashcards$ratingTooltips$en {
+	Translations$learn$flashcards$ratingTooltips$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Forgot it — practice this card again shortly'
+	String get again => 'Forgot it — practice this card again shortly';
+
+	/// en: 'Hard to recall — review again sooner'
+	String get hard => 'Hard to recall — review again sooner';
+
+	/// en: 'Recalled after thinking — review at the normal interval'
+	String get good => 'Recalled after thinking — review at the normal interval';
+
+	/// en: 'Instant recall — push the next review further out'
+	String get easy => 'Instant recall — push the next review further out';
+}
+
+// Path: learn.flashcards.caughtUp
+class Translations$learn$flashcards$caughtUp$en {
+	Translations$learn$flashcards$caughtUp$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'You're all caught up! Next card is due in {nextDue}.'
+	String message({required Object nextDue}) => 'You\'re all caught up! Next card is due in ${nextDue}.';
+
+	/// en: 'Study ahead'
+	String get studyAhead => 'Study ahead';
+}
+
+// Path: learn.flashcards.complete
+class Translations$learn$flashcards$complete$en {
+	Translations$learn$flashcards$complete$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'No more questions for this deck. Would you like to try the quiz now?'
+	String get message => 'No more questions for this deck. Would you like to try the quiz now?';
+
+	/// en: 'Try Quiz'
+	String get tryQuiz => 'Try Quiz';
+
+	/// en: 'Try again'
+	String get tryAgain => 'Try again';
+}
+
 // Path: settings.main.data
 class Translations$settings$main$data$en {
 	Translations$settings$main$data$en._(this._root);
@@ -1712,23 +2026,46 @@ class Translations$settings$main$data$en {
 	late final Translations$settings$main$data$exportAll$en exportAll = Translations$settings$main$data$exportAll$en._(_root);
 }
 
-// Path: settings.main.model
-class Translations$settings$main$model$en {
-	Translations$settings$main$model$en._(this._root);
+// Path: settings.main.aiCredentials
+class Translations$settings$main$aiCredentials$en {
+	Translations$settings$main$aiCredentials$en._(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// en: 'Offline AI Model'
-	String get section => 'Offline AI Model';
+	/// en: 'AI credentials'
+	String get section => 'AI credentials';
 
-	/// en: 'Qwen3-VL Handwriting Model'
-	String get name => 'Qwen3-VL Handwriting Model';
+	/// en: 'AI API token'
+	String get title => 'AI API token';
 
-	late final Translations$settings$main$model$actions$en actions = Translations$settings$main$model$actions$en._(_root);
-	late final Translations$settings$main$model$wifiOnly$en wifiOnly = Translations$settings$main$model$wifiOnly$en._(_root);
-	late final Translations$settings$main$model$status$en status = Translations$settings$main$model$status$en._(_root);
+	/// en: 'Token used for transcription and quiz generation'
+	String get description => 'Token used for transcription and quiz generation';
+
+	/// en: 'AI API token'
+	String get inputLabel => 'AI API token';
+
+	/// en: 'Using saved token override'
+	String get customHelper => 'Using saved token override';
+
+	/// en: 'Using default AI_TOKEN from environment'
+	String get envDefaultHelper => 'Using default AI_TOKEN from environment';
+
+	/// en: 'AI API token saved.'
+	String get savedSnack => 'AI API token saved.';
+
+	/// en: 'Show token'
+	String get showToken => 'Show token';
+
+	/// en: 'Hide token'
+	String get hideToken => 'Hide token';
+
+	/// en: 'Undo'
+	String get undo => 'Undo';
+
+	/// en: 'Save'
+	String get save => 'Save';
 }
 
 // Path: settings.main.autoTranscribe
@@ -1742,11 +2079,56 @@ class Translations$settings$main$autoTranscribe$en {
 	/// en: 'Transcription'
 	String get section => 'Transcription';
 
-	/// en: 'Auto-transcribe new documents'
-	String get title => 'Auto-transcribe new documents';
+	/// en: 'Auto-transcribe scans'
+	String get title => 'Auto-transcribe scans';
 
-	/// en: 'Start transcribing as soon as a scan is saved'
-	String get description => 'Start transcribing as soon as a scan is saved';
+	/// en: 'Automatically extract text from newly scanned pages'
+	String get description => 'Automatically extract text from newly scanned pages';
+
+	/// en: 'Transcription model'
+	String get modelLabel => 'Transcription model';
+
+	/// en: 'Transcription prompt'
+	String get promptLabel => 'Transcription prompt';
+}
+
+// Path: settings.main.quizGeneration
+class Translations$settings$main$quizGeneration$en {
+	Translations$settings$main$quizGeneration$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Quiz generation'
+	String get section => 'Quiz generation';
+
+	/// en: 'Question count, model, and prompt'
+	String get description => 'Question count, model, and prompt';
+
+	/// en: 'Quiz generation model'
+	String get modelLabel => 'Quiz generation model';
+
+	/// en: 'Quiz generation prompt'
+	String get promptLabel => 'Quiz generation prompt';
+}
+
+// Path: settings.main.prompt
+class Translations$settings$main$prompt$en {
+	Translations$settings$main$prompt$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Read-only'
+	String get readonlyHint => 'Read-only';
+
+	/// en: 'Copy prompt'
+	String get copy => 'Copy prompt';
+
+	/// en: 'Prompt copied to clipboard.'
+	String get copiedSnack => 'Prompt copied to clipboard.';
 }
 
 // Path: settings.main.learn
@@ -1760,8 +2142,15 @@ class Translations$settings$main$learn$en {
 	/// en: 'Learn'
 	String get section => 'Learn';
 
+	/// en: 'Study & SRS flashcards'
+	String get srsSection => 'Study & SRS flashcards';
+
+	/// en: 'Daily goal and spaced-repetition intervals'
+	String get srsDescription => 'Daily goal and spaced-repetition intervals';
+
 	late final Translations$settings$main$learn$dailyGoal$en dailyGoal = Translations$settings$main$learn$dailyGoal$en._(_root);
 	late final Translations$settings$main$learn$quizQuestionCount$en quizQuestionCount = Translations$settings$main$learn$quizQuestionCount$en._(_root);
+	late final Translations$settings$main$learn$srs$en srs = Translations$settings$main$learn$srs$en._(_root);
 }
 
 // Path: settings.main.jobs
@@ -1772,14 +2161,98 @@ class Translations$settings$main$jobs$en {
 
 	// Translations
 
-	/// en: 'Background Jobs'
-	String get section => 'Background Jobs';
+	/// en: 'Background jobs'
+	String get section => 'Background jobs';
 
-	/// en: 'Jobs & Queue'
-	String get title => 'Jobs & Queue';
+	/// en: 'Job queue'
+	String get title => 'Job queue';
 
-	/// en: 'Monitor active tasks, inspect errors, and retry failed jobs'
-	String get description => 'Monitor active tasks, inspect errors, and retry failed jobs';
+	/// en: 'View active, failed, and completed background tasks'
+	String get description => 'View active, failed, and completed background tasks';
+}
+
+// Path: settings.model.actions
+class Translations$settings$model$actions$en {
+	Translations$settings$model$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Resume'
+	String get resume => 'Resume';
+
+	/// en: 'Download'
+	String get download => 'Download';
+}
+
+// Path: settings.model.wifiOnly
+class Translations$settings$model$wifiOnly$en {
+	Translations$settings$model$wifiOnly$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Download over Wi-Fi only'
+	String get title => 'Download over Wi-Fi only';
+
+	/// en: 'Avoid using mobile data for the large model files'
+	String get description => 'Avoid using mobile data for the large model files';
+}
+
+// Path: settings.model.status
+class Translations$settings$model$status$en {
+	Translations$settings$model$status$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Checking status...'
+	String get checking => 'Checking status...';
+
+	/// en: 'Downloaded ({completed}/{total} files)'
+	String complete({required Object completed, required Object total}) => 'Downloaded (${completed}/${total} files)';
+
+	/// en: 'Downloading... {percent}% ({completed}/{total})'
+	String inProgress({required Object percent, required Object completed, required Object total}) => 'Downloading... ${percent}% (${completed}/${total})';
+
+	/// en: 'Partially downloaded ({percent}% — {completed}/{total} files)'
+	String partialOrPaused({required Object percent, required Object completed, required Object total}) => 'Partially downloaded (${percent}% — ${completed}/${total} files)';
+
+	/// en: 'Required for offline handwriting recognition'
+	String get notStarted => 'Required for offline handwriting recognition';
+}
+
+// Path: settings.learn.dailyGoal
+class Translations$settings$learn$dailyGoal$en {
+	Translations$settings$learn$dailyGoal$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Daily goal'
+	String get title => 'Daily goal';
+
+	/// en: 'Questions to answer each day'
+	String get description => 'Questions to answer each day';
+}
+
+// Path: settings.learn.quizQuestionCount
+class Translations$settings$learn$quizQuestionCount$en {
+	Translations$settings$learn$quizQuestionCount$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Questions per generated quiz'
+	String get title => 'Questions per generated quiz';
+
+	/// en: 'How many questions are written each time'
+	String get description => 'How many questions are written each time';
 }
 
 // Path: settings.jobs.filters
@@ -2253,60 +2726,6 @@ class Translations$settings$main$data$exportAll$en {
 	String get empty => 'Nothing to export yet';
 }
 
-// Path: settings.main.model.actions
-class Translations$settings$main$model$actions$en {
-	Translations$settings$main$model$actions$en._(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Resume'
-	String get resume => 'Resume';
-
-	/// en: 'Download'
-	String get download => 'Download';
-}
-
-// Path: settings.main.model.wifiOnly
-class Translations$settings$main$model$wifiOnly$en {
-	Translations$settings$main$model$wifiOnly$en._(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Download over Wi-Fi only'
-	String get title => 'Download over Wi-Fi only';
-
-	/// en: 'Avoid using mobile data for the large model files'
-	String get description => 'Avoid using mobile data for the large model files';
-}
-
-// Path: settings.main.model.status
-class Translations$settings$main$model$status$en {
-	Translations$settings$main$model$status$en._(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Checking status...'
-	String get checking => 'Checking status...';
-
-	/// en: 'Downloaded ({completed}/{total} files)'
-	String complete({required Object completed, required Object total}) => 'Downloaded (${completed}/${total} files)';
-
-	/// en: 'Downloading... {percent}% ({completed}/{total})'
-	String inProgress({required Object percent, required Object completed, required Object total}) => 'Downloading... ${percent}% (${completed}/${total})';
-
-	/// en: 'Partially downloaded ({percent}% — {completed}/{total} files)'
-	String partialOrPaused({required Object percent, required Object completed, required Object total}) => 'Partially downloaded (${percent}% — ${completed}/${total} files)';
-
-	/// en: 'Required for offline handwriting recognition'
-	String get notStarted => 'Required for offline handwriting recognition';
-}
-
 // Path: settings.main.learn.dailyGoal
 class Translations$settings$main$learn$dailyGoal$en {
 	Translations$settings$main$learn$dailyGoal$en._(this._root);
@@ -2315,11 +2734,11 @@ class Translations$settings$main$learn$dailyGoal$en {
 
 	// Translations
 
-	/// en: 'Daily goal'
-	String get title => 'Daily goal';
+	/// en: 'Daily question goal'
+	String get title => 'Daily question goal';
 
-	/// en: 'Questions to answer each day'
-	String get description => 'Questions to answer each day';
+	/// en: 'Target questions answered per day'
+	String get description => 'Target questions answered per day';
 }
 
 // Path: settings.main.learn.quizQuestionCount
@@ -2330,11 +2749,43 @@ class Translations$settings$main$learn$quizQuestionCount$en {
 
 	// Translations
 
-	/// en: 'Questions per generated quiz'
-	String get title => 'Questions per generated quiz';
+	/// en: 'Questions per quiz'
+	String get title => 'Questions per quiz';
 
-	/// en: 'How many questions are written each time'
-	String get description => 'How many questions are written each time';
+	/// en: 'Default number of questions generated per session'
+	String get description => 'Default number of questions generated per session';
+}
+
+// Path: settings.main.learn.srs
+class Translations$settings$main$learn$srs$en {
+	Translations$settings$main$learn$srs$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Spaced repetition (SRS)'
+	String get section => 'Spaced repetition (SRS)';
+
+	/// en: 'Schedules flashcard reviews at expanding intervals right before you are likely to forget them. Confirming any change immediately recalculates ease factors, intervals, and due dates across all existing cards.'
+	String get overview => 'Schedules flashcard reviews at expanding intervals right before you are likely to forget them. Confirming any change immediately recalculates ease factors, intervals, and due dates across all existing cards.';
+
+	/// en: 'Update all flashcards now?'
+	String get confirmTitle => 'Update all flashcards now?';
+
+	/// en: 'This will immediately recalculate ease factors, intervals, and due dates for all existing flashcards in the database.'
+	String get confirmMessage => 'This will immediately recalculate ease factors, intervals, and due dates for all existing flashcards in the database.';
+
+	/// en: 'Update live'
+	String get confirmAction => 'Update live';
+
+	/// en: 'Updated {count} flashcards in database.'
+	String liveUpdatedSnack({required Object count}) => 'Updated ${count} flashcards in database.';
+
+	late final Translations$settings$main$learn$srs$startingEase$en startingEase = Translations$settings$main$learn$srs$startingEase$en._(_root);
+	late final Translations$settings$main$learn$srs$graduatingInterval$en graduatingInterval = Translations$settings$main$learn$srs$graduatingInterval$en._(_root);
+	late final Translations$settings$main$learn$srs$intervalModifier$en intervalModifier = Translations$settings$main$learn$srs$intervalModifier$en._(_root);
+	late final Translations$settings$main$learn$srs$maxInterval$en maxInterval = Translations$settings$main$learn$srs$maxInterval$en._(_root);
 }
 
 // Path: docs.scan.dialogs.discard.actions
@@ -2407,6 +2858,66 @@ class Translations$docs$transcription$dialogs$transcribeAgain$actions$en {
 
 	/// en: 'Cancel'
 	String get cancel => _root.common.actions.cancel;
+}
+
+// Path: settings.main.learn.srs.startingEase
+class Translations$settings$main$learn$srs$startingEase$en {
+	Translations$settings$main$learn$srs$startingEase$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Starting ease factor'
+	String get title => 'Starting ease factor';
+
+	/// en: 'Controls how quickly review intervals grow after a 'Good' rating (130%–300%). Higher values space reviews further apart; lower values repeat cards more often.'
+	String get description => 'Controls how quickly review intervals grow after a \'Good\' rating (130%–300%). Higher values space reviews further apart; lower values repeat cards more often.';
+}
+
+// Path: settings.main.learn.srs.graduatingInterval
+class Translations$settings$main$learn$srs$graduatingInterval$en {
+	Translations$settings$main$learn$srs$graduatingInterval$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Graduating interval'
+	String get title => 'Graduating interval';
+
+	/// en: 'Number of days until a newly learned card returns for its first review after completing its initial learning steps.'
+	String get description => 'Number of days until a newly learned card returns for its first review after completing its initial learning steps.';
+}
+
+// Path: settings.main.learn.srs.intervalModifier
+class Translations$settings$main$learn$srs$intervalModifier$en {
+	Translations$settings$main$learn$srs$intervalModifier$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Interval modifier'
+	String get title => 'Interval modifier';
+
+	/// en: 'Global percentage multiplier applied to every review interval. Values below 100% increase review frequency; values above 100% reduce workload.'
+	String get description => 'Global percentage multiplier applied to every review interval. Values below 100% increase review frequency; values above 100% reduce workload.';
+}
+
+// Path: settings.main.learn.srs.maxInterval
+class Translations$settings$main$learn$srs$maxInterval$en {
+	Translations$settings$main$learn$srs$maxInterval$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Maximum interval'
+	String get title => 'Maximum interval';
+
+	/// en: 'Caps the maximum number of days a card can wait between reviews so mature cards still resurface periodically.'
+	String get description => 'Caps the maximum number of days a card can wait between reviews so mature cards still resurface periodically.';
 }
 
 // Path: docs.scan.preview.fields.docName.errors
@@ -2587,9 +3098,29 @@ extension on Translations {
 			'jobs.transcription.title' => 'Transcribing documents',
 			'jobs.transcription.message' => 'Turning scanned documents into readable text.',
 			'learn.main.title' => _root.common.navigation.learn,
+			'learn.main.focusArea.weakestCategory' => ({required Object category, required Object accuracy}) => '${category} • ${accuracy}%',
+			'learn.main.focusArea.missedSummary' => ({required Object count}) => '${count} missed questions ready to review',
+			'learn.main.focusArea.topMissedLabel' => 'Most missed',
+			'learn.main.focusArea.retryMissed' => ({required Object count}) => 'Retry missed (${count})',
+			'learn.main.focusArea.drillTitle' => 'Retry missed questions',
+			'learn.main.focusArea.questionProgress' => ({required Object current, required Object total}) => 'Question ${current} of ${total}',
+			'learn.main.focusArea.checkAnswer' => 'Check answer',
+			'learn.main.focusArea.nextQuestion' => 'Next question',
+			'learn.main.focusArea.finishDrill' => 'Finish review',
+			'learn.main.focusArea.drillCompleteTitle' => 'Review complete!',
+			'learn.main.focusArea.drillCompleteSummary' => ({required Object correct, required Object total}) => 'You answered ${correct} of ${total} missed questions correctly.',
+			'learn.main.focusArea.tryAgain' => 'Practice again',
+			'learn.main.focusArea.title' => 'Focus area',
+			'learn.main.focusArea.uncategorized' => 'Uncategorized',
+			'learn.main.focusArea.weakestCategorySummary' => ({required Object category, required Object accuracy}) => 'Lowest accuracy: ${category} (${accuracy}%)',
+			'learn.main.focusArea.missedCountSummary' => ({required Object count}) => '${count} missed quiz questions ready to review',
+			'learn.main.focusArea.retryMissedAction' => ({required Object count}) => 'Retry Missed (${count})',
+			'learn.main.focusArea.practiceProgress' => ({required Object current, required Object total}) => 'Question ${current} of ${total}',
+			'learn.main.focusArea.practiceScore' => ({required Object correct, required Object total}) => '${correct}/${total}',
+			'learn.main.focusArea.nextQuestionAction' => 'Next question',
 			'learn.main.progress.todayGoal' => 'Today\'s Goal',
 			'learn.main.progress.goalCompleted' => 'Daily Goal Reached!',
-			'learn.main.progress.answeredSummary' => ({required Object answered, required Object goal}) => '${answered} of ${goal} questions answered today',
+			'learn.main.progress.answeredSummary' => ({required Object answered, required Object goal}) => '${answered} of ${goal} questions answered this day',
 			'learn.main.progress.weekdays.0' => 'Mon',
 			'learn.main.progress.weekdays.1' => 'Tue',
 			'learn.main.progress.weekdays.2' => 'Wed',
@@ -2597,10 +3128,29 @@ extension on Translations {
 			'learn.main.progress.weekdays.4' => 'Fri',
 			'learn.main.progress.weekdays.5' => 'Sat',
 			'learn.main.progress.weekdays.6' => 'Sun',
+			'learn.main.progress.dayBreakdownTitle' => 'Study breakdown',
+			'learn.main.progress.totalTimeLabel' => 'Study time',
+			'learn.main.progress.quizAccuracyLabel' => 'Quiz accuracy',
+			'learn.main.progress.inProgressStatus' => 'In progress',
+			'learn.main.progress.openCalendar' => 'Open full calendar',
+			'learn.main.progress.goalCompleteStreakLit' => 'Today\'s goal complete — streak lit!',
+			'learn.main.progress.remainingToIgniteStreak' => ({required Object count}) => '${count} more to ignite today\'s streak',
+			'learn.main.progress.remainingToStartStreak' => ({required Object count}) => '${count} more to start a streak',
+			'learn.main.progress.bestStreak' => ({required Object days}) => 'Best: ${days}d',
+			'learn.main.progress.calendarTitle' => 'Activity calendar',
+			'learn.main.progress.previousMonth' => 'Previous month',
+			'learn.main.progress.nextMonth' => 'Next month',
+			'learn.main.progress.goalDaysLabel' => 'Goal days',
+			'learn.main.progress.practicedLabel' => 'Practiced',
+			'learn.main.progress.bestRunLabel' => 'Best run',
+			'learn.main.progress.noActivityOnDay' => 'No completed study sessions on this day.',
+			'learn.main.progress.flashcardSessionCount' => ({required Object count}) => '${count} cards reviewed',
+			'learn.main.progress.quizSessionScore' => ({required Object correct, required Object total}) => '${correct}/${total} correct',
 			'learn.main.actions.viewAllQuestions' => 'View all questions',
 			'learn.main.actions.help' => 'Help',
 			'learn.main.helpDialog.title' => 'Help',
 			'learn.main.helpDialog.message' => 'This help guide is currently being worked on and will be available in a future update.',
+			'learn.main.decks.dueCount' => ({required Object count}) => '${count} due',
 			'learn.main.decks.sectionTitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 Deck', other: '${n} Decks', ), 
 			'learn.main.decks.questionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 question', other: '${n} questions', ), 
 			'learn.main.decks.actions.edit' => 'Edit deck',
@@ -2750,33 +3300,100 @@ extension on Translations {
 			'learn.questionEdit.saveDialog.message' => 'Update this question across all decks that use it?',
 			'learn.questionEdit.createSaveDialog.title' => 'Add question?',
 			'learn.questionEdit.createSaveDialog.message' => 'Add this question to your question bank?',
+			'learn.attemptResumeDialog.flashcardsTitle' => 'Continue flashcards?',
+			'learn.attemptResumeDialog.quizTitle' => 'Continue quiz?',
+			'learn.attemptResumeDialog.message' => ({required Object answered, required Object total}) => 'You have an unfinished session (${answered} of ${total} completed). Would you like to continue where you left off or restart?',
+			'learn.attemptResumeDialog.continueAction' => 'Continue',
+			'learn.attemptResumeDialog.restartAction' => 'Restart',
+			'learn.flashcards.defaultTitle' => 'Flashcards',
+			'learn.flashcards.cardsLeft' => ({required Object count}) => 'Cards left: ${count}',
+			'learn.flashcards.tapToFlip' => 'Tap card to reveal answer',
+			'learn.flashcards.rateSectionTitle' => 'How well did you remember this?',
+			'learn.flashcards.ratings.again' => 'Try again please!',
+			'learn.flashcards.ratings.hard' => 'Not that good...',
+			'learn.flashcards.ratings.good' => 'Good enough',
+			'learn.flashcards.ratings.easy' => 'Very well!',
+			'learn.flashcards.ratings.now' => 'Now',
+			'learn.flashcards.ratingTooltips.again' => 'Forgot it — practice this card again shortly',
+			'learn.flashcards.ratingTooltips.hard' => 'Hard to recall — review again sooner',
+			'learn.flashcards.ratingTooltips.good' => 'Recalled after thinking — review at the normal interval',
+			'learn.flashcards.ratingTooltips.easy' => 'Instant recall — push the next review further out',
+			'learn.flashcards.caughtUp.message' => ({required Object nextDue}) => 'You\'re all caught up! Next card is due in ${nextDue}.',
+			'learn.flashcards.caughtUp.studyAhead' => 'Study ahead',
+			'learn.flashcards.complete.message' => 'No more questions for this deck. Would you like to try the quiz now?',
+			'learn.flashcards.complete.tryQuiz' => 'Try Quiz',
+			'learn.flashcards.complete.tryAgain' => 'Try again',
 			'settings.main.title' => _root.common.navigation.settings,
 			'settings.main.data.section' => 'Data & Backup',
 			'settings.main.data.exportAll.title' => 'Export pages & transcriptions',
 			'settings.main.data.exportAll.description' => 'Download a ZIP archive of all scanned pages and their transcriptions',
 			'settings.main.data.exportAll.empty' => 'Nothing to export yet',
-			'settings.main.model.section' => 'Offline AI Model',
-			'settings.main.model.name' => 'Qwen3-VL Handwriting Model',
-			'settings.main.model.actions.resume' => 'Resume',
-			'settings.main.model.actions.download' => 'Download',
-			'settings.main.model.wifiOnly.title' => 'Download over Wi-Fi only',
-			'settings.main.model.wifiOnly.description' => 'Avoid using mobile data for the large model files',
-			'settings.main.model.status.checking' => 'Checking status...',
-			'settings.main.model.status.complete' => ({required Object completed, required Object total}) => 'Downloaded (${completed}/${total} files)',
-			'settings.main.model.status.inProgress' => ({required Object percent, required Object completed, required Object total}) => 'Downloading... ${percent}% (${completed}/${total})',
-			'settings.main.model.status.partialOrPaused' => ({required Object percent, required Object completed, required Object total}) => 'Partially downloaded (${percent}% — ${completed}/${total} files)',
-			'settings.main.model.status.notStarted' => 'Required for offline handwriting recognition',
+			'settings.main.aiCredentials.section' => 'AI credentials',
+			'settings.main.aiCredentials.title' => 'AI API token',
+			'settings.main.aiCredentials.description' => 'Token used for transcription and quiz generation',
+			'settings.main.aiCredentials.inputLabel' => 'AI API token',
+			'settings.main.aiCredentials.customHelper' => 'Using saved token override',
+			'settings.main.aiCredentials.envDefaultHelper' => 'Using default AI_TOKEN from environment',
+			'settings.main.aiCredentials.savedSnack' => 'AI API token saved.',
+			'settings.main.aiCredentials.showToken' => 'Show token',
+			'settings.main.aiCredentials.hideToken' => 'Hide token',
+			'settings.main.aiCredentials.undo' => 'Undo',
+			'settings.main.aiCredentials.save' => 'Save',
 			'settings.main.autoTranscribe.section' => 'Transcription',
-			'settings.main.autoTranscribe.title' => 'Auto-transcribe new documents',
-			'settings.main.autoTranscribe.description' => 'Start transcribing as soon as a scan is saved',
+			'settings.main.autoTranscribe.title' => 'Auto-transcribe scans',
+			'settings.main.autoTranscribe.description' => 'Automatically extract text from newly scanned pages',
+			'settings.main.autoTranscribe.modelLabel' => 'Transcription model',
+			'settings.main.autoTranscribe.promptLabel' => 'Transcription prompt',
+			'settings.main.quizGeneration.section' => 'Quiz generation',
+			'settings.main.quizGeneration.description' => 'Question count, model, and prompt',
+			'settings.main.quizGeneration.modelLabel' => 'Quiz generation model',
+			'settings.main.quizGeneration.promptLabel' => 'Quiz generation prompt',
+			'settings.main.prompt.readonlyHint' => 'Read-only',
+			'settings.main.prompt.copy' => 'Copy prompt',
+			'settings.main.prompt.copiedSnack' => 'Prompt copied to clipboard.',
 			'settings.main.learn.section' => 'Learn',
-			'settings.main.learn.dailyGoal.title' => 'Daily goal',
-			'settings.main.learn.dailyGoal.description' => 'Questions to answer each day',
-			'settings.main.learn.quizQuestionCount.title' => 'Questions per generated quiz',
-			'settings.main.learn.quizQuestionCount.description' => 'How many questions are written each time',
-			'settings.main.jobs.section' => 'Background Jobs',
-			'settings.main.jobs.title' => 'Jobs & Queue',
-			'settings.main.jobs.description' => 'Monitor active tasks, inspect errors, and retry failed jobs',
+			'settings.main.learn.srsSection' => 'Study & SRS flashcards',
+			'settings.main.learn.srsDescription' => 'Daily goal and spaced-repetition intervals',
+			'settings.main.learn.dailyGoal.title' => 'Daily question goal',
+			'settings.main.learn.dailyGoal.description' => 'Target questions answered per day',
+			'settings.main.learn.quizQuestionCount.title' => 'Questions per quiz',
+			'settings.main.learn.quizQuestionCount.description' => 'Default number of questions generated per session',
+			'settings.main.learn.srs.section' => 'Spaced repetition (SRS)',
+			'settings.main.learn.srs.overview' => 'Schedules flashcard reviews at expanding intervals right before you are likely to forget them. Confirming any change immediately recalculates ease factors, intervals, and due dates across all existing cards.',
+			'settings.main.learn.srs.confirmTitle' => 'Update all flashcards now?',
+			'settings.main.learn.srs.confirmMessage' => 'This will immediately recalculate ease factors, intervals, and due dates for all existing flashcards in the database.',
+			'settings.main.learn.srs.confirmAction' => 'Update live',
+			'settings.main.learn.srs.liveUpdatedSnack' => ({required Object count}) => 'Updated ${count} flashcards in database.',
+			'settings.main.learn.srs.startingEase.title' => 'Starting ease factor',
+			'settings.main.learn.srs.startingEase.description' => 'Controls how quickly review intervals grow after a \'Good\' rating (130%–300%). Higher values space reviews further apart; lower values repeat cards more often.',
+			'settings.main.learn.srs.graduatingInterval.title' => 'Graduating interval',
+			'settings.main.learn.srs.graduatingInterval.description' => 'Number of days until a newly learned card returns for its first review after completing its initial learning steps.',
+			'settings.main.learn.srs.intervalModifier.title' => 'Interval modifier',
+			'settings.main.learn.srs.intervalModifier.description' => 'Global percentage multiplier applied to every review interval. Values below 100% increase review frequency; values above 100% reduce workload.',
+			'settings.main.learn.srs.maxInterval.title' => 'Maximum interval',
+			'settings.main.learn.srs.maxInterval.description' => 'Caps the maximum number of days a card can wait between reviews so mature cards still resurface periodically.',
+			'settings.main.jobs.section' => 'Background jobs',
+			'settings.main.jobs.title' => 'Job queue',
+			'settings.main.jobs.description' => 'View active, failed, and completed background tasks',
+			'settings.model.section' => 'Offline AI Model',
+			'settings.model.name' => 'Qwen3-VL Handwriting Model',
+			'settings.model.actions.resume' => 'Resume',
+			'settings.model.actions.download' => 'Download',
+			'settings.model.wifiOnly.title' => 'Download over Wi-Fi only',
+			'settings.model.wifiOnly.description' => 'Avoid using mobile data for the large model files',
+			'settings.model.status.checking' => 'Checking status...',
+			'settings.model.status.complete' => ({required Object completed, required Object total}) => 'Downloaded (${completed}/${total} files)',
+			'settings.model.status.inProgress' => ({required Object percent, required Object completed, required Object total}) => 'Downloading... ${percent}% (${completed}/${total})',
+			'settings.model.status.partialOrPaused' => ({required Object percent, required Object completed, required Object total}) => 'Partially downloaded (${percent}% — ${completed}/${total} files)',
+			'settings.model.status.notStarted' => 'Required for offline handwriting recognition',
+			'settings.autoTranscribe.section' => 'Transcription',
+			'settings.autoTranscribe.title' => 'Auto-transcribe new documents',
+			'settings.autoTranscribe.description' => 'Start transcribing as soon as a scan is saved',
+			'settings.learn.section' => 'Learn',
+			'settings.learn.dailyGoal.title' => 'Daily goal',
+			'settings.learn.dailyGoal.description' => 'Questions to answer each day',
+			'settings.learn.quizQuestionCount.title' => 'Questions per generated quiz',
+			'settings.learn.quizQuestionCount.description' => 'How many questions are written each time',
 			'settings.jobs.title' => 'Background Jobs',
 			'settings.jobs.filters.all' => 'All',
 			'settings.jobs.filters.active' => 'Active',

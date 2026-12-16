@@ -4,12 +4,15 @@ import 'dart:async';
 import 'package:get_it/get_it.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_edit_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/flashcard_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
 import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/i_quiz_job_queue.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/question_srs_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_attempt_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_category_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_job_queue.dart';
 import 'package:my_reviewer/src/features/learn/services/quiz_source_inspector.dart';
@@ -32,7 +35,6 @@ import 'package:my_reviewer/src/features/scanned_documents/use_cases/save_and_tr
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/update_scanned_group_use_case.dart';
 import 'package:my_reviewer/src/features/settings/controllers/jobs_controller.dart';
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
-import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/features/settings/services/content_archive_export_service.dart';
 import 'package:my_reviewer/src/locators/shared_locators.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_write_repository.dart';
@@ -53,13 +55,7 @@ Future<void> setupLocator() async {
   commander.initCommunication();
 
   getIt.registerSingleton<ForegroundTaskCommander>(commander);
-  getIt.registerLazySingletonAsync<AppSettingsService>(() async {
-    final settings = AppSettingsService();
 
-    await settings.initialize();
-
-    return settings;
-  });
   getIt.registerLazySingleton<IExportService>(() {
     return ExportService();
   });
@@ -197,5 +193,19 @@ Future<void> setupLocator() async {
       commander: getIt<ForegroundTaskCommander>(),
     ),
   );
+
+  getIt.registerFactoryParam<FlashcardSessionController, String, void>((
+    deckId,
+    _,
+  ) {
+    return FlashcardSessionController(
+      deckId: deckId,
+      deckRepository: getIt<DeckRepository>(),
+      questionRepository: getIt<QuestionRepository>(),
+      attemptRepository: getIt<QuizAttemptRepository>(),
+      srsRepository: getIt<QuestionSrsRepository>(),
+    );
+  });
+
   await getIt.allReady();
 }

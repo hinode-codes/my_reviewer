@@ -8,6 +8,12 @@ import 'package:my_reviewer/src/features/learn/repositories/learn_row_mappers.da
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
 
+extension AttemptSessionProgress on AttemptSession {
+  /// Whether the user has acted on at least one question or card in this
+  /// session.
+  bool get hasProgress => answers.isNotEmpty;
+}
+
 class QuizAttemptRepository {
   QuizAttemptRepository(this._attemptDao);
 
@@ -57,13 +63,33 @@ class QuizAttemptRepository {
     return AttemptSession(attempt: row.toDomain(), answers: answers);
   }
 
-  /// Resumes an existing in-progress session for [deckId] + [mode] or starts
-  /// a fresh one.
+  /// Loads an in-progress session for [deckId] and [mode] only if the user has
+  /// already acted on at least one item (`answers.isNotEmpty`).
+  ///
+  /// Untouched attempts with zero recorded actions are silently abandoned
+  /// (reset) and `null` is returned so callers start fresh without prompting.
+  Future<AttemptSession?> getResumableSession(
+    String deckId,
+    AttemptMode mode,
+  ) async {
+    final session = await getInProgressSession(deckId, mode);
+    if (session == null) return null;
+
+    if (!session.hasProgress) {
+      await abandonAttempt(session.attempt.id);
+      return null;
+    }
+
+    return session;
+  }
+
+  /// Resumes an existing in-progress session with progress for [deckId] +
+  /// [mode] or starts a fresh one.
   Future<AttemptSession> startOrResumeSession({
     required String deckId,
     required AttemptMode mode,
   }) async {
-    final existing = await getInProgressSession(deckId, mode);
+    final existing = await getResumableSession(deckId, mode);
     if (existing != null) return existing;
 
     final attempt = await startAttempt(deckId: deckId, mode: mode);

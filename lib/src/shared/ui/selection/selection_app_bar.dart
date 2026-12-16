@@ -36,6 +36,7 @@ class SelectionAppBar<R> extends StatelessWidget
         SelectionMode.inactive => _InactiveSelectionAppBar(
           title: _title,
           selection: _selection,
+          hasOnMove: _onMove != null,
         ),
         SelectionMode.active => _ActiveSelectionAppBar<R>(
           selection: _selection,
@@ -52,10 +53,12 @@ class _InactiveSelectionAppBar extends StatelessWidget {
   const _InactiveSelectionAppBar({
     required this._title,
     required this._selection,
+    required this._hasOnMove,
   });
 
   final String _title;
   final SelectableItems<Object?> _selection;
+  final bool _hasOnMove;
 
   @override
   Widget build(BuildContext context) {
@@ -70,14 +73,15 @@ class _InactiveSelectionAppBar extends StatelessWidget {
           color: Theme.of(context).colorScheme.error,
           tooltip: t.common.selection.tooltips.deleteInactive,
         ),
-        IconButton(
-          onPressed: _selection.items.isEmpty
-              ? null
-              : _selection.enterSelectionMode,
-          color: Theme.of(context).colorScheme.error,
-          icon: const Icon(Icons.drive_file_move_outlined),
-          tooltip: t.common.selection.tooltips.move,
-        ),
+        if (_hasOnMove)
+          IconButton(
+            onPressed: _selection.items.isEmpty
+                ? null
+                : _selection.enterSelectionMode,
+            color: Theme.of(context).colorScheme.error,
+            icon: const Icon(Icons.drive_file_move_outlined),
+            tooltip: t.common.selection.tooltips.move,
+          ),
       ],
     );
   }

@@ -1,4 +1,3 @@
-// db/dao/quiz_activity_dao.dart
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/learn/db/models/attempts_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/decks_db_model.dart';
@@ -24,13 +23,25 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
     with _$QuizActivityDaoMixin {
   QuizActivityDao(super.db);
 
-  static const _answeredOutcomes = [
+  static const _engagedOutcomes = [
+    AnswerOutcome.correct,
+    AnswerOutcome.incorrect,
+    AnswerOutcome.reviewed,
+  ];
+
+  static const _gradedOutcomes = [
     AnswerOutcome.correct,
     AnswerOutcome.incorrect,
   ];
 
-  Expression<bool> get _isAnswered =>
-      attemptAnswersDbModel.outcome.isInValues(_answeredOutcomes);
+  Expression<bool> get _isEngaged =>
+      attemptAnswersDbModel.outcome.isInValues(_engagedOutcomes);
+
+  Expression<bool> get _isGraded =>
+      attemptAnswersDbModel.outcome.isInValues(_gradedOutcomes);
+
+  Expression<bool> get _isQuizAttempt =>
+      attemptsDbModel.mode.equalsValue(AttemptMode.quiz);
 
   /// The attempt's calendar day as `yyyy-MM-dd`, in the user's time at the
   /// moment it started.
@@ -51,15 +62,15 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
 
   // ---- Heatmap, goal ring, month summary -------------------------------
 
-  /// Questions answered per day in [fromDay]..[toDay] (inclusive), oldest
-  /// first. Skipped questions do not count. The goal ring reads today's
+  /// Items reviewed or answered per day in [fromDay]..[toDay] (inclusive),
+  /// oldest first. Skipped items do not count. The goal ring reads today's
   /// entry; the heatmap and month summary read the range.
   Stream<List<DayActivity>> watchDailyActivity({
     required String fromDay,
     required String toDay,
   }) {
     return _dayCounts(
-      outcomeFilter: _isAnswered,
+      outcomeFilter: _isQuizAttempt & _isGraded,
       fromDay: fromDay,
       toDay: toDay,
     ).watch().asyncMap((answeredRows) async {
@@ -67,9 +78,9 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
       // SQLite than many devices ship. Same tables, so the watch above
       // re-fires for both.
       final correctRows = await _dayCounts(
-        outcomeFilter: attemptAnswersDbModel.outcome.equalsValue(
-          AnswerOutcome.correct,
-        ),
+        outcomeFilter:
+            _isQuizAttempt &
+            attemptAnswersDbModel.outcome.equalsValue(AnswerOutcome.correct),
         fromDay: fromDay,
         toDay: toDay,
       ).get();
@@ -134,9 +145,7 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
   }
 
   // ---- Streak flame ------------------------------------------------------
-
-  /// Every day with at least one answered question, newest first. Feed it
-  /// to StreakCalculator; a year of activity is at most a few hundred rows.
+  /// Every day with at least one graded quiz question, newest first.
   Stream<List<String>> watchActiveDays() {
     final day = _localDay;
 
@@ -149,12 +158,11 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
             ),
           ])
           ..addColumns([day])
-          ..where(_isAnswered)
+          ..where(_isQuizAttempt & _isGraded)
           ..orderBy([OrderingTerm.desc(day)]);
 
     return query.map((row) => row.read(day)!).watch();
   }
-
   // ---- Day sheet ---------------------------------------------------------
 
   Stream<List<AttemptDaySummary>> watchAttemptsOnDay(String day) {
@@ -169,9 +177,9 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
             ),
         );
 
-    final answered = countWhere(_isAnswered);
+    final answered = countWhere(_isEngaged);
     final correct = countWhere(
-      answers.outcome.equalsValue(AnswerOutcome.correct),
+      _isQuizAttempt & answers.outcome.equalsValue(AnswerOutcome.correct),
     );
     final time = subqueryExpression<int>(
       selectOnly(answers)
@@ -187,7 +195,13 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
             ),
           ])
           ..addColumns([answered, correct, time])
-          ..where(_localDay.equals(day))
+          ..where(
+            _localDay.equals(day) &
+                (attemptsDbModel.status
+                        .equalsValue(AttemptStatus.abandoned)
+                        .not() |
+                    answered.isBiggerThanValue(0)),
+          )
           ..orderBy([OrderingTerm.desc(attemptsDbModel.startedAt)]);
 
     return query.watch().map(
@@ -204,12 +218,14 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  // ---- Insights ----------------------------------------------------------
+  // ---- Insights (Quiz mastery only) ------------------------------------
 
-  /// Accuracy per category (null category = uncategorised). Ranking and a
-  /// minimum-answers cutoff for "weakest" belong in the controller.
+  /// Quiz accuracy per category (null category = uncategorised). Excludes
+  /// passive flashcard sessions so card flips do not inflate mastery stats.
+  /// Ranking and a minimum-answers cutoff for "weakest" belong in the
+  /// controller.
   Stream<List<CategoryAccuracy>> watchCategoryAccuracy() {
-    return _categoryCounts(_isAnswered).watch().asyncMap((answeredRows) async {
+    return _categoryCounts(_isGraded).watch().asyncMap((answeredRows) async {
       final correctRows = await _categoryCounts(
         attemptAnswersDbModel.outcome.equalsValue(AnswerOutcome.correct),
       ).get();
@@ -235,6 +251,11 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
     final query =
         selectOnly(attemptAnswersDbModel).join([
             innerJoin(
+              attemptsDbModel,
+              attemptsDbModel.id.equalsExp(attemptAnswersDbModel.attemptId),
+              useColumns: false,
+            ),
+            innerJoin(
               questionsDbModel,
               questionsDbModel.id.equalsExp(attemptAnswersDbModel.questionId),
               useColumns: false,
@@ -250,7 +271,7 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
             quizCategoriesDbModel.name,
             count,
           ])
-          ..where(outcomeFilter)
+          ..where(_isQuizAttempt & outcomeFilter)
           ..groupBy([quizCategoriesDbModel.id]);
 
     return query.map(
@@ -268,6 +289,11 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
     final query =
         selectOnly(attemptAnswersDbModel).join([
             innerJoin(
+              attemptsDbModel,
+              attemptsDbModel.id.equalsExp(attemptAnswersDbModel.attemptId),
+              useColumns: false,
+            ),
+            innerJoin(
               questionsDbModel,
               questionsDbModel.id.equalsExp(attemptAnswersDbModel.questionId),
               useColumns: false,
@@ -275,7 +301,10 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
           ])
           ..addColumns([questionsDbModel.id, questionsDbModel.prompt, misses])
           ..where(
-            attemptAnswersDbModel.outcome.equalsValue(AnswerOutcome.incorrect),
+            _isQuizAttempt &
+                attemptAnswersDbModel.outcome.equalsValue(
+                  AnswerOutcome.incorrect,
+                ),
           )
           ..groupBy([questionsDbModel.id])
           ..orderBy([OrderingTerm.desc(misses)])
@@ -292,21 +321,33 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
-  /// Questions ever answered wrongly, most recent miss first: the input for
-  /// "retry missed". A question missed once and since answered correctly
+  /// Quiz questions ever answered wrongly, most recent miss first: the input
+  /// for "retry missed". A question missed once and since answered correctly
   /// still appears; refine when mastery tracking exists.
   Future<List<String>> getMissedQuestionIds({required int limit}) {
     final lastMiss = attemptAnswersDbModel.answeredAt.max();
 
-    return (selectOnly(attemptAnswersDbModel)
+    final query =
+        selectOnly(attemptAnswersDbModel).join([
+            innerJoin(
+              attemptsDbModel,
+              attemptsDbModel.id.equalsExp(attemptAnswersDbModel.attemptId),
+              useColumns: false,
+            ),
+          ])
           ..addColumns([attemptAnswersDbModel.questionId, lastMiss])
           ..where(
-            attemptAnswersDbModel.outcome.equalsValue(AnswerOutcome.incorrect) &
+            _isQuizAttempt &
+                attemptAnswersDbModel.outcome.equalsValue(
+                  AnswerOutcome.incorrect,
+                ) &
                 attemptAnswersDbModel.questionId.isNotNull(),
           )
           ..groupBy([attemptAnswersDbModel.questionId])
           ..orderBy([OrderingTerm.desc(lastMiss)])
-          ..limit(limit))
+          ..limit(limit);
+
+    return query
         .map((row) => row.read(attemptAnswersDbModel.questionId)!)
         .get();
   }

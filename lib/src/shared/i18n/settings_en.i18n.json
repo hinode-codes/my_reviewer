@@ -9,45 +9,113 @@
         "empty": "Nothing to export yet"
       }
     },
-    "model": {
-      "section": "Offline AI Model",
-      "name": "Qwen3-VL Handwriting Model",
-      "actions": {
-        "resume": "Resume",
-        "download": "Download"
-      },
-      "wifiOnly": {
-        "title": "Download over Wi-Fi only",
-        "description": "Avoid using mobile data for the large model files"
-      },
-      "status": {
-        "checking": "Checking status...",
-        "complete": "Downloaded ({completed}/{total} files)",
-        "inProgress": "Downloading... {percent}% ({completed}/{total})",
-        "partialOrPaused": "Partially downloaded ({percent}% — {completed}/{total} files)",
-        "notStarted": "Required for offline handwriting recognition"
-      }
+    "aiCredentials": {
+      "section": "AI credentials",
+      "title": "AI API token",
+      "description": "Token used for transcription and quiz generation",
+      "inputLabel": "AI API token",
+      "customHelper": "Using saved token override",
+      "envDefaultHelper": "Using default AI_TOKEN from environment",
+      "savedSnack": "AI API token saved.",
+      "showToken": "Show token",
+      "hideToken": "Hide token",
+      "undo": "Undo",
+      "save": "Save"
     },
     "autoTranscribe": {
       "section": "Transcription",
-      "title": "Auto-transcribe new documents",
-      "description": "Start transcribing as soon as a scan is saved"
+      "title": "Auto-transcribe scans",
+      "description": "Automatically extract text from newly scanned pages",
+      "modelLabel": "Transcription model",
+      "promptLabel": "Transcription prompt"
+    },
+    "quizGeneration": {
+      "section": "Quiz generation",
+      "description": "Question count, model, and prompt",
+      "modelLabel": "Quiz generation model",
+      "promptLabel": "Quiz generation prompt"
+    },
+    "prompt": {
+      "readonlyHint": "Read-only",
+      "copy": "Copy prompt",
+      "copiedSnack": "Prompt copied to clipboard."
     },
     "learn": {
       "section": "Learn",
+      "srsSection": "Study & SRS flashcards",
+      "srsDescription": "Daily goal and spaced-repetition intervals",
       "dailyGoal": {
-        "title": "Daily goal",
-        "description": "Questions to answer each day"
+        "title": "Daily question goal",
+        "description": "Target questions answered per day"
       },
       "quizQuestionCount": {
-        "title": "Questions per generated quiz",
-        "description": "How many questions are written each time"
+        "title": "Questions per quiz",
+        "description": "Default number of questions generated per session"
+      },
+      "srs": {
+        "section": "Spaced repetition (SRS)",
+        "overview": "Schedules flashcard reviews at expanding intervals right before you are likely to forget them. Confirming any change immediately recalculates ease factors, intervals, and due dates across all existing cards.",
+        "confirmTitle": "Update all flashcards now?",
+        "confirmMessage": "This will immediately recalculate ease factors, intervals, and due dates for all existing flashcards in the database.",
+        "confirmAction": "Update live",
+        "liveUpdatedSnack": "Updated {count} flashcards in database.",
+        "startingEase": {
+          "title": "Starting ease factor",
+          "description": "Controls how quickly review intervals grow after a 'Good' rating (130%–300%). Higher values space reviews further apart; lower values repeat cards more often."
+        },
+        "graduatingInterval": {
+          "title": "Graduating interval",
+          "description": "Number of days until a newly learned card returns for its first review after completing its initial learning steps."
+        },
+        "intervalModifier": {
+          "title": "Interval modifier",
+          "description": "Global percentage multiplier applied to every review interval. Values below 100% increase review frequency; values above 100% reduce workload."
+        },
+        "maxInterval": {
+          "title": "Maximum interval",
+          "description": "Caps the maximum number of days a card can wait between reviews so mature cards still resurface periodically."
+        }
       }
     },
     "jobs": {
-      "section": "Background Jobs",
-      "title": "Jobs & Queue",
-      "description": "Monitor active tasks, inspect errors, and retry failed jobs"
+      "section": "Background jobs",
+      "title": "Job queue",
+      "description": "View active, failed, and completed background tasks"
+    }
+  },
+  "model": {
+    "section": "Offline AI Model",
+    "name": "Qwen3-VL Handwriting Model",
+    "actions": {
+      "resume": "Resume",
+      "download": "Download"
+    },
+    "wifiOnly": {
+      "title": "Download over Wi-Fi only",
+      "description": "Avoid using mobile data for the large model files"
+    },
+    "status": {
+      "checking": "Checking status...",
+      "complete": "Downloaded ({completed}/{total} files)",
+      "inProgress": "Downloading... {percent}% ({completed}/{total})",
+      "partialOrPaused": "Partially downloaded ({percent}% — {completed}/{total} files)",
+      "notStarted": "Required for offline handwriting recognition"
+    }
+  },
+  "autoTranscribe": {
+    "section": "Transcription",
+    "title": "Auto-transcribe new documents",
+    "description": "Start transcribing as soon as a scan is saved"
+  },
+  "learn": {
+    "section": "Learn",
+    "dailyGoal": {
+      "title": "Daily goal",
+      "description": "Questions to answer each day"
+    },
+    "quizQuestionCount": {
+      "title": "Questions per generated quiz",
+      "description": "How many questions are written each time"
     }
   },
   "jobs": {
