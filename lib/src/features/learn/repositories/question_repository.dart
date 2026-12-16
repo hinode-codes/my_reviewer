@@ -18,6 +18,9 @@ class QuestionRepository {
     return row.toDomain(options);
   }
 
+  Future<Set<String>> getSourceDocIdsByDeckId(String deckId) =>
+      _questionDao.getSourceDocIdsByDeckId(deckId);
+
   /// Loads multiple questions with their options in a single option query,
   /// preserving the order of [ids] and omitting missing IDs.
   Future<List<QuizQuestion>> getByIds(List<String> ids) async {

@@ -11,10 +11,23 @@ import 'package:provider/provider.dart';
 /// Pops `true` once the job is queued, or `false` when navigating back. Needs
 /// a [QuizGenerationConfigController] above it, because a modal route sits
 /// outside the screen's provider subtree.
-class QuizGenerationSheet extends StatelessWidget {
+class QuizGenerationSheet extends StatefulWidget {
   const QuizGenerationSheet({super.key, this.onBack});
 
   final VoidCallback? onBack;
+
+  @override
+  State<QuizGenerationSheet> createState() => _QuizGenerationSheetState();
+}
+
+class _QuizGenerationSheetState extends State<QuizGenerationSheet> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,13 +37,12 @@ class QuizGenerationSheet extends StatelessWidget {
     final strings = t.learn.generate;
     final textTheme = Theme.of(context).textTheme;
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        // No top padding: the sheet's drag handle already provides it.
-        padding: const EdgeInsets.symmetric(horizontal: AppPadding.all),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
@@ -38,8 +50,8 @@ class QuizGenerationSheet extends StatelessWidget {
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () {
-                    if (onBack != null) {
-                      onBack!();
+                    if (widget.onBack != null) {
+                      widget.onBack!();
                     } else {
                       Navigator.of(context).pop(false);
                     }
@@ -51,55 +63,87 @@ class QuizGenerationSheet extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            Flexible(
+              child: Scrollbar(
+                controller: _scrollController,
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  primary: false,
+                  physics: const ClampingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppPadding.all,
+                    AppSpacing.lg,
+                    AppPadding.all,
+                    AppSpacing.sm,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // 2. Pages & Question count as compact chips
+                      const _SummaryChips(),
+                      const SizedBox(height: AppSpacing.md),
 
-            // 2. Pages & Question count as compact chips
-            const _SummaryChips(),
-            const SizedBox(height: AppSpacing.md),
+                      if (asksForDeckName) ...[
+                        Text(strings.deckName, style: textTheme.labelLarge),
+                        const SizedBox(height: AppSpacing.xs),
+                        TextField(
+                          controller: controller.deckNameController,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            labelText: strings.deckName,
+                            hintText: strings.deckNameHint,
+                            border: const OutlineInputBorder(),
+                            isDense: true,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
 
-            if (asksForDeckName) ...[
-              Text(strings.deckName, style: textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.xs),
-              TextField(
-                controller: controller.deckNameController,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: strings.deckName,
-                  hintText: strings.deckNameHint,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
+                      Text(
+                        strings.instructions.label,
+                        style: textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      TextField(
+                        controller: controller.instructionsController,
+                        minLines: 1,
+                        maxLines: 3,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          labelText: strings.instructions.label,
+                          hintText: strings.instructions.hint,
+                          alignLabelWithHint: true,
+                          border: const OutlineInputBorder(),
+                          isDense: true,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+
+                      // 3. Question kinds as labeled checkboxes
+                      const _KindCheckboxes(),
+                      const SizedBox(height: AppSpacing.md),
+
+                      // 4. Difficulty as labeled radio buttons
+                      const _DifficultyRadios(),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-
-            Text(strings.instructions.label, style: textTheme.labelLarge),
-            const SizedBox(height: AppSpacing.xs),
-            TextField(
-              controller: controller.instructionsController,
-              minLines: 1,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: strings.instructions.label,
-                hintText: strings.instructions.hint,
-                alignLabelWithHint: true,
-                border: const OutlineInputBorder(),
-                isDense: true,
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppPadding.all,
+                AppSpacing.sm,
+                AppPadding.all,
+                AppPadding.all,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [_SubmitError(), _SubmitButton()],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-
-            // 3. Question kinds as labeled checkboxes
-            const _KindCheckboxes(),
-            const SizedBox(height: AppSpacing.md),
-
-            // 4. Difficulty as labeled radio buttons
-            const _DifficultyRadios(),
-            const SizedBox(height: AppSpacing.md),
-
-            const _SubmitError(),
-            const _SubmitButton(),
           ],
         ),
       ),
@@ -133,13 +177,11 @@ class _SummaryChips extends StatelessWidget {
               Chip(
                 avatar: const Icon(Icons.description_outlined, size: 16),
                 label: Text(strings.source.pages(n: summary.pageCount)),
-
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             Chip(
               avatar: const Icon(Icons.quiz_outlined, size: 16),
               label: Text(strings.questionCount(n: count)),
-
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ],

@@ -30,6 +30,11 @@ class DocsGroupGridTile extends StatelessWidget {
     final visibleDocs = _group.previewDocuments.take(
       StackConstants.maxVisibleCards,
     );
+    final docCountLabel = t.docs.main.status.documentCount(
+      n: _group.documentCount,
+    );
+    final formattedDate = DateFormat(DocsUiConstants.dateTimePattern)
+        .format(_group.createdAt);
 
     return ListenableBuilder(
       listenable: _selection,
@@ -62,34 +67,51 @@ class DocsGroupGridTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            t.docs.main.status.documentCount(n: _group.documentCount),
-            style: textTheme.bodySmall,
-          ),
+          Text(docCountLabel, style: textTheme.bodySmall),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            DateFormat(DocsUiConstants.dateTimePattern)
-                .format(_group.createdAt),
-            style: textTheme.bodySmall,
-          ),
+          Text(formattedDate, style: textTheme.bodySmall),
         ],
       ),
       builder: (context, child) {
-        return SelectionTile(
-          selection: _selection.selectionOf(_group),
-          onTap: () {
-            switch (_selection.tap(_group)) {
-              case SelectionTap.openItem:
-                DocsGroupRouteData(
-                  groupId: _group.id,
-                  $extra: _group.previewDocuments,
-                ).push(context);
-              case SelectionTap.toggled:
-                break;
-            }
-          },
-          onLongPress: () => _selection.longPress(_group),
-          child: child!,
+        final selection = _selection.selectionOf(_group);
+
+        void handleTap() {
+          switch (_selection.tap(_group)) {
+            case SelectionTap.openItem:
+              DocsGroupRouteData(
+                groupId: _group.id,
+                $extra: _group.previewDocuments,
+              ).push(context);
+            case SelectionTap.toggled:
+              break;
+          }
+        }
+
+        void handleLongPress() {
+          _selection.longPress(_group);
+        }
+
+        return Semantics(
+          button: true,
+          selected: selection == ItemSelection.selected,
+          label: '${_group.name}, $docCountLabel, $formattedDate',
+          onTap: handleTap,
+          onLongPress: handleLongPress,
+          excludeSemantics: true,
+          child: SelectionTile(
+            selection: selection,
+            onTap: handleTap,
+            onLongPress: handleLongPress,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: handleTap,
+                onLongPress: handleLongPress,
+                child: child!,
+              ),
+            ),
+          ),
         );
       },
     );

@@ -1,4 +1,3 @@
-// lib/src/features/learn/controllers/quiz_source_picker_controller.dart
 import 'dart:async';
 import 'dart:convert';
 
@@ -6,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_generation_source.dart';
+import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
 import 'package:my_reviewer/src/features/learn/transfer/quiz_json_models.dart';
 import 'package:my_reviewer/src/features/learn/transfer/quiz_transfer_service.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
@@ -53,12 +53,14 @@ class QuizSourcePickerController extends ChangeNotifier {
     this.targetDeckId,
     IScannedDocumentReadRepository? documentReadRepository,
     ITranscriptionReadRepository? transcriptionReadRepository,
+    QuestionRepository? questionRepository,
     GroupStorageLayout? storageLayout,
     QuizTransferService? transferService,
   }) : _documentReadRepo =
            documentReadRepository ?? getIt<IScannedDocumentReadRepository>(),
        _transcriptionReadRepo =
            transcriptionReadRepository ?? getIt<ITranscriptionReadRepository>(),
+       _questionRepo = questionRepository ?? getIt<QuestionRepository>(),
        _storageLayout = storageLayout ?? getIt<GroupStorageLayout>(),
        _transferService = transferService ?? getIt<QuizTransferService>() {
     unawaited(_loadGroups());
@@ -70,6 +72,7 @@ class QuizSourcePickerController extends ChangeNotifier {
 
   final IScannedDocumentReadRepository _documentReadRepo;
   final ITranscriptionReadRepository _transcriptionReadRepo;
+  final QuestionRepository _questionRepo;
   final GroupStorageLayout _storageLayout;
   final QuizTransferService _transferService;
 
@@ -306,6 +309,16 @@ class QuizSourcePickerController extends ChangeNotifier {
     }
 
     if (_selectedGroupId != null) {
+      if (targetDeckId != null) {
+        final selectedGroup = _groups
+            .where((g) => g.groupId == _selectedGroupId)
+            .firstOrNull;
+        if (selectedGroup != null) {
+          return QuizGenerationSource(
+            docIds: [for (final page in selectedGroup.pages) page.docId],
+          );
+        }
+      }
       return QuizGenerationSource(sourceGroupId: _selectedGroupId);
     }
 
@@ -384,7 +397,12 @@ class QuizSourcePickerController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
 
     try {
-      final groups = await _documentReadRepo.getAllScannedDocumentGroups();
+      final (groups, usedDocIds) = await (
+        _documentReadRepo.getAllScannedDocumentGroups(),
+        targetDeckId == null
+            ? Future.value(const <String>{})
+            : _questionRepo.getSourceDocIdsByDeckId(targetDeckId!),
+      ).wait;
 
       final items = <SelectableGroupItem>[];
       for (final group in groups) {
@@ -393,14 +411,21 @@ class QuizSourcePickerController extends ChangeNotifier {
           _transcriptionReadRepo.getByGroupId(group.id),
         ).wait;
 
-        if (docs.isEmpty) continue;
+        final availableDocs = usedDocIds.isEmpty
+            ? docs
+            : [
+                for (final doc in docs)
+                  if (!usedDocIds.contains(doc.id)) doc,
+              ];
+
+        if (availableDocs.isEmpty) continue;
 
         final transcribedDocIds = {
           for (final transcription in transcriptions) transcription.docId,
         };
 
         final pages = [
-          for (final doc in docs)
+          for (final doc in availableDocs)
             SelectablePageItem(
               docId: doc.id,
               groupId: group.id,

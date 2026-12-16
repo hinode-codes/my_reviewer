@@ -5,10 +5,21 @@ import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
-class DocumentGroupsList extends StatelessWidget {
-  const DocumentGroupsList({super.key, required this.scrollController});
+class DocumentGroupsList extends StatefulWidget {
+  const DocumentGroupsList({super.key});
 
-  final ScrollController scrollController;
+  @override
+  State<DocumentGroupsList> createState() => _DocumentGroupsListState();
+}
+
+class _DocumentGroupsListState extends State<DocumentGroupsList> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,14 +36,19 @@ class DocumentGroupsList extends StatelessWidget {
 
     if (isLoading) {
       return Center(
-        child: CircularProgressIndicator.adaptive(
-          semanticsLabel: t.common.status.loading,
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          child: CircularProgressIndicator.adaptive(
+            semanticsLabel: t.common.status.loading,
+          ),
         ),
       );
     }
 
     if (error != null) {
       return Center(
+        heightFactor: 1,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -53,6 +69,7 @@ class DocumentGroupsList extends StatelessWidget {
 
     if (groups.isEmpty) {
       return Center(
+        heightFactor: 1,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -80,12 +97,26 @@ class DocumentGroupsList extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
-      controller: scrollController,
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      itemCount: groups.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) => GroupSelectionCard(group: groups[index]),
+    final maxListHeight = (MediaQuery.sizeOf(context).height * 0.45).clamp(
+      220.0,
+      440.0,
+    );
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxListHeight),
+      child: Scrollbar(
+        controller: _scrollController,
+        child: ListView.separated(
+          controller: _scrollController,
+          primary: false,
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          itemCount: groups.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+          itemBuilder: (context, index) =>
+              GroupSelectionCard(group: groups[index]),
+        ),
+      ),
     );
   }
 }

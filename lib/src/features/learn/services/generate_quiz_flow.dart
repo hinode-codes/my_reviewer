@@ -23,6 +23,7 @@ abstract final class GenerateQuizFlow {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      useSafeArea: true,
       builder: (_) => ChangeNotifierProvider(
         // The route's own subtree creates and disposes the controller.
         // Disposing it after this future completes ran while the exit

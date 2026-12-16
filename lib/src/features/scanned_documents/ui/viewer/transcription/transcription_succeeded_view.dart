@@ -12,8 +12,6 @@ import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcripti
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_view.dart';
 import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
-import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
-import 'package:my_reviewer/src/shared/ui/dialogs/confirmation_dialog.dart';
 import 'package:my_reviewer/src/shared/ui/fit_width_scroll_view.dart';
 import 'package:provider/provider.dart';
 
@@ -85,28 +83,6 @@ class _TranscriptionSucceededViewState
     return current?.id == docId ? current : null;
   }
 
-  Future<void> transcribeAgain(BuildContext context) async {
-    final confirmed = await ConfirmationDialog.show(
-      context,
-      title: t.docs.transcription.dialogs.transcribeAgain.title,
-      message: t.docs.transcription.dialogs.transcribeAgain.message,
-      confirmLabel:
-          t.docs.transcription.dialogs.transcribeAgain.actions.confirm,
-      cancelLabel: t.docs.transcription.dialogs.transcribeAgain.actions.cancel,
-    );
-
-    if (!context.mounted) {
-      return;
-    }
-
-    if (confirmed == ConfirmChoice.confirm) {
-      context.read<PageViewerTranscriptionController>().requeue(
-        widget.state.jobId,
-        resetProgress: true,
-      );
-    }
-  }
-
   Future<void> _onIllegibleTap(BuildContext context, int lineIndex) async {
     final around = OcrSvgBuilder.contextAroundLine(
       widget.state.content,
@@ -129,7 +105,7 @@ class _TranscriptionSucceededViewState
     }
 
     await controller.replaceIllegible(
-      jobId: widget.state.jobId,
+      docId: widget.docId,
       lineIndex: lineIndex,
       replacement: replacement,
     );

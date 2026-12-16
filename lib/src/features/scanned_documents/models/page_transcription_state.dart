@@ -183,7 +183,10 @@ final class PageTranscriptionSucceeded extends PageTranscriptionState {
     required this.readingTimeMs,
   });
 
-  final String jobId;
+  /// Null when the transcription exists but its job was deleted (for example
+  /// from the jobs page). Such a page can still be read and corrected, but
+  /// there is no job to requeue.
+  final String? jobId;
   final String content;
   final int wordCount;
   final int readingTimeMs;

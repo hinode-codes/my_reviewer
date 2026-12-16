@@ -5,9 +5,7 @@ import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class NotesInputBody extends StatelessWidget {
-  const NotesInputBody({super.key, required this.scrollController});
-
-  final ScrollController scrollController;
+  const NotesInputBody({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +13,8 @@ class NotesInputBody extends StatelessWidget {
     final strings = t.learn.sourcePicker.notesInput;
 
     return SingleChildScrollView(
-      controller: scrollController,
+      primary: false,
+      physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.all(AppPadding.all),
       child: TextField(
         controller: controller.notesController,

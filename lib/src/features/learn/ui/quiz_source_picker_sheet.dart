@@ -114,71 +114,69 @@ class QuizSourcePickerSheet extends StatelessWidget {
     final tab = context.select<QuizSourcePickerController, QuizSourceTab>(
       (c) => c.tab,
     );
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.75,
-      minChildSize: 0.25,
-      maxChildSize: 0.98,
-      builder: (context, scrollController) {
-        return SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        t.learn.sourcePicker.title,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        "A used document is not included in the options for generation. Select existing questions instead.",
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppPadding.all),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(context)
-                        .backButtonTooltip,
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      t.learn.sourcePicker.title,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const CreateModeSelector(),
+                  if (mode == QuizCreateMode.generate) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    const GenerateSourceChips(),
+                  ],
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppPadding.all),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: AppSpacing.lg),
-                    const CreateModeSelector(),
-                    if (mode == QuizCreateMode.generate) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      const GenerateSourceChips(),
-                    ],
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppPadding.all),
-                  child: switch (mode) {
-                    QuizCreateMode.generate => switch (tab) {
-                      QuizSourceTab.documents => DocumentGroupsList(
-                        scrollController: scrollController,
-                      ),
-                      QuizSourceTab.notes => NotesInputBody(
-                        scrollController: scrollController,
-                      ),
-                    },
-                    QuizCreateMode.importJson => JsonImportBody(
-                      scrollController: scrollController,
-                    ),
-                  },
-                ),
-              ),
-              const SourcePickerActionFooter(),
-            ],
-          ),
-        );
-      },
+            ),
+            Flexible(
+              child: switch (mode) {
+                QuizCreateMode.generate => switch (tab) {
+                  QuizSourceTab.documents => const DocumentGroupsList(),
+                  QuizSourceTab.notes => const NotesInputBody(),
+                },
+                QuizCreateMode.importJson => const JsonImportBody(),
+              },
+            ),
+            const SourcePickerActionFooter(),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -26,6 +26,8 @@ class DocsDocumentGridTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final formattedDate = DateFormat(DocsUiConstants.dateTimePattern)
+        .format(_doc.createdAt);
 
     return ListenableBuilder(
       listenable: _selection,
@@ -63,32 +65,50 @@ class DocsDocumentGridTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            DateFormat(DocsUiConstants.dateTimePattern).format(_doc.createdAt),
-            style: textTheme.bodySmall,
-          ),
+          Text(formattedDate, style: textTheme.bodySmall),
         ],
       ),
       builder: (context, child) {
-        return SelectionTile(
-          selection: _selection.selectionOf(_doc),
-          onTap: () {
-            switch (_selection.tap(_doc)) {
-              case SelectionTap.openItem:
-                DocsPageViewerRouteData(
-                  docId: _doc.id,
-                  groupId: _doc.groupId,
-                  $extra: _selection.items,
-                ).push(context);
-                break;
-              case SelectionTap.toggled:
-                break;
-            }
-          },
-          onLongPress: () {
-            _selection.longPress(_doc);
-          },
-          child: child!,
+        final selection = _selection.selectionOf(_doc);
+
+        void handleTap() {
+          switch (_selection.tap(_doc)) {
+            case SelectionTap.openItem:
+              DocsPageViewerRouteData(
+                docId: _doc.id,
+                groupId: _doc.groupId,
+                $extra: _selection.items,
+              ).push(context);
+            case SelectionTap.toggled:
+              break;
+          }
+        }
+
+        void handleLongPress() {
+          _selection.longPress(_doc);
+        }
+
+        return Semantics(
+          button: true,
+          selected: selection == ItemSelection.selected,
+          label: '${_doc.name}, $formattedDate',
+          onTap: handleTap,
+          onLongPress: handleLongPress,
+          excludeSemantics: true,
+          child: SelectionTile(
+            selection: selection,
+            onTap: handleTap,
+            onLongPress: handleLongPress,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: handleTap,
+                onLongPress: handleLongPress,
+                child: child!,
+              ),
+            ),
+          ),
         );
       },
     );

@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 class GroupSelectionCard extends StatelessWidget {
   const GroupSelectionCard({super.key, required this.group});
 
+  static const double _expandedBodyMaxHeight = 220;
+
   final SelectableGroupItem group;
 
   @override
@@ -33,6 +35,7 @@ class GroupSelectionCard extends StatelessWidget {
 
     return Card(
       elevation: 0,
+      clipBehavior: Clip.antiAlias,
       color: hasAnySelection
           ? colorScheme.secondaryContainer.withValues(alpha: 0.45)
           : colorScheme.surfaceContainerLow,
@@ -46,9 +49,9 @@ class GroupSelectionCard extends StatelessWidget {
         ),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           InkWell(
-            borderRadius: BorderRadius.circular(16),
             onTap: () => context
                 .read<QuizSourcePickerController>()
                 .toggleWholeGroup(group.groupId),
@@ -106,8 +109,10 @@ class GroupSelectionCard extends StatelessWidget {
           ),
           if (isExpanded) ...[
             const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: _expandedBodyMaxHeight,
+              ),
               child: GroupPageGrid(
                 group: group,
                 isWholeGroupSelected: isWholeGroupSelected,

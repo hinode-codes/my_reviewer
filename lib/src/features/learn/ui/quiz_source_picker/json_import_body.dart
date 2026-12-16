@@ -6,9 +6,7 @@ import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class JsonImportBody extends StatelessWidget {
-  const JsonImportBody({super.key, required this.scrollController});
-
-  final ScrollController scrollController;
+  const JsonImportBody({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +34,8 @@ class JsonImportBody extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return SingleChildScrollView(
-      controller: scrollController,
+      primary: false,
+      physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppPadding.all,
         AppSpacing.sm,

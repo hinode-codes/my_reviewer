@@ -6,20 +6,33 @@ import 'package:my_reviewer/src/features/learn/controllers/quiz_source_picker_co
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:provider/provider.dart';
 
-class GroupPageGrid extends StatelessWidget {
+class GroupPageGrid extends StatefulWidget {
   const GroupPageGrid({
     super.key,
     required this.group,
     required this.isWholeGroupSelected,
   });
 
-  static const int _maxVisibleRows = 3;
   static const double _maxTileWidth = 84;
   static const double _thumbnailAspectRatio = 3 / 4;
   static const double _labelAreaHeight = 28;
+  static const double _gridPadding = 8;
 
   final SelectableGroupItem group;
   final bool isWholeGroupSelected;
+
+  @override
+  State<GroupPageGrid> createState() => _GroupPageGridState();
+}
+
+class _GroupPageGridState extends State<GroupPageGrid> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,44 +44,47 @@ class GroupPageGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = AppSpacing.sm;
-        final availableWidth = constraints.maxWidth;
+        const padding = GroupPageGrid._gridPadding;
+        final innerWidth = math.max(0.0, constraints.maxWidth - padding * 2);
         final crossAxisCount = math.max(
           1,
-          (availableWidth / (_maxTileWidth + spacing)).ceil(),
+          (innerWidth / (GroupPageGrid._maxTileWidth + spacing)).ceil(),
         );
         final usableWidth = math.max(
           0.0,
-          availableWidth - spacing * (crossAxisCount - 1),
+          innerWidth - spacing * (crossAxisCount - 1),
         );
         final tileWidth = usableWidth / crossAxisCount;
         final tileHeight =
-            (tileWidth / _thumbnailAspectRatio) + _labelAreaHeight;
+            (tileWidth / GroupPageGrid._thumbnailAspectRatio) +
+            GroupPageGrid._labelAreaHeight;
 
-        final totalRows = (group.pages.length / crossAxisCount).ceil();
-        final visibleRows = math.min(totalRows, _maxVisibleRows);
-        final gridHeight =
-            visibleRows * tileHeight + math.max(0, visibleRows - 1) * spacing;
-
-        return SizedBox(
-          height: gridHeight,
+        return Scrollbar(
+          controller: _scrollController,
           child: GridView.builder(
+            controller: _scrollController,
+            primary: false,
+            shrinkWrap: true,
+            physics: const ClampingScrollPhysics(),
+            padding: const EdgeInsets.all(padding),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: crossAxisCount,
               mainAxisSpacing: spacing,
               crossAxisSpacing: spacing,
               mainAxisExtent: tileHeight,
             ),
-            itemCount: group.pages.length,
+            itemCount: widget.group.pages.length,
             itemBuilder: (context, index) {
-              final page = group.pages[index];
+              final page = widget.group.pages[index];
               return PageThumbnailChip(
                 page: page,
                 pageNumber: index + 1,
                 isSelected:
-                    isWholeGroupSelected || selectedDocIds.contains(page.docId),
+                    widget.isWholeGroupSelected ||
+                    selectedDocIds.contains(page.docId),
                 onTap: () => context
                     .read<QuizSourcePickerController>()
-                    .togglePage(group, page.docId),
+                    .togglePage(widget.group, page.docId),
               );
             },
           ),

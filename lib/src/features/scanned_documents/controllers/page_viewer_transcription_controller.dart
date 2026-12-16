@@ -44,6 +44,9 @@ typedef _LatestJobEntry = ({JobModel job, String groupId, String ext});
 /// for all non-starting queues.
 ///
 /// For now, this spaghetti code is fine.
+///
+///
+/// Edit: might/should be fine now :)
 class PageViewerTranscriptionController extends ChangeNotifier {
   PageViewerTranscriptionController();
 
@@ -61,6 +64,11 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   int _lastRevision = -1;
   int _generation = 0;
   bool _disposed = false;
+
+  // Only read, to look up a page's current groupId when it has a transcription
+  // but no job (the job payload used to be the only place this controller got
+  // it from).
+  PageViewerController? _viewer;
   final _throttle = Throttle(interval: const Duration(milliseconds: 250));
 
   final _jsonlCache = StampedFutureCache<String>(maxEntries: _maxCachedJsonLs);
@@ -91,6 +99,10 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   }
 
   void updateViewer(PageViewerController viewer) {
+    // Before the early return: the viewer must be known even while it is not
+    // ready yet, because _toStates can run before the first ready update.
+    _viewer = viewer;
+
     if (viewer.status != ItemsStatus.ready ||
         viewer.loadedRevision == _lastRevision) {
       return;
@@ -166,36 +178,50 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     }
   }
 
+  /// Runs OCR again for [doc], which already shows a transcription.
+  ///
+  /// With a job row, that job is requeued (the rule above: one job per doc).
+  /// Without one (it was deleted from the jobs page and the transcription
+  /// stayed) there is nothing to requeue, so a fresh job is enqueued.
+  /// The job repository's enqueue clears any other OCR job for the doc first.
+  Future<void> transcribeAgain(ScannedDocumentModel doc) {
+    final job = _latestJobsByDocId[doc.id]?.job;
+
+    if (job == null) {
+      return enqueue(doc);
+    }
+
+    return requeue(job.id, resetProgress: true);
+  }
+
   /// Replaces the [index]th `[illegible]` occurrence in the transcription for
-  /// [jobId] with [replacement], atomically updates storage + DB metrics via
+  /// [docId] with [replacement], atomically updates storage + DB metrics via
   /// [ITranscriptionWriteRepository], and refreshes the viewer state.
+  ///
+  /// Keyed by doc, not job: the transcription can outlive its job.
   Future<void> replaceIllegible({
-    required String jobId,
+    required String docId,
     required int lineIndex,
     required String replacement,
   }) async {
-    debugMark('replaceIllegible: job=$jobId lineIndex=$lineIndex');
+    debugMark('replaceIllegible: doc=$docId lineIndex=$lineIndex');
 
     try {
-      String? targetDocId;
-      PageTranscriptionSucceeded? currentSucceeded;
+      final targetDocId = docId;
+      final state = _states[targetDocId];
 
-      for (final entry in _states.entries) {
-        final state = entry.value;
-        if (state is PageTranscriptionSucceeded && state.jobId == jobId) {
-          targetDocId = entry.key;
-          currentSucceeded = state;
-          break;
-        }
-      }
-
-      if (targetDocId == null || currentSucceeded == null) {
+      if (state is! PageTranscriptionSucceeded) {
         return;
       }
 
+      final currentSucceeded = state;
       final jobEntry = _latestJobsByDocId[targetDocId];
       final transcription = _latestTranscriptions[targetDocId];
-      if (jobEntry == null) {
+
+      // Updating needs only the transcription row. Creating one (the legacy
+      // case of a succeeded job whose row is missing) needs the job's
+      // groupId and ext.
+      if (transcription == null && jobEntry == null) {
         return;
       }
 
@@ -225,7 +251,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
           timeMsToRead: readingTimeMs,
           wordCount: wordCount,
         );
-      } else {
+      } else if (jobEntry != null) {
         await writeRepo.saveTranscription(
           groupId: jobEntry.groupId,
           docId: targetDocId,
@@ -243,7 +269,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
       }
 
       _states[targetDocId] = PageTranscriptionSucceeded(
-        jobId: jobId,
+        jobId: currentSucceeded.jobId,
         content: updatedJsonl,
         wordCount: wordCount,
         readingTimeMs: readingTimeMs,
@@ -412,6 +438,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _viewer = null;
 
     _throttle.dispose();
     _debouncer.dispose();
@@ -448,13 +475,20 @@ class PageViewerTranscriptionController extends ChangeNotifier {
       for (final id in docIds)
         () async {
           final entry = latest[id];
+          final transcription = transcriptions[id];
 
-          return MapEntry(
-            id,
-            entry == null
-                ? const PageTranscriptionNone()
-                : await _stateFor(entry.job, entry.groupId, transcriptions[id]),
-          );
+          final PageTranscriptionState state;
+          if (entry != null) {
+            state = await _stateFor(entry.job, entry.groupId, transcription);
+          } else if (transcription != null) {
+            // The job is gone (deleted from the jobs page) but the
+            // transcription stays readable.
+            state = await _transcriptionOnlyState(id, transcription);
+          } else {
+            state = const PageTranscriptionNone();
+          }
+
+          return MapEntry<String, PageTranscriptionState>(id, state);
         }(),
     ]);
 
@@ -526,26 +560,66 @@ class PageViewerTranscriptionController extends ChangeNotifier {
     }
   }
 
+  /// The group of a page the viewer has loaded, or null when it is not loaded.
+  String? _groupIdFor(String docId) {
+    final viewer = _viewer;
+    if (viewer == null) {
+      return null;
+    }
+
+    for (final doc in viewer.loaded.values) {
+      if (doc.id == docId) {
+        return doc.groupId;
+      }
+    }
+
+    return null;
+  }
+
+  /// State for a page that has a transcription but no job row.
+  Future<PageTranscriptionState> _transcriptionOnlyState(
+    String docId,
+    ScannedDocumentTranscriptionModel transcription,
+  ) async {
+    final groupId = _groupIdFor(docId);
+
+    // Without the group the files cannot be located. Loading (not None)
+    // because None would offer "Transcribe" for a page that has a
+    // transcription. It resolves on the next emission once the viewer has
+    // the page.
+    if (groupId == null) {
+      return const PageTranscriptionLoading();
+    }
+
+    try {
+      return await _succeededState(null, groupId, transcription);
+    } catch (err) {
+      logger.error("Failed to read transcription of doc $docId: $err");
+
+      return PageTranscriptionLoadFailed(error: err);
+    }
+  }
+
   Future<PageTranscriptionState> _succeededState(
-    JobModel job,
+    JobModel? job,
     String groupId,
     ScannedDocumentTranscriptionModel? transcription,
   ) async {
     if (transcription == null) {
-      final raw = job.partialOutput ?? '';
+      final raw = job?.partialOutput ?? '';
       final wordCount = countWords(OcrSvgBuilder.extractPlainText(raw));
 
       return PageTranscriptionSucceeded(
-        jobId: job.id,
+        jobId: job?.id,
         content: raw,
         wordCount: wordCount,
         readingTimeMs: estimateReadTimeMs(wordCount),
-        timeMsToTranscribe: job.elapsedMs,
+        timeMsToTranscribe: job?.elapsedMs ?? 0,
       );
     }
 
     return PageTranscriptionSucceeded(
-      jobId: job.id,
+      jobId: job?.id,
       content: await _jsonlFor(groupId, job, transcription),
       wordCount: transcription.wordCount,
       readingTimeMs: transcription.timeMsToRead,
@@ -555,7 +629,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
 
   Future<String> _jsonlFor(
     String groupId,
-    JobModel job,
+    JobModel? job,
     ScannedDocumentTranscriptionModel transcription,
   ) {
     final jsonlRelativePath = GroupStorageLayout.buildTranscriptionRelativePath(
@@ -577,8 +651,9 @@ class PageViewerTranscriptionController extends ChangeNotifier {
           return await storage.readText(jsonlRelativePath);
         } catch (_) {
           // Fallback for pre-SVG transcriptions that only have a .md file.
-          if ((job.partialOutput ?? '').trim().isNotEmpty) {
-            return job.partialOutput!;
+          final partial = job?.partialOutput;
+          if (partial != null && partial.trim().isNotEmpty) {
+            return partial;
           }
           final mdRelativePath =
               GroupStorageLayout.buildTranscriptionRelativePath(

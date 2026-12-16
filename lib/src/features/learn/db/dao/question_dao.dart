@@ -16,6 +16,28 @@ class QuestionDao extends DatabaseAccessor<AppDatabase>
     with _$QuestionDaoMixin {
   QuestionDao(super.db);
 
+  /// Distinct non-null source document IDs of questions already in [deckId].
+  Future<Set<String>> getSourceDocIdsByDeckId(String deckId) async {
+    final sourceDocId = questionsDbModel.sourceDocId;
+    final query = selectOnly(questionsDbModel, distinct: true)
+      ..addColumns([sourceDocId])
+      ..join([
+        innerJoin(
+          deckQuestionsDbModel,
+          deckQuestionsDbModel.questionId.equalsExp(questionsDbModel.id),
+        ),
+      ])
+      ..where(
+        deckQuestionsDbModel.deckId.equals(deckId) & sourceDocId.isNotNull(),
+      );
+
+    final rows = await query.get();
+    return {
+      for (final row in rows)
+        if (row.read(sourceDocId) case final docId?) docId,
+    };
+  }
+
   Future<QuestionsDbModelData?> getById(String id) => (select(
     questionsDbModel,
   )..where((t) => t.id.equals(id))).getSingleOrNull();

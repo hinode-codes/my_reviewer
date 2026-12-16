@@ -28,7 +28,6 @@ void startOcrForegroundTask() {
 
 class OcrForegroundTask extends TaskHandler {
   bool _isProcessing = false;
-  bool _hasActiveJob = false;
   int _current = 0;
   int _total = 0;
   int _completed = 0;
@@ -170,7 +169,6 @@ class OcrForegroundTask extends TaskHandler {
     }
 
     if (job == null) {
-      _hasActiveJob = false;
       _activeJobType = null;
       _activeQuizProgress = null;
       await _scheduleWakeOrStop();
@@ -180,7 +178,6 @@ class OcrForegroundTask extends TaskHandler {
 
     _wakeTimer?.cancel();
     _wakeTimer = null;
-    _hasActiveJob = true;
     _current = _completed + 1;
     if (_total < _current) {
       _total = _current;
@@ -226,7 +223,6 @@ class OcrForegroundTask extends TaskHandler {
         _completed += 1;
       }
     } finally {
-      _hasActiveJob = false;
       _activeJobType = null;
       _activeQuizProgress = null;
       _isProcessing = false;

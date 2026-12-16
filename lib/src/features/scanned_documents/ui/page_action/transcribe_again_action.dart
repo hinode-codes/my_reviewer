@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/models/page_transcription_state.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
 import 'package:my_reviewer/src/shared/ui/dialogs/confirmation_dialog.dart';
@@ -21,14 +21,11 @@ class TranscribeAgainAction extends StatelessWidget {
     return PageActionButton(
       icon: Icons.refresh_outlined,
       label: t.docs.transcription.actions.transcribeAgain,
-      onPressed: state == null ? null : () => _transcribeAgain(context, state),
+      onPressed: state == null ? null : () => _transcribeAgain(context),
     );
   }
 
-  Future<void> _transcribeAgain(
-    BuildContext context,
-    PageTranscriptionSucceeded state,
-  ) async {
+  Future<void> _transcribeAgain(BuildContext context) async {
     final confirmed = await ConfirmationDialog.show(
       context,
       title: t.docs.transcription.dialogs.transcribeAgain.title,
@@ -43,10 +40,19 @@ class TranscribeAgainAction extends StatelessWidget {
     }
 
     if (confirmed == ConfirmChoice.confirm) {
-      context.read<PageViewerTranscriptionController>().requeue(
-        state.jobId,
-        resetProgress: true,
-      );
+      // The doc is read after the dialog, not before: the user may have
+      // swiped to another page while it was open, and the page being
+      // re-transcribed is the one on screen when they confirm.
+      final viewer = context.read<PageViewerController>();
+      final doc = viewer.docAt(viewer.currentIndex);
+
+      if (doc == null) {
+        return;
+      }
+
+      // The job may have been deleted from the jobs page while the
+      // transcription stayed, so the controller picks requeue or enqueue.
+      context.read<PageViewerTranscriptionController>().transcribeAgain(doc);
     }
   }
 }
