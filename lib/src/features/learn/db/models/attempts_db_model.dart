@@ -25,6 +25,10 @@ class AttemptsDbModel extends Table with IdMetadataMixin {
   /// Offset from UTC when the attempt started. Calendar days are computed
   /// from it, so past days never move when the timezone does.
   IntColumn get utcOffsetMinutes => integer()();
+
+  /// JSON-encoded ordered list of question IDs queued when the attempt started.
+  /// Defaults to '[]' for legacy rows and modes without a fixed queue.
+  TextColumn get questionIdsJson => text().withDefault(const Constant('[]'))();
 }
 
 // db/models/attempt_answers_db_model.dart

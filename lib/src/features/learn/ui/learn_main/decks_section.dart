@@ -1,10 +1,10 @@
-import 'dart:async';
-
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_create_target.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
-import 'package:my_reviewer/src/features/learn/ui/quiz_source_picker_sheet.dart';
 import 'package:my_reviewer/src/features/learn/ui/widgets/deck_cover_avatar.dart';
+import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
@@ -58,7 +58,11 @@ class DecksSection extends StatelessWidget {
           itemBuilder: (context, index) {
             if (index == 0) {
               return _AddDeckTile(
-                onTap: () => unawaited(QuizSourcePickerFlow.run(context)),
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  LearnCreateNameRouteData(target: quizCreateNewDeckTarget)
+                      .push(context);
+                },
               );
             }
 
@@ -67,7 +71,10 @@ class DecksSection extends StatelessWidget {
               summary: summary,
               onTap: onOpenDeck == null
                   ? null
-                  : () => onOpenDeck!(summary.deck),
+                  : () {
+                      HapticFeedback.lightImpact();
+                      onOpenDeck!(summary.deck);
+                    },
             );
           },
         ),
@@ -219,7 +226,9 @@ class _EmptyDecksState extends StatelessWidget {
       child: Column(
         children: [
           _AddDeckTile(
-            onTap: () => unawaited(QuizSourcePickerFlow.run(context)),
+            onTap: () =>
+                LearnCreateNameRouteData(target: quizCreateNewDeckTarget)
+                    .push(context),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(

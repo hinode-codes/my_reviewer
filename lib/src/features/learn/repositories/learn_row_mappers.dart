@@ -1,4 +1,3 @@
-// lib/src/features/learn/db/mappers/learn_row_mappers.dart
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/learn/db/dao/quiz_activity_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
@@ -18,6 +17,61 @@ extension QuizCategoryRowMapper on QuizCategoriesDbModelData {
     name: name,
     createdAt: createdAt,
     updatedAt: updatedAt,
+  );
+}
+
+extension AttemptHeaderRowMapper on AttemptHeaderRow {
+  AttemptHeader toDomain() => AttemptHeader(
+    attemptId: attemptId,
+    deckId: deckId,
+    deckName: deckName,
+    startedAt: startedAt,
+    finishedAt: finishedAt,
+  );
+}
+
+extension AttemptAnswerDetailRowMapper on AttemptAnswerDetailRow {
+  AttemptAnswerDetail toDomain() => AttemptAnswerDetail(
+    answerId: answerId,
+    questionId: questionId,
+    selectedOptionId: selectedOptionId,
+    outcome: outcome,
+    timeMs: timeMs,
+    answeredAt: answeredAt,
+    prompt: prompt,
+    explanation: explanation,
+    difficulty: difficulty,
+    categoryId: categoryId,
+    categoryName: categoryName,
+  );
+}
+
+extension AttemptQuestionOptionRowMapper on AttemptQuestionOptionRow {
+  AttemptQuestionOption toDomain() => AttemptQuestionOption(
+    optionId: optionId,
+    questionId: questionId,
+    position: position,
+    label: label,
+    role: role,
+  );
+}
+
+extension CategoryOutcomeRowMapper on CategoryOutcomeRow {
+  CategoryOutcomeStats toDomain() => CategoryOutcomeStats(
+    categoryId: categoryId,
+    categoryName: categoryName,
+    correct: correct,
+    incorrect: incorrect,
+    skipped: skipped,
+  );
+}
+
+extension DifficultyOutcomeRowMapper on DifficultyOutcomeRow {
+  DifficultyOutcomeStats toDomain() => DifficultyOutcomeStats(
+    difficulty: difficulty,
+    correct: correct,
+    incorrect: incorrect,
+    skipped: skipped,
   );
 }
 

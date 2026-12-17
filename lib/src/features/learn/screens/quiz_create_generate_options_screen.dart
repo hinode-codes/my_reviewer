@@ -1,4 +1,3 @@
-// lib/src/features/learn/ui/quiz_generation_sheet.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_generation_config_controller.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
@@ -8,19 +7,21 @@ import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
-/// Pops `true` once the job is queued, or `false` when navigating back. Needs
-/// a [QuizGenerationConfigController] above it, because a modal route sits
-/// outside the screen's provider subtree.
-class QuizGenerationSheet extends StatefulWidget {
-  const QuizGenerationSheet({super.key, this.onBack});
+/// Generate flow, step 2 of 2: options for the job, then queue it. Needs a
+/// [QuizGenerationConfigController] above it (the route provides one).
+class QuizCreateGenerateOptionsScreen extends StatefulWidget {
+  const QuizCreateGenerateOptionsScreen({super.key, required this.onQueued});
 
-  final VoidCallback? onBack;
+  /// Called once the job is queued.
+  final VoidCallback onQueued;
 
   @override
-  State<QuizGenerationSheet> createState() => _QuizGenerationSheetState();
+  State<QuizCreateGenerateOptionsScreen> createState() =>
+      _QuizCreateGenerateOptionsScreenState();
 }
 
-class _QuizGenerationSheetState extends State<QuizGenerationSheet> {
+class _QuizCreateGenerateOptionsScreenState
+    extends State<QuizCreateGenerateOptionsScreen> {
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -31,120 +32,73 @@ class _QuizGenerationSheetState extends State<QuizGenerationSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final asksForDeckName = context
-        .select<QuizGenerationConfigController, bool>((c) => c.asksForDeckName);
     final controller = context.read<QuizGenerationConfigController>();
     final strings = t.learn.generate;
     final textTheme = Theme.of(context).textTheme;
+    final optionsStrings = t.learn.create.generateOptions;
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () {
-                    if (widget.onBack != null) {
-                      widget.onBack!();
-                    } else {
-                      Navigator.of(context).pop(false);
-                    }
-                  },
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(strings.title, style: textTheme.titleLarge),
-                ),
-              ],
-            ),
-            Flexible(
-              child: Scrollbar(
-                controller: _scrollController,
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  primary: false,
-                  physics: const ClampingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppPadding.all,
-                    AppSpacing.lg,
-                    AppPadding.all,
-                    AppSpacing.sm,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // 2. Pages & Question count as compact chips
-                      const _SummaryChips(),
-                      const SizedBox(height: AppSpacing.md),
-
-                      if (asksForDeckName) ...[
-                        Text(strings.deckName, style: textTheme.labelLarge),
-                        const SizedBox(height: AppSpacing.xs),
-                        TextField(
-                          controller: controller.deckNameController,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: InputDecoration(
-                            labelText: strings.deckName,
-                            hintText: strings.deckNameHint,
-                            border: const OutlineInputBorder(),
-                            isDense: true,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-
-                      Text(
-                        strings.instructions.label,
-                        style: textTheme.labelLarge,
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      TextField(
-                        controller: controller.instructionsController,
-                        minLines: 1,
-                        maxLines: 3,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          labelText: strings.instructions.label,
-                          hintText: strings.instructions.hint,
-                          alignLabelWithHint: true,
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // 3. Question kinds as labeled checkboxes
-                      const _KindCheckboxes(),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // 4. Difficulty as labeled radio buttons
-                      const _DifficultyRadios(),
-                    ],
-                  ),
+    return Scaffold(
+      appBar: AppBar(title: Text(optionsStrings.title)),
+      body: Scrollbar(
+        controller: _scrollController,
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          primary: false,
+          physics: const ClampingScrollPhysics(),
+          padding: const EdgeInsets.all(AppPadding.all),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                optionsStrings.subtitle,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppPadding.all,
-                AppSpacing.sm,
-                AppPadding.all,
-                AppPadding.all,
+              const SizedBox(height: AppSpacing.md),
+              const _SummaryChips(),
+              const SizedBox(height: AppSpacing.md),
+              Text(strings.instructions.label, style: textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.xs),
+              TextField(
+                controller: controller.instructionsController,
+                minLines: 1,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: strings.instructions.label,
+                  hintText: strings.instructions.hint,
+                  alignLabelWithHint: true,
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [_SubmitError(), _SubmitButton()],
-              ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.md),
+              const _KindCheckboxes(),
+              const SizedBox(height: AppSpacing.md),
+              const _DifficultyRadios(),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppPadding.all,
+            AppSpacing.sm,
+            AppPadding.all,
+            AppPadding.all,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _SubmitError(),
+              _SubmitButton(onQueued: widget.onQueued),
+            ],
+          ),
         ),
       ),
     );
@@ -346,7 +300,9 @@ class _SubmitError extends StatelessWidget {
 }
 
 class _SubmitButton extends StatelessWidget {
-  const _SubmitButton();
+  const _SubmitButton({required this.onQueued});
+
+  final VoidCallback onQueued;
 
   @override
   Widget build(BuildContext context) {
@@ -374,7 +330,6 @@ class _SubmitButton extends StatelessWidget {
   }
 
   Future<void> _submit(BuildContext context) async {
-    final navigator = Navigator.of(context);
     final controller = context.read<QuizGenerationConfigController>();
 
     await controller.submit();
@@ -384,7 +339,7 @@ class _SubmitButton extends StatelessWidget {
     }
 
     if (controller.submitStatus == QuizSubmitStatus.submitted) {
-      navigator.pop(true);
+      onQueued();
     }
   }
 }

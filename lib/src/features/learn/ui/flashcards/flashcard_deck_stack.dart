@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
 import 'package:my_reviewer/src/features/learn/ui/flashcards/flashcard_rating_bar.dart';
+import 'package:my_reviewer/src/features/settings/ui/math_text.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
 class FlashcardDeckStack extends StatefulWidget {
@@ -33,13 +34,34 @@ class FlashcardDeckStack extends StatefulWidget {
 
 class _FlashcardDeckStackState extends State<FlashcardDeckStack>
     with TickerProviderStateMixin {
+  /// Pivot below the card center so trailing cards fan gently in an arc.
+  /// `Alignment(0, 2.0)` sits at `(0.5 * W, 1.5 * H)` in card coordinates
+  /// (`0.5 * H` below the bottom edge).
+  static const Alignment _fanPivot = Alignment(0.0, 2.0);
+
+  /// Shows the straight front card (index 0) plus up to 4 silhouettes (1..4).
+  /// Cards at index 5+ stay at opacity 0 and fade in as the stack advances.
+  static const int _maxVisibleCards = 5;
+  static const double _stepAngle = 0.020; // ~1.15° per card behind the front
+  static const double _maxVisibleAngle = _stepAngle * (_maxVisibleCards - 1);
+  static const List<double> _slotOpacities = [
+    1.0, // 0: active front card
+    1.0, // 1
+    0.80, // 2
+    0.55, // 3
+    0.28, // 4: 5th card fades softly out
+    0.0, // 5+: hidden
+  ];
+
   late final AnimationController _flipController;
   late final AnimationController _discardController;
+  late final AnimationController _insertController;
   late final Animation<double> _flipAnimation;
-  late final Animation<Offset> _discardSlideAnimation;
-  late final Animation<double> _discardFadeAnimation;
+  late final Listenable _deckMotionListenable;
 
   bool _isAnimatingOut = false;
+  bool _isRequeueTransition = false;
+  int _requeueTargetIndex = 0;
 
   @override
   void initState() {
@@ -56,21 +78,16 @@ class _FlashcardDeckStackState extends State<FlashcardDeckStack>
 
     _discardController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 240),
+      duration: const Duration(milliseconds: 280),
     );
-    _discardSlideAnimation =
-        Tween<Offset>(
-          begin: Offset.zero,
-          end: const Offset(1.25, -0.08),
-        ).animate(
-          CurvedAnimation(
-            parent: _discardController,
-            curve: Curves.easeInCubic,
-          ),
-        );
-    _discardFadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _discardController, curve: Curves.easeIn),
+    _insertController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 340),
     );
+    _deckMotionListenable = Listenable.merge([
+      _discardController,
+      _insertController,
+    ]);
   }
 
   @override
@@ -84,7 +101,14 @@ class _FlashcardDeckStackState extends State<FlashcardDeckStack>
         oldWidget.remainingQuestions.length !=
             widget.remainingQuestions.length) {
       _isAnimatingOut = false;
-      _discardController.reset();
+      _isRequeueTransition = false;
+      _requeueTargetIndex = 0;
+      _discardController
+        ..stop()
+        ..reset();
+      _insertController
+        ..stop()
+        ..reset();
       _flipController.value = widget.isFlipped ? 1.0 : 0.0;
     } else if (oldWidget.isFlipped != widget.isFlipped) {
       if (widget.isFlipped) {
@@ -99,8 +123,24 @@ class _FlashcardDeckStackState extends State<FlashcardDeckStack>
   void dispose() {
     _flipController.dispose();
     _discardController.dispose();
+    _insertController.dispose();
     super.dispose();
   }
+
+  /// Front card (index 0) is always straight (`0.0`); cards behind it fan
+  /// subtly to the left (negative angle).
+  static double _angleFor(double index) =>
+      index <= 0.0 ? 0.0 : -_stepAngle * index;
+
+  static double _opacityFor(double index) {
+    if (index <= 0.0) return _slotOpacities.first;
+    if (index >= _slotOpacities.length - 1) return _slotOpacities.last;
+    final lo = index.floor();
+    final hi = lo + 1;
+    return _lerpDouble(_slotOpacities[lo], _slotOpacities[hi], index - lo);
+  }
+
+  static double _lerpDouble(double a, double b, double t) => a + (b - a) * t;
 
   void _handleFrontTap() {
     if (_isAnimatingOut || _flipController.isAnimating || widget.isFlipped) {
@@ -111,21 +151,51 @@ class _FlashcardDeckStackState extends State<FlashcardDeckStack>
 
   Future<void> _handleRate(FlashcardRating rating) async {
     if (_isAnimatingOut || !widget.isFlipped) return;
+
+    final isNowRequeue =
+        rating == FlashcardRating.again && !widget.isCurrentCardRetried;
+    final startSequence = widget.reviewSequence;
+    final count = widget.remainingQuestions.length;
+
     setState(() {
       _isAnimatingOut = true;
+      _isRequeueTransition = isNowRequeue;
+      _requeueTargetIndex = isNowRequeue ? math.min(3, count - 1) : 0;
+      _discardController.reset();
+      _insertController.reset();
     });
 
     try {
       await _discardController.forward();
-      if (!mounted) return;
+      if (!mounted || widget.reviewSequence != startSequence) return;
+
+      if (isNowRequeue) {
+        await _insertController.forward();
+        if (!mounted || widget.reviewSequence != startSequence) return;
+      }
+
       await widget.onRate(rating);
     } finally {
-      if (mounted && _isAnimatingOut) {
+      if (mounted &&
+          _isAnimatingOut &&
+          widget.reviewSequence == startSequence) {
         setState(() {
           _isAnimatingOut = false;
+          _isRequeueTransition = false;
+          _requeueTargetIndex = 0;
+          _discardController.reset();
+          _insertController.reset();
         });
       }
     }
+  }
+
+  BorderRadius _resolveCardRadius(BuildContext context) {
+    final shape = Theme.of(context).cardTheme.shape;
+    if (shape is RoundedRectangleBorder) {
+      return shape.borderRadius.resolve(Directionality.of(context));
+    }
+    return BorderRadius.circular(12);
   }
 
   @override
@@ -135,11 +205,36 @@ class _FlashcardDeckStackState extends State<FlashcardDeckStack>
       return const SizedBox.shrink();
     }
 
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final count = questions.length;
     final topQuestion = questions.first;
-    final visibleLayerCount = math.min(questions.length, 3);
+    final nextQuestion = count >= 2 ? questions[1] : null;
+    final cardRadius = _resolveCardRadius(context);
+    final silhouetteFrontColor =
+        theme.cardTheme.color ?? colorScheme.surfaceContainerLow;
+    final silhouetteBackColor = colorScheme.surfaceContainerHigh;
+    final silhouetteBorderColor = colorScheme.outlineVariant;
+    final scaffoldBackground = theme.scaffoldBackgroundColor;
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
     final cardAspectRatio = isLandscape ? 4 / 3 : 1.0;
+
+    // Hoisted outside AnimatedBuilder so the 3D flip never rebuilds card text.
+    final frontFace = _FlashcardFrontFace(
+      question: topQuestion,
+      onTap: _handleFrontTap,
+    );
+    final backFace = Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.identity()..rotateY(math.pi),
+      child: _FlashcardBackFace(question: topQuestion),
+    );
+    final nextFrontFace = nextQuestion == null
+        ? null
+        : IgnorePointer(
+            child: _FlashcardFrontFace(question: nextQuestion, onTap: () {}),
+          );
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -148,65 +243,187 @@ class _FlashcardDeckStackState extends State<FlashcardDeckStack>
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: AspectRatio(
-                aspectRatio: cardAspectRatio,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    if (visibleLayerCount >= 3)
-                      const Positioned.fill(
-                        child: _AngledEmptyCard(
-                          angleRadians: -0.055,
-                          offset: Offset(-8, 8),
-                        ),
-                      ),
-                    if (visibleLayerCount >= 2)
-                      const Positioned.fill(
-                        child: _AngledEmptyCard(
-                          angleRadians: 0.045,
-                          offset: Offset(8, 4),
-                        ),
-                      ),
-                    Positioned.fill(
-                      child: FadeTransition(
-                        opacity: _discardFadeAnimation,
-                        child: SlideTransition(
-                          position: _discardSlideAnimation,
-                          child: AnimatedBuilder(
-                            animation: _flipAnimation,
-                            builder: (context, _) {
-                              final value = _flipAnimation.value;
-                              final isBackVisible = value >= 0.5;
-                              final rotationY = value * math.pi;
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Reserve exact space for up to 4 cards fanning left behind
+                  // the straight front card so nothing clips and card size
+                  // never jumps as the deck shrinks.
+                  final sinT = math.sin(_maxVisibleAngle);
+                  final oneMinusCos = 1.0 - math.cos(_maxVisibleAngle);
+                  final leftFactor = math.max(
+                    0.0,
+                    1.5 * sinT - 0.5 * cardAspectRatio * oneMinusCos,
+                  );
+                  final topFactor = math.max(
+                    0.0,
+                    0.5 * cardAspectRatio * sinT - 1.5 * oneMinusCos,
+                  );
+                  final bottomFactor = math.max(
+                    0.0,
+                    0.5 * cardAspectRatio * sinT + 0.5 * oneMinusCos,
+                  );
 
-                              return Transform(
-                                alignment: Alignment.center,
-                                transform: Matrix4.identity()
-                                  ..setEntry(3, 2, 0.001)
-                                  ..rotateY(rotationY),
-                                child: isBackVisible
-                                    ? Transform(
-                                        alignment: Alignment.center,
-                                        transform: Matrix4.identity()
-                                          ..rotateY(math.pi),
-                                        child: _FlashcardBackFace(
-                                          question: topQuestion,
+                  final widthFactor = cardAspectRatio + leftFactor;
+                  final heightFactor = 1.0 + topFactor + bottomFactor;
+
+                  final availW = constraints.maxWidth;
+                  final availH = constraints.maxHeight.isFinite
+                      ? constraints.maxHeight
+                      : availW / cardAspectRatio;
+                  final cardH = math.max(
+                    120.0,
+                    math.min(availW / widthFactor, availH / heightFactor),
+                  );
+                  final cardW = cardH * cardAspectRatio;
+                  final leftOverhang = cardH * leftFactor;
+                  final topOverhang = cardH * topFactor;
+                  final bottomOverhang = cardH * bottomFactor;
+
+                  return Center(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        left: leftOverhang,
+                        top: topOverhang,
+                        bottom: bottomOverhang,
+                      ),
+                      child: SizedBox(
+                        width: cardW,
+                        height: cardH,
+                        child: AnimatedBuilder(
+                          animation: _deckMotionListenable,
+                          builder: (context, _) {
+                            final discardT = _discardController.value;
+                            final insertT = _insertController.value;
+                            final shiftT = Curves.easeOutCubic.transform(
+                              discardT,
+                            );
+
+                            // Straight front card exits cleanly rightward with
+                            // a slight lift and gentle follow-through tilt.
+                            final exitEase = Curves.easeInCubic.transform(
+                              discardT,
+                            );
+                            final exitDist = cardW * 1.35 * exitEase;
+                            final exitOffset = Offset(
+                              exitDist,
+                              -cardH * 0.06 * exitEase,
+                            );
+                            final exitExtraAngle = exitEase * 0.08;
+                            final exitFadeT = ((discardT - 0.35) / 0.65).clamp(
+                              0.0,
+                              1.0,
+                            );
+                            final exitOpacity =
+                                1.0 - Curves.easeIn.transform(exitFadeT);
+
+                            // Next card un-tilts from slot 1 into upright slot 0.
+                            final nextAngle = nextQuestion == null
+                                ? 0.0
+                                : _lerpDouble(_angleFor(1.0), 0.0, shiftT);
+
+                            final isSingleRequeueReturning =
+                                _isAnimatingOut &&
+                                _isRequeueTransition &&
+                                count == 1 &&
+                                insertT > 0.0;
+
+                            return Stack(
+                              clipBehavior: Clip.none,
+                              alignment: Alignment.center,
+                              children: [
+                                if (count >= 2)
+                                  Positioned.fill(
+                                    child: RepaintBoundary(
+                                      child: CustomPaint(
+                                        painter: _PokerDeckSilhouettesPainter(
+                                          count: count,
+                                          maxVisibleCards: _maxVisibleCards,
+                                          isAnimatingOut: _isAnimatingOut,
+                                          isRequeueTransition:
+                                              _isRequeueTransition,
+                                          requeueTargetIndex:
+                                              _requeueTargetIndex,
+                                          shiftProgress: shiftT,
+                                          insertProgress: insertT,
+                                          borderRadius: cardRadius,
+                                          frontFill: silhouetteFrontColor,
+                                          backFill: silhouetteBackColor,
+                                          scaffoldBackground:
+                                              scaffoldBackground,
+                                          borderColor: silhouetteBorderColor,
+                                          incomingHighlightColor:
+                                              colorScheme.primary,
+                                          stepAngle: _stepAngle,
+                                          angleFor: _angleFor,
+                                          opacityFor: _opacityFor,
                                         ),
-                                      )
-                                    : _FlashcardFrontFace(
-                                        question: topQuestion,
-                                        onTap: _handleFrontTap,
                                       ),
-                              );
-                            },
-                          ),
+                                    ),
+                                  ),
+                                if (_isAnimatingOut && nextFrontFace != null)
+                                  Positioned.fill(
+                                    child: Transform.rotate(
+                                      angle: nextAngle,
+                                      alignment: _fanPivot,
+                                      child: nextFrontFace,
+                                    ),
+                                  ),
+                                if (isSingleRequeueReturning)
+                                  Positioned.fill(
+                                    child: _buildReturningSingleCard(
+                                      cardH: cardH,
+                                      insertT: insertT,
+                                      child: frontFace,
+                                    ),
+                                  )
+                                else if (!_isAnimatingOut || exitOpacity > 0.0)
+                                  Positioned.fill(
+                                    child: Opacity(
+                                      opacity: _isAnimatingOut
+                                          ? exitOpacity
+                                          : 1.0,
+                                      child: Transform.translate(
+                                        offset: _isAnimatingOut
+                                            ? exitOffset
+                                            : Offset.zero,
+                                        child: Transform.rotate(
+                                          angle: _isAnimatingOut
+                                              ? exitExtraAngle
+                                              : 0.0,
+                                          alignment: _fanPivot,
+                                          child: AnimatedBuilder(
+                                            animation: _flipAnimation,
+                                            builder: (context, _) {
+                                              final value =
+                                                  _flipAnimation.value;
+                                              final isBackVisible =
+                                                  value >= 0.5;
+                                              final rotationY = value * math.pi;
+
+                                              return Transform(
+                                                alignment: Alignment.center,
+                                                transform: Matrix4.identity()
+                                                  ..setEntry(3, 2, 0.001)
+                                                  ..rotateY(rotationY),
+                                                child: isBackVisible
+                                                    ? backFace
+                                                    : frontFace,
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ),
@@ -220,26 +437,214 @@ class _FlashcardDeckStackState extends State<FlashcardDeckStack>
       ],
     );
   }
-}
 
-class _AngledEmptyCard extends StatelessWidget {
-  const _AngledEmptyCard({required this.angleRadians, required this.offset});
+  Widget _buildReturningSingleCard({
+    required double cardH,
+    required double insertT,
+    required Widget child,
+  }) {
+    final easedPos = Curves.easeOutBack.transform(insertT);
+    final clampedPos = insertT.clamp(0.0, 1.0);
+    final opacity = Curves.easeOut.transform(
+      (clampedPos / 0.45).clamp(0.0, 1.0),
+    );
+    final offsetY = (1.0 - easedPos) * cardH * 0.60;
+    final angle = _lerpDouble(-_stepAngle, 0.0, easedPos);
 
-  final double angleRadians;
-  final Offset offset;
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.translate(
-      offset: offset,
+    return Opacity(
+      opacity: opacity,
       child: Transform.rotate(
-        angle: angleRadians,
-        child: const Card.outlined(
-          margin: EdgeInsets.zero,
-          child: SizedBox.expand(),
-        ),
+        angle: angle,
+        alignment: _fanPivot,
+        child: Transform.translate(offset: Offset(0, offsetY), child: child),
       ),
     );
+  }
+}
+
+class _PokerDeckSilhouettesPainter extends CustomPainter {
+  const _PokerDeckSilhouettesPainter({
+    required this.count,
+    required this.maxVisibleCards,
+    required this.isAnimatingOut,
+    required this.isRequeueTransition,
+    required this.requeueTargetIndex,
+    required this.shiftProgress,
+    required this.insertProgress,
+    required this.borderRadius,
+    required this.frontFill,
+    required this.backFill,
+    required this.scaffoldBackground,
+    required this.borderColor,
+    required this.incomingHighlightColor,
+    required this.stepAngle,
+    required this.angleFor,
+    required this.opacityFor,
+  });
+
+  final int count;
+  final int maxVisibleCards;
+  final bool isAnimatingOut;
+  final bool isRequeueTransition;
+  final int requeueTargetIndex;
+  final double shiftProgress;
+  final double insertProgress;
+  final BorderRadius borderRadius;
+  final Color frontFill;
+  final Color backFill;
+  final Color scaffoldBackground;
+  final Color borderColor;
+  final Color incomingHighlightColor;
+  final double stepAngle;
+  final double Function(double index) angleFor;
+  final double Function(double index) opacityFor;
+
+  static double _lerp(double a, double b, double t) => a + (b - a) * t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = borderRadius.toRRect(rect);
+    final pivotX = size.width * 0.5;
+    final pivotY = size.height * 1.5;
+    final maxDepthDenom = math.max(1, maxVisibleCards - 1);
+
+    void drawSilhouette({
+      required double effectiveIndex,
+      double? overrideAngle,
+      double? overrideOpacity,
+      double offsetY = 0.0,
+      Color? overrideBorderColor,
+      double solidMix = 1.0,
+    }) {
+      final opacity = (overrideOpacity ?? opacityFor(effectiveIndex)).clamp(
+        0.0,
+        1.0,
+      );
+      if (opacity <= 0.001) return;
+
+      final depthFraction = (effectiveIndex / maxDepthDenom).clamp(0.0, 1.0);
+      final angle = overrideAngle ?? angleFor(effectiveIndex);
+      final fillBase = Color.lerp(frontFill, backFill, depthFraction * 0.45)!;
+      final translucentFill = fillBase.withValues(alpha: fillBase.a * opacity);
+      final opaqueFadedFill = Color.alphaBlend(
+        translucentFill,
+        scaffoldBackground,
+      );
+      final resolvedFill = solidMix >= 1.0
+          ? opaqueFadedFill
+          : solidMix <= 0.0
+          ? translucentFill
+          : Color.lerp(translucentFill, opaqueFadedFill, solidMix)!;
+
+      final effectiveBorder = overrideBorderColor ?? borderColor;
+      final fillPaint = Paint()
+        ..style = PaintingStyle.fill
+        ..color = resolvedFill;
+      final strokePaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = effectiveBorder.withValues(
+          alpha: effectiveBorder.a * opacity,
+        );
+
+      canvas.save();
+      canvas.translate(pivotX, pivotY);
+      canvas.rotate(angle);
+      canvas.translate(-pivotX, -pivotY);
+      if (offsetY != 0.0) {
+        canvas.translate(0.0, offsetY);
+      }
+      canvas.drawRRect(rrect, fillPaint);
+      canvas.drawRRect(rrect, strokePaint);
+      canvas.restore();
+    }
+
+    if (!isAnimatingOut) {
+      // Idle: paint only the visible silhouettes (indices 1..4) back-to-front.
+      final maxIdx = math.min(count - 1, maxVisibleCards - 1);
+      for (var i = maxIdx; i >= 1; i--) {
+        drawSilhouette(effectiveIndex: i.toDouble());
+      }
+      return;
+    }
+
+    if (!isRequeueTransition) {
+      // Normal discard: indices 2..5 glide forward into 1..4 so any hidden
+      // 6th card smoothly fades in at the back edge as the deck advances.
+      final maxIdx = math.min(count - 1, maxVisibleCards);
+      for (var i = maxIdx; i >= 2; i--) {
+        final effectiveIdx = _lerp(
+          i.toDouble(),
+          (i - 1).toDouble(),
+          shiftProgress,
+        );
+        drawSilhouette(effectiveIndex: effectiveIdx);
+      }
+      return;
+    }
+
+    // "Now" requeue: draw in final stack order so the card rising from the
+    // bottom tucks naturally between cards behind and in front of it.
+    final maxFinalIdx = math.min(count - 1, maxVisibleCards - 1);
+    for (var finalIdx = maxFinalIdx; finalIdx >= 1; finalIdx--) {
+      if (finalIdx == requeueTargetIndex) {
+        if (insertProgress <= 0.0) continue;
+        final clamped = insertProgress.clamp(0.0, 1.0);
+        final easedPos = Curves.easeOutBack.transform(clamped);
+        final targetIdx = finalIdx.toDouble();
+        final targetOpacity = opacityFor(targetIdx);
+        final opacity =
+            targetOpacity *
+            Curves.easeOut.transform((clamped / 0.45).clamp(0.0, 1.0));
+        final baseAngle = angleFor(targetIdx);
+        final angle = _lerp(baseAngle - stepAngle * 0.7, baseAngle, easedPos);
+        final offsetY = (1.0 - easedPos) * size.height * 0.60;
+        final highlightBorder = Color.lerp(
+          incomingHighlightColor,
+          borderColor,
+          clamped,
+        )!;
+        // Rise translucently over the lower stack, then blend solid into the
+        // scaffold background as it settles so it matches idle frames cleanly.
+        final solidMix = ((clamped - 0.55) / 0.45).clamp(0.0, 1.0);
+
+        drawSilhouette(
+          effectiveIndex: targetIdx,
+          overrideAngle: angle,
+          overrideOpacity: opacity,
+          offsetY: offsetY,
+          overrideBorderColor: highlightBorder,
+          solidMix: solidMix,
+        );
+      } else {
+        final oldIdx = finalIdx < requeueTargetIndex ? finalIdx + 1 : finalIdx;
+        final effectiveIdx = _lerp(
+          oldIdx.toDouble(),
+          finalIdx.toDouble(),
+          shiftProgress,
+        );
+        drawSilhouette(effectiveIndex: effectiveIdx);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PokerDeckSilhouettesPainter oldDelegate) {
+    return oldDelegate.count != count ||
+        oldDelegate.maxVisibleCards != maxVisibleCards ||
+        oldDelegate.isAnimatingOut != isAnimatingOut ||
+        oldDelegate.isRequeueTransition != isRequeueTransition ||
+        oldDelegate.requeueTargetIndex != requeueTargetIndex ||
+        oldDelegate.shiftProgress != shiftProgress ||
+        oldDelegate.insertProgress != insertProgress ||
+        oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.frontFill != frontFill ||
+        oldDelegate.backFill != backFill ||
+        oldDelegate.scaffoldBackground != scaffoldBackground ||
+        oldDelegate.borderColor != borderColor ||
+        oldDelegate.incomingHighlightColor != incomingHighlightColor ||
+        oldDelegate.stepAngle != stepAngle;
   }
 }
 
@@ -267,7 +672,7 @@ class _FlashcardFrontFace extends StatelessWidget {
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
-                    child: Text(
+                    child: MathText(
                       question.prompt,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge?.copyWith(
@@ -311,7 +716,7 @@ class _FlashcardBackFace extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            MathText(
               question.prompt,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -322,11 +727,11 @@ class _FlashcardBackFace extends StatelessWidget {
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
-                  child: Text(
+                  child: MathText(
                     question.correctOption.label,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

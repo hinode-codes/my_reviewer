@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
-import 'package:my_reviewer/src/features/learn/ui/quiz_source_picker_sheet.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
@@ -24,20 +23,48 @@ class DeckDetailAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       title: Text(deckName ?? t.learn.main.title),
       actions: [
+        IconButton(
+          tooltip: t.learn.main.stats.title,
+          icon: const Icon(Icons.bar_chart_outlined),
+          onPressed: () => LearnDeckStatsRouteData(
+            deckId: context.read<DeckDetailController>().deckId,
+          ).push(context),
+        ),
         PopupMenuButton<_DeckDetailAction>(
           onSelected: (action) => unawaited(_handleAction(context, action)),
           itemBuilder: (_) => [
             PopupMenuItem(
               value: _DeckDetailAction.edit,
-              child: Text(t.learn.main.decks.actions.edit),
+              child: Row(
+                children: [
+                  Icon(Icons.edit_outlined),
+                  SizedBox(width: 8),
+                  Text(t.learn.main.decks.actions.edit),
+                ],
+              ),
             ),
             PopupMenuItem(
               value: _DeckDetailAction.addMoreQuestions,
-              child: Text(t.learn.main.decks.actions.generateMore),
+              child: Row(
+                children: [
+                  Icon(Icons.add_outlined),
+                  SizedBox(width: 8),
+                  Text(t.learn.main.decks.actions.generateMore),
+                ],
+              ),
             ),
             PopupMenuItem(
               value: _DeckDetailAction.delete,
-              child: Text(t.common.actions.delete),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.delete_outlined,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  SizedBox(width: 8),
+                  Text(t.common.actions.delete),
+                ],
+              ),
             ),
           ],
         ),
@@ -53,20 +80,18 @@ class DeckDetailAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     switch (action) {
       case _DeckDetailAction.edit:
-        await LearnDeckEditRouteData(deckId: controller.deckId)
-            .push<void>(context);
-        if (context.mounted) {
-          await controller.reload();
+        await LearnDeckEditRouteData(deckId: controller.deckId).push(context);
+        if (!context.mounted) {
+          return;
         }
+        controller.reload();
       case _DeckDetailAction.addMoreQuestions:
-        final changed = await QuizSourcePickerFlow.run(
-          context,
-          targetDeckId: controller.deckId,
-        );
-
-        if (changed) {
-          await controller.reload();
+        await LearnCreateMethodsRouteData(target: controller.deckId)
+            .push(context);
+        if (!context.mounted) {
+          return;
         }
+        controller.reload();
       case _DeckDetailAction.delete:
         final deckName = controller.deck?.name ?? '';
         final confirmed = await showDialog<bool>(

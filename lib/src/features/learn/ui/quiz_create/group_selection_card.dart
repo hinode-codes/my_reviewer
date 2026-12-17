@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/features/learn/controllers/quiz_source_picker_controller.dart';
-import 'package:my_reviewer/src/features/learn/ui/quiz_source_picker/group_page_grid.dart';
+import 'package:my_reviewer/src/features/learn/models/selectable_group_item.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_document_source_controller.dart';
+import 'package:my_reviewer/src/features/learn/ui/quiz_create/group_page_grid.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
@@ -15,17 +16,17 @@ class GroupSelectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isWholeGroupSelected = context
-        .select<QuizSourcePickerController, bool>(
+        .select<QuizDocumentSourceController, bool>(
           (c) => c.selectedGroupId == group.groupId,
         );
     final selectedPagesInGroup = context
-        .select<QuizSourcePickerController, int>((c) {
+        .select<QuizDocumentSourceController, int>((c) {
           if (c.selectedGroupId == group.groupId) return group.pageCount;
           return group.pages
               .where((p) => c.selectedDocIds.contains(p.docId))
               .length;
         });
-    final isExpanded = context.select<QuizSourcePickerController, bool>(
+    final isExpanded = context.select<QuizDocumentSourceController, bool>(
       (c) => c.expandedGroupIds.contains(group.groupId),
     );
 
@@ -53,7 +54,7 @@ class GroupSelectionCard extends StatelessWidget {
         children: [
           InkWell(
             onTap: () => context
-                .read<QuizSourcePickerController>()
+                .read<QuizDocumentSourceController>()
                 .toggleWholeGroup(group.groupId),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -66,7 +67,7 @@ class GroupSelectionCard extends StatelessWidget {
                     tristate: true,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     onChanged: (_) => context
-                        .read<QuizSourcePickerController>()
+                        .read<QuizDocumentSourceController>()
                         .toggleWholeGroup(group.groupId),
                   ),
                   const SizedBox(width: AppSpacing.xs),
@@ -100,7 +101,7 @@ class GroupSelectionCard extends StatelessWidget {
                         isExpanded ? Icons.expand_less : Icons.expand_more,
                       ),
                       onPressed: () => context
-                          .read<QuizSourcePickerController>()
+                          .read<QuizDocumentSourceController>()
                           .toggleExpandedGroup(group.groupId),
                     ),
                 ],

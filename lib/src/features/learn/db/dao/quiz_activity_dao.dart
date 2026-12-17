@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/learn/db/models/attempts_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/decks_db_model.dart';
+import 'package:my_reviewer/src/features/learn/db/models/question_options_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/questions_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/quiz_categories_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
@@ -22,6 +23,51 @@ typedef CompletedQuizAttemptRow = ({
   int timeMs,
 });
 
+typedef CategoryOutcomeRow = ({
+  String? categoryId,
+  String? categoryName,
+  int correct,
+  int incorrect,
+  int skipped,
+});
+
+typedef DifficultyOutcomeRow = ({
+  QuestionDifficulty difficulty,
+  int correct,
+  int incorrect,
+  int skipped,
+});
+
+typedef AttemptHeaderRow = ({
+  String attemptId,
+  String? deckId,
+  String? deckName,
+  DateTime startedAt,
+  DateTime? finishedAt,
+});
+
+typedef AttemptAnswerDetailRow = ({
+  String answerId,
+  String? questionId,
+  String? selectedOptionId,
+  AnswerOutcome outcome,
+  int timeMs,
+  DateTime answeredAt,
+  String? prompt,
+  String? explanation,
+  QuestionDifficulty? difficulty,
+  String? categoryId,
+  String? categoryName,
+});
+
+typedef AttemptQuestionOptionRow = ({
+  String optionId,
+  String questionId,
+  int position,
+  String label,
+  OptionRole role,
+});
+
 @DriftAccessor(
   tables: [
     AttemptsDbModel,
@@ -29,6 +75,7 @@ typedef CompletedQuizAttemptRow = ({
     QuestionsDbModel,
     QuizCategoriesDbModel,
     DecksDbModel,
+    QuestionOptionsDbModel,
   ],
 )
 class QuizActivityDao extends DatabaseAccessor<AppDatabase>
@@ -44,6 +91,12 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
   static const _gradedOutcomes = [
     AnswerOutcome.correct,
     AnswerOutcome.incorrect,
+  ];
+
+  static const _quizOutcomes = [
+    AnswerOutcome.correct,
+    AnswerOutcome.incorrect,
+    AnswerOutcome.skipped,
   ];
 
   Expression<bool> get _isEngaged =>
@@ -198,6 +251,7 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
 
     return query.map((row) => row.read(day)!).watch();
   }
+
   // ---- Day sheet ---------------------------------------------------------
 
   Stream<List<AttemptDaySummary>> watchAttemptsOnDay(String day) {
@@ -405,7 +459,18 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
     return query.map((row) => row.read(attemptsDbModel.id)).watchSingleOrNull();
   }
 
-  Stream<List<CompletedQuizAttemptRow>> watchCompletedQuizAttempts() {
+  // ---- Completed Quiz Attempts (Global & Deck) --------------------------
+
+  Stream<List<CompletedQuizAttemptRow>> watchCompletedQuizAttempts() =>
+      _watchCompletedQuizAttempts();
+
+  Stream<List<CompletedQuizAttemptRow>> watchCompletedQuizAttemptsForDeck(
+    String deckId,
+  ) => _watchCompletedQuizAttempts(deckId: deckId);
+
+  Stream<List<CompletedQuizAttemptRow>> _watchCompletedQuizAttempts({
+    String? deckId,
+  }) {
     final answers = attemptAnswersDbModel;
 
     Expression<int> countOutcome(AnswerOutcome outcome) =>
@@ -427,6 +492,13 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
         ..where(answers.attemptId.equalsExp(attemptsDbModel.id)),
     );
 
+    Expression<bool> whereExpr =
+        _isQuizAttempt &
+        attemptsDbModel.status.equalsValue(AttemptStatus.completed);
+    if (deckId != null) {
+      whereExpr = whereExpr & attemptsDbModel.deckId.equals(deckId);
+    }
+
     final query =
         select(attemptsDbModel).join([
             leftOuterJoin(
@@ -435,10 +507,7 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
             ),
           ])
           ..addColumns([correct, incorrect, skipped, timeMs])
-          ..where(
-            _isQuizAttempt &
-                attemptsDbModel.status.equalsValue(AttemptStatus.completed),
-          )
+          ..where(whereExpr)
           ..orderBy([
             OrderingTerm.desc(attemptsDbModel.finishedAt),
             OrderingTerm.desc(attemptsDbModel.startedAt),
@@ -459,5 +528,240 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
         timeMs: row.read(timeMs) ?? 0,
       );
     }).watch();
+  }
+
+  // ---- Deck Stats Breakdowns (Completed Quiz Attempts Only) -------------
+
+  Stream<List<CategoryOutcomeRow>> watchCategoryOutcomesForDeck(String deckId) {
+    final count = attemptAnswersDbModel.id.count();
+
+    final query =
+        selectOnly(attemptAnswersDbModel).join([
+            innerJoin(
+              attemptsDbModel,
+              attemptsDbModel.id.equalsExp(attemptAnswersDbModel.attemptId),
+              useColumns: false,
+            ),
+            innerJoin(
+              questionsDbModel,
+              questionsDbModel.id.equalsExp(attemptAnswersDbModel.questionId),
+              useColumns: false,
+            ),
+            leftOuterJoin(
+              quizCategoriesDbModel,
+              quizCategoriesDbModel.id.equalsExp(questionsDbModel.categoryId),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([
+            quizCategoriesDbModel.id,
+            quizCategoriesDbModel.name,
+            attemptAnswersDbModel.outcome,
+            count,
+          ])
+          ..where(
+            _isQuizAttempt &
+                attemptsDbModel.status.equalsValue(AttemptStatus.completed) &
+                attemptsDbModel.deckId.equals(deckId) &
+                attemptAnswersDbModel.outcome.isInValues(_quizOutcomes),
+          )
+          ..groupBy([quizCategoriesDbModel.id, attemptAnswersDbModel.outcome]);
+
+    return query.watch().map((rows) {
+      final byId =
+          <
+            String?,
+            ({String? name, int correct, int incorrect, int skipped})
+          >{};
+
+      for (final row in rows) {
+        final id = row.read(quizCategoriesDbModel.id);
+        final name = row.read(quizCategoriesDbModel.name);
+        final outcome = row.readWithConverter(attemptAnswersDbModel.outcome)!;
+        final n = row.read(count) ?? 0;
+
+        final prev =
+            byId[id] ?? (name: name, correct: 0, incorrect: 0, skipped: 0);
+        byId[id] = (
+          name: prev.name ?? name,
+          correct: prev.correct + (outcome == AnswerOutcome.correct ? n : 0),
+          incorrect:
+              prev.incorrect + (outcome == AnswerOutcome.incorrect ? n : 0),
+          skipped: prev.skipped + (outcome == AnswerOutcome.skipped ? n : 0),
+        );
+      }
+
+      return <CategoryOutcomeRow>[
+        for (final entry in byId.entries)
+          (
+            categoryId: entry.key,
+            categoryName: entry.value.name,
+            correct: entry.value.correct,
+            incorrect: entry.value.incorrect,
+            skipped: entry.value.skipped,
+          ),
+      ];
+    });
+  }
+
+  Stream<List<DifficultyOutcomeRow>> watchDifficultyOutcomesForDeck(
+    String deckId,
+  ) {
+    final count = attemptAnswersDbModel.id.count();
+
+    final query =
+        selectOnly(attemptAnswersDbModel).join([
+            innerJoin(
+              attemptsDbModel,
+              attemptsDbModel.id.equalsExp(attemptAnswersDbModel.attemptId),
+              useColumns: false,
+            ),
+            innerJoin(
+              questionsDbModel,
+              questionsDbModel.id.equalsExp(attemptAnswersDbModel.questionId),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([
+            questionsDbModel.difficulty,
+            attemptAnswersDbModel.outcome,
+            count,
+          ])
+          ..where(
+            _isQuizAttempt &
+                attemptsDbModel.status.equalsValue(AttemptStatus.completed) &
+                attemptsDbModel.deckId.equals(deckId) &
+                attemptAnswersDbModel.outcome.isInValues(_quizOutcomes),
+          )
+          ..groupBy([
+            questionsDbModel.difficulty,
+            attemptAnswersDbModel.outcome,
+          ]);
+
+    return query.watch().map((rows) {
+      final byDiff =
+          <QuestionDifficulty, ({int correct, int incorrect, int skipped})>{};
+
+      for (final row in rows) {
+        final difficulty = row.readWithConverter(questionsDbModel.difficulty)!;
+        final outcome = row.readWithConverter(attemptAnswersDbModel.outcome)!;
+        final n = row.read(count) ?? 0;
+
+        final prev =
+            byDiff[difficulty] ?? (correct: 0, incorrect: 0, skipped: 0);
+        byDiff[difficulty] = (
+          correct: prev.correct + (outcome == AnswerOutcome.correct ? n : 0),
+          incorrect:
+              prev.incorrect + (outcome == AnswerOutcome.incorrect ? n : 0),
+          skipped: prev.skipped + (outcome == AnswerOutcome.skipped ? n : 0),
+        );
+      }
+
+      return <DifficultyOutcomeRow>[
+        for (final entry in byDiff.entries)
+          (
+            difficulty: entry.key,
+            correct: entry.value.correct,
+            incorrect: entry.value.incorrect,
+            skipped: entry.value.skipped,
+          ),
+      ];
+    });
+  }
+
+  // ---- Attempt Stats (Single Completed Quiz Attempt) --------------------
+
+  Stream<AttemptHeaderRow?> watchAttemptHeader(String attemptId) {
+    final query =
+        select(attemptsDbModel).join([
+            leftOuterJoin(
+              decksDbModel,
+              decksDbModel.id.equalsExp(attemptsDbModel.deckId),
+            ),
+          ])
+          ..where(
+            attemptsDbModel.id.equals(attemptId) &
+                _isQuizAttempt &
+                attemptsDbModel.status.equalsValue(AttemptStatus.completed),
+          )
+          ..limit(1);
+
+    return query.map<AttemptHeaderRow>((row) {
+      final attempt = row.readTable(attemptsDbModel);
+      final deck = row.readTableOrNull(decksDbModel);
+      return (
+        attemptId: attempt.id,
+        deckId: attempt.deckId,
+        deckName: deck?.name,
+        startedAt: attempt.startedAt,
+        finishedAt: attempt.finishedAt,
+      );
+    }).watchSingleOrNull();
+  }
+
+  Stream<List<AttemptAnswerDetailRow>> watchAttemptAnswerDetails(
+    String attemptId,
+  ) {
+    final query =
+        select(attemptAnswersDbModel).join([
+            leftOuterJoin(
+              questionsDbModel,
+              questionsDbModel.id.equalsExp(attemptAnswersDbModel.questionId),
+            ),
+            leftOuterJoin(
+              quizCategoriesDbModel,
+              quizCategoriesDbModel.id.equalsExp(questionsDbModel.categoryId),
+            ),
+          ])
+          ..where(attemptAnswersDbModel.attemptId.equals(attemptId))
+          ..orderBy([
+            OrderingTerm.asc(attemptAnswersDbModel.answeredAt),
+            OrderingTerm.asc(attemptAnswersDbModel.id),
+          ]);
+
+    return query.map<AttemptAnswerDetailRow>((row) {
+      final answer = row.readTable(attemptAnswersDbModel);
+      final question = row.readTableOrNull(questionsDbModel);
+      final category = row.readTableOrNull(quizCategoriesDbModel);
+
+      return (
+        answerId: answer.id,
+        questionId: answer.questionId,
+        selectedOptionId: answer.selectedOptionId,
+        outcome: answer.outcome,
+        timeMs: answer.timeMs,
+        answeredAt: answer.answeredAt,
+        prompt: question?.prompt,
+        explanation: question?.explanation,
+        difficulty: question?.difficulty,
+        categoryId: category?.id,
+        categoryName: category?.name,
+      );
+    }).watch();
+  }
+
+  Future<List<AttemptQuestionOptionRow>> getOptionsForQuestions(
+    List<String> questionIds,
+  ) {
+    if (questionIds.isEmpty) return Future.value(const []);
+
+    final query = select(questionOptionsDbModel)
+      ..where((t) => t.questionId.isIn(questionIds))
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.questionId),
+        (t) => OrderingTerm.asc(t.position),
+      ]);
+
+    return query
+        .map<AttemptQuestionOptionRow>(
+          (row) => (
+            optionId: row.id,
+            questionId: row.questionId,
+            position: row.position,
+            label: row.label,
+            role: row.role,
+          ),
+        )
+        .get();
   }
 }

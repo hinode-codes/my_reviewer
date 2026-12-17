@@ -38,10 +38,9 @@
     "dialogs": {
       "discard": {
         "title": "Exiting Document Scanner",
-        "message": "Unsaved documents are about to be discarded. Are you sure you want to continue? You can save them before exiting.",
+        "message": "Unsaved documents are about to be discarded. Are you sure you want to continue? They will not be saved.",
         "actions": {
-          "confirm": "Exit & Discard",
-          "save": "Save & Exit"
+          "confirm": "Exit & Discard"
         }
       }
     },
@@ -187,7 +186,7 @@
     },
     "empty": {
       "title": "No Transcription Yet",
-      "message": "Transcribe this scanned page offline into editable Markdown."
+      "message": "Transcribe this scanned page offline to view it as text."
     },
     "errors": {
       "failedTitle": "Transcription Failed",

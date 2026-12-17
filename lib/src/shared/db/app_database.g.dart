@@ -4978,6 +4978,18 @@ class $AttemptsDbModelTable extends AttemptsDbModel
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _questionIdsJsonMeta = const VerificationMeta(
+    'questionIdsJson',
+  );
+  @override
+  late final GeneratedColumn<String> questionIdsJson = GeneratedColumn<String>(
+    'question_ids_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4987,6 +4999,7 @@ class $AttemptsDbModelTable extends AttemptsDbModel
     startedAt,
     finishedAt,
     utcOffsetMinutes,
+    questionIdsJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5034,6 +5047,15 @@ class $AttemptsDbModelTable extends AttemptsDbModel
     } else if (isInserting) {
       context.missing(_utcOffsetMinutesMeta);
     }
+    if (data.containsKey('question_ids_json')) {
+      context.handle(
+        _questionIdsJsonMeta,
+        questionIdsJson.isAcceptableOrUnknown(
+          data['question_ids_json']!,
+          _questionIdsJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5075,6 +5097,10 @@ class $AttemptsDbModelTable extends AttemptsDbModel
         DriftSqlType.int,
         data['${effectivePrefix}utc_offset_minutes'],
       )!,
+      questionIdsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_ids_json'],
+      )!,
     );
   }
 
@@ -5103,6 +5129,10 @@ class AttemptsDbModelData extends DataClass
   /// Offset from UTC when the attempt started. Calendar days are computed
   /// from it, so past days never move when the timezone does.
   final int utcOffsetMinutes;
+
+  /// JSON-encoded ordered list of question IDs queued when the attempt started.
+  /// Defaults to '[]' for legacy rows and modes without a fixed queue.
+  final String questionIdsJson;
   const AttemptsDbModelData({
     required this.id,
     this.deckId,
@@ -5111,6 +5141,7 @@ class AttemptsDbModelData extends DataClass
     required this.startedAt,
     this.finishedAt,
     required this.utcOffsetMinutes,
+    required this.questionIdsJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5134,6 +5165,7 @@ class AttemptsDbModelData extends DataClass
       map['finished_at'] = Variable<DateTime>(finishedAt);
     }
     map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes);
+    map['question_ids_json'] = Variable<String>(questionIdsJson);
     return map;
   }
 
@@ -5150,6 +5182,7 @@ class AttemptsDbModelData extends DataClass
           ? const Value.absent()
           : Value(finishedAt),
       utcOffsetMinutes: Value(utcOffsetMinutes),
+      questionIdsJson: Value(questionIdsJson),
     );
   }
 
@@ -5170,6 +5203,7 @@ class AttemptsDbModelData extends DataClass
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
       utcOffsetMinutes: serializer.fromJson<int>(json['utcOffsetMinutes']),
+      questionIdsJson: serializer.fromJson<String>(json['questionIdsJson']),
     );
   }
   @override
@@ -5187,6 +5221,7 @@ class AttemptsDbModelData extends DataClass
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
       'utcOffsetMinutes': serializer.toJson<int>(utcOffsetMinutes),
+      'questionIdsJson': serializer.toJson<String>(questionIdsJson),
     };
   }
 
@@ -5198,6 +5233,7 @@ class AttemptsDbModelData extends DataClass
     DateTime? startedAt,
     Value<DateTime?> finishedAt = const Value.absent(),
     int? utcOffsetMinutes,
+    String? questionIdsJson,
   }) => AttemptsDbModelData(
     id: id ?? this.id,
     deckId: deckId.present ? deckId.value : this.deckId,
@@ -5206,6 +5242,7 @@ class AttemptsDbModelData extends DataClass
     startedAt: startedAt ?? this.startedAt,
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+    questionIdsJson: questionIdsJson ?? this.questionIdsJson,
   );
   AttemptsDbModelData copyWithCompanion(AttemptsDbModelCompanion data) {
     return AttemptsDbModelData(
@@ -5220,6 +5257,9 @@ class AttemptsDbModelData extends DataClass
       utcOffsetMinutes: data.utcOffsetMinutes.present
           ? data.utcOffsetMinutes.value
           : this.utcOffsetMinutes,
+      questionIdsJson: data.questionIdsJson.present
+          ? data.questionIdsJson.value
+          : this.questionIdsJson,
     );
   }
 
@@ -5232,7 +5272,8 @@ class AttemptsDbModelData extends DataClass
           ..write('status: $status, ')
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
-          ..write('utcOffsetMinutes: $utcOffsetMinutes')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('questionIdsJson: $questionIdsJson')
           ..write(')'))
         .toString();
   }
@@ -5246,6 +5287,7 @@ class AttemptsDbModelData extends DataClass
     startedAt,
     finishedAt,
     utcOffsetMinutes,
+    questionIdsJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -5257,7 +5299,8 @@ class AttemptsDbModelData extends DataClass
           other.status == this.status &&
           other.startedAt == this.startedAt &&
           other.finishedAt == this.finishedAt &&
-          other.utcOffsetMinutes == this.utcOffsetMinutes);
+          other.utcOffsetMinutes == this.utcOffsetMinutes &&
+          other.questionIdsJson == this.questionIdsJson);
 }
 
 class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
@@ -5268,6 +5311,7 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
   final Value<DateTime> startedAt;
   final Value<DateTime?> finishedAt;
   final Value<int> utcOffsetMinutes;
+  final Value<String> questionIdsJson;
   final Value<int> rowid;
   const AttemptsDbModelCompanion({
     this.id = const Value.absent(),
@@ -5277,6 +5321,7 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
     this.startedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
     this.utcOffsetMinutes = const Value.absent(),
+    this.questionIdsJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AttemptsDbModelCompanion.insert({
@@ -5287,6 +5332,7 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
     required DateTime startedAt,
     this.finishedAt = const Value.absent(),
     required int utcOffsetMinutes,
+    this.questionIdsJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : mode = Value(mode),
        startedAt = Value(startedAt),
@@ -5299,6 +5345,7 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
     Expression<DateTime>? startedAt,
     Expression<DateTime>? finishedAt,
     Expression<int>? utcOffsetMinutes,
+    Expression<String>? questionIdsJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5309,6 +5356,7 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
       if (startedAt != null) 'started_at': startedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
       if (utcOffsetMinutes != null) 'utc_offset_minutes': utcOffsetMinutes,
+      if (questionIdsJson != null) 'question_ids_json': questionIdsJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5321,6 +5369,7 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
     Value<DateTime>? startedAt,
     Value<DateTime?>? finishedAt,
     Value<int>? utcOffsetMinutes,
+    Value<String>? questionIdsJson,
     Value<int>? rowid,
   }) {
     return AttemptsDbModelCompanion(
@@ -5331,6 +5380,7 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
       startedAt: startedAt ?? this.startedAt,
       finishedAt: finishedAt ?? this.finishedAt,
       utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+      questionIdsJson: questionIdsJson ?? this.questionIdsJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5363,6 +5413,9 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
     if (utcOffsetMinutes.present) {
       map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes.value);
     }
+    if (questionIdsJson.present) {
+      map['question_ids_json'] = Variable<String>(questionIdsJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5379,6 +5432,7 @@ class AttemptsDbModelCompanion extends UpdateCompanion<AttemptsDbModelData> {
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('questionIdsJson: $questionIdsJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12024,6 +12078,7 @@ typedef $$AttemptsDbModelTableCreateCompanionBuilder =
       required DateTime startedAt,
       Value<DateTime?> finishedAt,
       required int utcOffsetMinutes,
+      Value<String> questionIdsJson,
       Value<int> rowid,
     });
 typedef $$AttemptsDbModelTableUpdateCompanionBuilder =
@@ -12035,6 +12090,7 @@ typedef $$AttemptsDbModelTableUpdateCompanionBuilder =
       Value<DateTime> startedAt,
       Value<DateTime?> finishedAt,
       Value<int> utcOffsetMinutes,
+      Value<String> questionIdsJson,
       Value<int> rowid,
     });
 
@@ -12136,6 +12192,11 @@ class $$AttemptsDbModelTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get questionIdsJson => $composableBuilder(
+    column: $table.questionIdsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$DecksDbModelTableFilterComposer get deckId {
     final $$DecksDbModelTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -12225,6 +12286,11 @@ class $$AttemptsDbModelTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get questionIdsJson => $composableBuilder(
+    column: $table.questionIdsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DecksDbModelTableOrderingComposer get deckId {
     final $$DecksDbModelTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -12277,6 +12343,11 @@ class $$AttemptsDbModelTableAnnotationComposer
 
   GeneratedColumn<int> get utcOffsetMinutes => $composableBuilder(
     column: $table.utcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get questionIdsJson => $composableBuilder(
+    column: $table.questionIdsJson,
     builder: (column) => column,
   );
 
@@ -12367,6 +12438,7 @@ class $$AttemptsDbModelTableTableManager
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<int> utcOffsetMinutes = const Value.absent(),
+                Value<String> questionIdsJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttemptsDbModelCompanion(
                 id: id,
@@ -12376,6 +12448,7 @@ class $$AttemptsDbModelTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 utcOffsetMinutes: utcOffsetMinutes,
+                questionIdsJson: questionIdsJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12387,6 +12460,7 @@ class $$AttemptsDbModelTableTableManager
                 required DateTime startedAt,
                 Value<DateTime?> finishedAt = const Value.absent(),
                 required int utcOffsetMinutes,
+                Value<String> questionIdsJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttemptsDbModelCompanion.insert(
                 id: id,
@@ -12396,6 +12470,7 @@ class $$AttemptsDbModelTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 utcOffsetMinutes: utcOffsetMinutes,
+                questionIdsJson: questionIdsJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

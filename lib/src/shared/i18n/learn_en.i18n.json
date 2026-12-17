@@ -44,6 +44,93 @@
         "avgScoreLabel": "Avg score",
         "bestLabel": "Best: {value}%",
         "noAttempts": "No quizzes yet"
+      },
+      "deckDetail": {
+        "emptyTitle": "No quizzes for this deck yet",
+        "emptySubtitle": "Finish a quiz in this deck to see your score range, topic breakdown, and past attempts.",
+        "backAction": "Back",
+        "metaSummary": {
+          "one": "1 quiz • {pace} per question • {totalTime} total",
+          "other": "{n} quizzes • {pace} per question • {totalTime} total"
+        },
+        "overview": {
+          "highest": "Highest",
+          "lowest": "Lowest",
+          "upFromFirst": "Up {delta}% from 1st quiz",
+          "downFromFirst": "Down {delta}% from 1st quiz",
+          "sameAsFirst": "Same as 1st quiz",
+          "firstQuiz": "1st quiz"
+        },
+        "breakdowns": {
+          "byCategoryTitle": "By topic",
+          "byDifficultyTitle": "By difficulty",
+          "uncategorized": "Uncategorized"
+        },
+        "history": {
+          "sectionTitle": "Past quizzes",
+          "scoreLine": "{correct} of {total} right",
+          "skippedCount": "{count} skipped",
+          "bestBadge": "Best",
+          "deltaAbove": "+{delta}% vs avg",
+          "deltaBelow": "{delta}% vs avg",
+          "today": "Today",
+          "yesterday": "Yesterday",
+          "months": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ]
+        }
+      },
+      "attemptDetail": {
+        "title": "Quiz Summary",
+        "notFoundTitle": "Quiz attempt not found",
+        "notFoundSubtitle": "This quiz record may have been deleted.",
+        "backAction": "Back",
+        "overview": {
+          "score": "Score",
+          "scoreSubtitle": "{correct} of {total} right",
+          "timeTaken": "Time taken",
+          "paceSubtitle": "{pace} per question",
+          "bestStreak": "Best streak",
+          "streakSubtitle": {
+            "one": "1 in a row",
+            "other": "{n} in a row"
+          },
+          "vsDeckAvg": "Vs deck avg",
+          "aboveDeckAvg": "+{delta}% above",
+          "belowDeckAvg": "{delta}% below",
+          "sameAsDeckAvg": "Right on avg",
+          "deckAvgSubtitle": "Deck avg: {avg}%",
+          "onlyAttemptValue": "1st quiz",
+          "onlyAttemptSubtitle": "No prior quizzes",
+          "deletedDeckValue": "—",
+          "deletedDeckSubtitle": "Deck deleted"
+        },
+        "breakdownTitle": "Answer breakdown",
+        "byCategoryTitle": "By topic",
+        "byDifficultyTitle": "By difficulty",
+        "uncategorized": "Uncategorized",
+        "questions": {
+          "sectionTitle": "Questions ({count})",
+          "questionNumber": "Q{n}",
+          "deletedQuestion": "This question was deleted from your question bank.",
+          "outcomeCorrect": "Right",
+          "outcomeIncorrect": "Wrong",
+          "outcomeSkipped": "Skipped",
+          "yourChoiceBadge": "Your choice",
+          "correctAnswerBadge": "Correct answer",
+          "explanationLabel": "Explanation"
+        }
       }
     },
     "focusArea": {
@@ -122,7 +209,7 @@
       },
       "actions": {
         "edit": "Edit deck",
-        "generateMore": "Generate more questions"
+        "generateMore": "Add more questions"
       },
       "deleteDialog": {
         "title": "Delete deck?",
@@ -168,6 +255,11 @@
   },
   "deckEdit": {
     "title": "Edit Deck",
+    "leaveDialog": {
+      "title": "Discard changes?",
+      "message": "Your unsaved edits will be lost if you leave now.",
+      "confirm": "Discard"
+    },
     "renameSection": {
       "title": "Deck Details",
       "nameLabel": "Deck name",
@@ -256,6 +348,70 @@
       "queue": "Could not queue deck generation. Please try again."
     }
   },
+  "create": {
+    "name": {
+      "title": "Name Your Deck",
+      "subtitle": "Pick a name now; you can change it later.",
+      "label": "Deck name",
+      "hint": "e.g., Biology midterm",
+      "shuffle": "Suggest another name",
+      "errors": {
+        "empty": "Give your deck a name to continue"
+      }
+    },
+    "methods": {
+      "title": "Choose Question Source",
+      "appendTitle": "Choose Source to Add",
+      "generateDocuments": {
+        "title": "From your documents",
+        "subtitle": "Generate questions from scanned pages"
+      },
+      "generateNotes": {
+        "title": "From your notes",
+        "subtitle": "Paste or type notes to generate from"
+      },
+      "importJson": {
+        "title": "Import JSON",
+        "subtitle": "Bring in a deck or questions from a file"
+      },
+      "selectExisting": {
+        "title": "Pick existing questions",
+        "subtitle": "Build a deck from your question bank"
+      }
+    },
+    "documents": {
+      "title": "Generate From Documents",
+      "appendTitle": "Add From Documents",
+      "subtitle": "Select whole document groups or specific pages to generate questions from. Documents that have been generated from before already are not included here."
+    },
+    "notes": {
+      "title": "Generate From Notes",
+      "appendTitle": "Add From Notes",
+      "subtitle": "Paste or type your study notes to generate questions from."
+    },
+    "generateOptions": {
+      "title": "Generation Options",
+      "subtitle": "Customize question types, difficulty, and extra instructions before queuing."
+    },
+    "importJson": {
+      "title": "Import From JSON",
+      "subtitle": "Choose a .json file or paste exported quiz JSON to preview and import."
+    },
+    "selectExisting": {
+      "title": "Pick Existing Questions",
+      "appendTitle": "Add Existing Questions",
+      "subtitle": "Select questions from your question bank to include in this deck.",
+      "appendSubtitle": "Select questions from your question bank to add to this deck."
+    },
+    "rules": {
+      "title": "Question rules",
+      "prompt": "Every question needs a prompt.",
+      "correctOption": "Exactly {n} option must be marked correct.",
+      "trueFalse": "True/false questions have exactly {n} options.",
+      "multipleChoice": "Multiple-choice questions need at least {n} options.",
+      "optionLabels": "Option labels cannot be empty."
+    }
+  },
   "sourcePicker": {
     "title": "Create Deck",
     "subtitle": "Choose a source to generate a new quiz or import questions.",
@@ -263,7 +419,8 @@
     "appendDisclaimer": "A used document is not included in the options for generation. Select existing questions instead.",
     "modes": {
       "generate": "Generate",
-      "importJson": "Import"
+      "importJson": "Import",
+      "selectExisting": "Select"
     },
     "tabs": {
       "documents": "Documents",
@@ -277,7 +434,41 @@
         "other": "Continue with {n} pages"
       },
       "continueNext": "Continue",
-      "importDeck": "Import"
+      "importDeck": "Import",
+      "createDeck": "Create Deck",
+      "createDeckWithCount": {
+        "one": "Create Deck (1 question)",
+        "other": "Create Deck ({n} questions)"
+      },
+      "addQuestions": "Add Questions",
+      "addQuestionsWithCount": {
+        "one": "Add 1 question",
+        "other": "Add {n} questions"
+      }
+    },
+    "existingSection": {
+      "deckNameLabel": "Deck name (optional)",
+      "deckNameHint": "e.g., Midterm Review, Key Terms...",
+      "defaultDeckName": "Custom Deck",
+      "searchHint": "Search questions...",
+      "allCategories": "All topics",
+      "selectedCount": {
+        "one": "1 selected",
+        "other": "{n} selected"
+      },
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "emptyBank": "No questions in your question bank yet.",
+      "noMatches": "No questions match your search or filters.",
+      "loadFailed": "Could not load your questions.",
+      "createdDeck": {
+        "one": "Created deck with 1 question",
+        "other": "Created deck with {n} questions"
+      },
+      "addedQuestions": {
+        "one": "Added 1 question to deck",
+        "other": "Added {n} questions to deck"
+      }
     },
     "notesInput": {
       "label": "Study notes",

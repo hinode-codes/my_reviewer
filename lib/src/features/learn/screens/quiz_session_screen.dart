@@ -12,10 +12,14 @@ import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class QuizSessionScreen extends StatelessWidget {
-  const QuizSessionScreen({super.key, required this.deckId});
+  const QuizSessionScreen({
+    super.key,
+    required this.deckId,
+    required this.onSeeStats,
+  });
 
   final String deckId;
-
+  final ValueChanged<String> onSeeStats;
   static const Duration _sceneTransitionDuration = Duration(milliseconds: 280);
 
   @override
@@ -55,7 +59,7 @@ class QuizSessionScreen extends StatelessWidget {
                     key: const ValueKey(QuizScene.empty),
                     onBack: () => Navigator.of(context).pop(),
                   ),
-                  QuizScene.question => const QuizQuestionScene(
+                  QuizScene.question => const _QuestionSlideSwitcher(
                     key: ValueKey(QuizScene.question),
                   ),
                   QuizScene.retryPrompt => QuizRetryPromptScene(
@@ -87,7 +91,10 @@ class QuizSessionScreen extends StatelessWidget {
                       context.read<QuizSessionController>().restartQuiz(),
                     ),
                     onSeeStats: () {
-                      // Intentionally left empty for now; will navigate to deck stats.
+                      final attemptId = context
+                          .read<QuizSessionController>()
+                          .completedAttemptId;
+                      if (attemptId != null) onSeeStats(attemptId);
                     },
                   ),
                 },
@@ -132,6 +139,59 @@ class _EmptyQuizDeckView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _QuestionSlideSwitcher extends StatelessWidget {
+  const _QuestionSlideSwitcher({super.key});
+
+  static const Duration _slideDuration = Duration(milliseconds: 250);
+
+  @override
+  Widget build(BuildContext context) {
+    final itemKey = ValueKey(
+      context.select<QuizSessionController, (bool, int, String?)>(
+        (c) => (c.isRetryRound, c.currentIndex, c.currentQuestion?.id),
+      ),
+    );
+
+    return ClipRect(
+      child: AnimatedSwitcher(
+        duration: _slideDuration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (currentChild, previousChildren) {
+          return Stack(
+            alignment: Alignment.topCenter,
+            children: [...previousChildren, ?currentChild],
+          );
+        },
+        transitionBuilder: _slideLeftTransition,
+        child: QuizQuestionScene(key: itemKey),
+      ),
+    );
+  }
+
+  static Widget _slideLeftTransition(
+    Widget child,
+    Animation<double> animation,
+  ) {
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final isExiting = animation.status == AnimationStatus.reverse;
+        final dx = isExiting ? animation.value - 1.0 : 1.0 - animation.value;
+
+        return IgnorePointer(
+          ignoring: isExiting,
+          child: FractionalTranslation(
+            translation: Offset(dx, 0.0),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

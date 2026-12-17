@@ -14,11 +14,11 @@ class QuizQuestionScene extends StatelessWidget {
 
   ButtonStyle _compactActionStyle(BuildContext context) {
     final theme = Theme.of(context);
+
     return ButtonStyle(
-      visualDensity: VisualDensity.compact,
       minimumSize: const WidgetStatePropertyAll(Size(0, 36)),
       padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       textStyle: WidgetStatePropertyAll(
         theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),

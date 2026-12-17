@@ -1,4 +1,3 @@
-// lib/src/features/learn/models/quiz_attempt.dart
 import 'package:flutter/foundation.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_db_constants.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
@@ -12,6 +11,7 @@ class QuizAttempt {
     required this.startedAt,
     this.finishedAt,
     required this.utcOffsetMinutes,
+    this.questionIds = const [],
   });
 
   final String id;
@@ -24,8 +24,10 @@ class QuizAttempt {
   final DateTime? finishedAt;
   final int utcOffsetMinutes;
 
-  /// Calendar day (`yyyy-MM-dd`) this attempt is attributed to, locked to the
-  /// timezone offset at [startedAt].
+  /// Ordered snapshot of question IDs queued when this attempt started.
+  /// Empty for legacy attempts or modes that don't persist a fixed queue.
+  final List<String> questionIds;
+
   String get localDay =>
       QuizDay.fromDateTime(startedAt, utcOffsetMinutes: utcOffsetMinutes);
 
@@ -42,7 +44,8 @@ class QuizAttempt {
           status == other.status &&
           startedAt == other.startedAt &&
           finishedAt == other.finishedAt &&
-          utcOffsetMinutes == other.utcOffsetMinutes;
+          utcOffsetMinutes == other.utcOffsetMinutes &&
+          listEquals(questionIds, other.questionIds);
 
   @override
   int get hashCode => Object.hash(
@@ -53,6 +56,7 @@ class QuizAttempt {
     startedAt,
     finishedAt,
     utcOffsetMinutes,
+    Object.hashAll(questionIds),
   );
 }
 

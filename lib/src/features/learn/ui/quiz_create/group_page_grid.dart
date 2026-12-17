@@ -2,7 +2,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/features/learn/controllers/quiz_source_picker_controller.dart';
+import 'package:my_reviewer/src/features/learn/models/selectable_group_item.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_document_source_controller.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:provider/provider.dart';
 
@@ -37,7 +38,7 @@ class _GroupPageGridState extends State<GroupPageGrid> {
   @override
   Widget build(BuildContext context) {
     final selectedDocIds = context
-        .select<QuizSourcePickerController, Set<String>>(
+        .select<QuizDocumentSourceController, Set<String>>(
           (c) => c.selectedDocIds,
         );
 
@@ -83,7 +84,7 @@ class _GroupPageGridState extends State<GroupPageGrid> {
                     widget.isWholeGroupSelected ||
                     selectedDocIds.contains(page.docId),
                 onTap: () => context
-                    .read<QuizSourcePickerController>()
+                    .read<QuizDocumentSourceController>()
                     .togglePage(widget.group, page.docId),
               );
             },

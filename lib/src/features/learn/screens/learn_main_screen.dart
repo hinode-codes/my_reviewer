@@ -57,11 +57,23 @@ class LearnMainScreen extends StatelessWidget {
             itemBuilder: (_) => [
               PopupMenuItem(
                 value: _LearnMainAction.viewAllQuestions,
-                child: Text(t.learn.main.actions.viewAllQuestions),
+                child: Row(
+                  children: [
+                    Icon(Icons.question_mark_outlined),
+                    SizedBox(width: 8),
+                    Text(t.learn.main.actions.viewAllQuestions),
+                  ],
+                ),
               ),
               PopupMenuItem(
                 value: _LearnMainAction.help,
-                child: Text(t.learn.main.actions.help),
+                child: Row(
+                  children: [
+                    Icon(Icons.help_outline),
+                    SizedBox(width: 8),
+                    Text(t.learn.main.actions.help),
+                  ],
+                ),
               ),
             ],
           ),

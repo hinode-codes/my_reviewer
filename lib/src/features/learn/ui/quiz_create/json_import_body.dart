@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/features/learn/controllers/quiz_source_picker_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_json_import_controller.dart';
 import 'package:my_reviewer/src/features/learn/transfer/quiz_json_models.dart';
+import 'package:my_reviewer/src/features/learn/ui/quiz_create/question_rules_card.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
@@ -10,22 +11,18 @@ class JsonImportBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.read<QuizSourcePickerController>();
-    final pickedFileName = context.select<QuizSourcePickerController, String?>(
+    final controller = context.read<QuizJsonImportController>();
+    final pickedFileName = context.select<QuizJsonImportController, String?>(
       (c) => c.pickedFileName,
     );
     final preview = context
-        .select<QuizSourcePickerController, QuizImportParseResult?>(
+        .select<QuizJsonImportController, QuizImportParseResult?>(
           (c) => c.importPreview,
         );
-    final hasTextInput = context.select<QuizSourcePickerController, bool>(
+    final hasTextInput = context.select<QuizJsonImportController, bool>(
       (c) => c.hasImportTextInput,
     );
-    final needsFallbackDeckName = context
-        .select<QuizSourcePickerController, bool>(
-          (c) => c.importNeedsFallbackDeckName,
-        );
-    final importError = context.select<QuizSourcePickerController, String?>(
+    final importError = context.select<QuizJsonImportController, String?>(
       (c) => c.importErrorMessage,
     );
 
@@ -45,6 +42,8 @@ class JsonImportBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const QuestionRulesCard(),
+          const SizedBox(height: AppSpacing.sm),
           if (pickedFileName != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -131,19 +130,6 @@ class JsonImportBody extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
-          ],
-          if (needsFallbackDeckName) ...[
-            const SizedBox(height: AppSpacing.sm),
-            TextField(
-              controller: controller.importDeckNameController,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: strings.deckNameLabel,
-                hintText: strings.defaultDeckName,
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
           ],
           if (preview != null) ...[
             const SizedBox(height: AppSpacing.sm),

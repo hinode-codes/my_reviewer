@@ -18,6 +18,8 @@ class DeckEditController extends ChangeNotifier {
 
   static const int minQuestionsRequired = 1;
   static const int _bankQueryLimit = 10000;
+  static const int _maxHistoryLength = 50;
+  static const Duration _renameCoalesceWindow = Duration(milliseconds: 600);
 
   final String deckId;
   final DeckRepository _deckRepository;
@@ -33,6 +35,11 @@ class DeckEditController extends ChangeNotifier {
   bool _isLoading = true;
   bool _isSaving = false;
 
+  final List<_DeckEditSnapshot> _undoStack = [];
+  final List<_DeckEditSnapshot> _redoStack = [];
+  bool _lastActionWasRename = false;
+  DateTime? _lastRenameAt;
+
   QuizDeck? get deck => _deck;
   String get draftName => _draftName;
   List<QuizQuestion> get deckQuestions => List.unmodifiable(_deckQuestions);
@@ -41,8 +48,9 @@ class DeckEditController extends ChangeNotifier {
 
   bool get hasMinimumQuestions => _deckQuestions.length >= minQuestionsRequired;
 
-  bool get canLeave => _isLoading || hasMinimumQuestions;
-
+  bool get canLeave => !_isSaving && (_isLoading || !hasChanges);
+  bool get canUndo => !_isLoading && !_isSaving && _undoStack.isNotEmpty;
+  bool get canRedo => !_isLoading && !_isSaving && _redoStack.isNotEmpty;
   bool get hasChanges {
     final orig = _deck;
     if (orig == null) return false;
@@ -138,6 +146,11 @@ class DeckEditController extends ChangeNotifier {
     final categories = results[3] as List<QuizCategory>;
     _categoriesById = {for (final c in categories) c.id: c};
 
+    _undoStack.clear();
+    _redoStack.clear();
+    _lastActionWasRename = false;
+    _lastRenameAt = null;
+
     _isLoading = false;
     notifyListeners();
   }
@@ -145,11 +158,15 @@ class DeckEditController extends ChangeNotifier {
   Future<void> reloadQuestion(String questionId) async {
     final updated = await _questionRepository.getById(questionId);
     if (updated == null) {
-      removeQuestion(questionId);
+      _deckQuestions = [
+        for (final q in _deckQuestions)
+          if (q.id != questionId) q,
+      ];
       _allBankQuestions = [
         for (final q in _allBankQuestions)
           if (q.id != questionId) q,
       ];
+      _removeQuestionFromHistory(questionId);
       notifyListeners();
       return;
     }
@@ -160,26 +177,138 @@ class DeckEditController extends ChangeNotifier {
     _allBankQuestions = [
       for (final q in _allBankQuestions) q.id == questionId ? updated : q,
     ];
+    _replaceQuestionInHistory(updated);
     notifyListeners();
   }
 
   void updateName(String value) {
+    if (value == _draftName) return;
+    _pushUndoSnapshot(isRename: true);
     _draftName = value;
     notifyListeners();
   }
 
   void addQuestion(QuizQuestion question) {
     if (_deckQuestionIds.contains(question.id)) return;
+    _pushUndoSnapshot();
     _deckQuestions = [..._deckQuestions, question];
     notifyListeners();
   }
 
   void removeQuestion(String questionId) {
+    if (!_deckQuestionIds.contains(questionId)) return;
+    _pushUndoSnapshot();
     _deckQuestions = [
       for (final q in _deckQuestions)
         if (q.id != questionId) q,
     ];
     notifyListeners();
+  }
+
+  void undo() {
+    if (!canUndo) return;
+    final previous = _undoStack.removeLast();
+    _redoStack.add(_captureSnapshot());
+    _draftName = previous.name;
+    _deckQuestions = List<QuizQuestion>.of(previous.questions);
+    _lastActionWasRename = false;
+    _lastRenameAt = null;
+    notifyListeners();
+  }
+
+  void redo() {
+    if (!canRedo) return;
+    final next = _redoStack.removeLast();
+    _undoStack.add(_captureSnapshot());
+    _draftName = next.name;
+    _deckQuestions = List<QuizQuestion>.of(next.questions);
+    _lastActionWasRename = false;
+    _lastRenameAt = null;
+    notifyListeners();
+  }
+
+  _DeckEditSnapshot _captureSnapshot() => _DeckEditSnapshot(
+    name: _draftName,
+    questions: List<QuizQuestion>.unmodifiable(_deckQuestions),
+  );
+
+  void _pushUndoSnapshot({bool isRename = false}) {
+    final now = DateTime.now();
+    final shouldCoalesce =
+        isRename &&
+        _lastActionWasRename &&
+        _lastRenameAt != null &&
+        now.difference(_lastRenameAt!) <= _renameCoalesceWindow;
+
+    _redoStack.clear();
+
+    if (!shouldCoalesce) {
+      _undoStack.add(_captureSnapshot());
+      if (_undoStack.length > _maxHistoryLength) {
+        _undoStack.removeAt(0);
+      }
+    }
+
+    _lastActionWasRename = isRename;
+    _lastRenameAt = isRename ? now : null;
+  }
+
+  void _replaceQuestionInHistory(QuizQuestion updated) {
+    void replace(List<_DeckEditSnapshot> stack) {
+      for (var i = 0; i < stack.length; i++) {
+        final snap = stack[i];
+        stack[i] = _DeckEditSnapshot(
+          name: snap.name,
+          questions: List<QuizQuestion>.unmodifiable([
+            for (final q in snap.questions) q.id == updated.id ? updated : q,
+          ]),
+        );
+      }
+    }
+
+    replace(_undoStack);
+    replace(_redoStack);
+  }
+
+  void _removeQuestionFromHistory(String questionId) {
+    bool sameState(_DeckEditSnapshot a, _DeckEditSnapshot b) {
+      if (a.name != b.name || a.questions.length != b.questions.length) {
+        return false;
+      }
+      for (var i = 0; i < a.questions.length; i++) {
+        if (a.questions[i].id != b.questions[i].id) return false;
+      }
+      return true;
+    }
+
+    void stripAndDedupe(
+      List<_DeckEditSnapshot> stack,
+      _DeckEditSnapshot current,
+    ) {
+      final cleaned = <_DeckEditSnapshot>[];
+      for (final snap in stack) {
+        final stripped = _DeckEditSnapshot(
+          name: snap.name,
+          questions: List<QuizQuestion>.unmodifiable([
+            for (final q in snap.questions)
+              if (q.id != questionId) q,
+          ]),
+        );
+        if (cleaned.isEmpty || !sameState(cleaned.last, stripped)) {
+          cleaned.add(stripped);
+        }
+      }
+      while (cleaned.isNotEmpty && sameState(cleaned.last, current)) {
+        cleaned.removeLast();
+      }
+      stack
+        ..clear()
+        ..addAll(cleaned);
+    }
+
+    final current = _captureSnapshot();
+    stripAndDedupe(_undoStack, current);
+    stripAndDedupe(_redoStack, current);
   }
 
   Future<List<QuizDeck>> getOwningDecks(String questionId) async {
@@ -228,4 +357,11 @@ class DeckEditController extends ChangeNotifier {
       notifyListeners();
     }
   }
+}
+
+class _DeckEditSnapshot {
+  const _DeckEditSnapshot({required this.name, required this.questions});
+
+  final String name;
+  final List<QuizQuestion> questions;
 }

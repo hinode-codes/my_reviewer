@@ -82,7 +82,6 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
 
     return ScanExitGuardScope(
       exitGuard: exitGuard,
-      saveTask: saveTask,
       child: switch (scannerStatus) {
         ScannerStatus.idle => ScanPreview(
           controller: controller,

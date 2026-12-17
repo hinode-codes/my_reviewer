@@ -14,7 +14,7 @@ class InverseQuestionCard extends StatelessWidget {
   final String prompt;
 
   static const Duration _animDuration = Duration(milliseconds: 250);
-  static const double _badgeProtrusion = 12;
+  static const double _badgeProtrusion = 10;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +50,7 @@ class InverseQuestionCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: colorScheme.inverseSurface,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: colorScheme.surface, width: 1),
               ),
               child: Text(

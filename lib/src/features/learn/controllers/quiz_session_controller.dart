@@ -40,6 +40,9 @@ class QuizSessionController extends ChangeNotifier {
   String get deckTitle => _deckTitle;
 
   String? _attemptId;
+  String? _completedAttemptId;
+  String? get completedAttemptId => _completedAttemptId;
+
   AttemptSession? _resumableSession;
   List<QuizQuestion> _rawQuestions = const [];
   Map<String, String> _categoryNames = const {};
@@ -49,7 +52,17 @@ class QuizSessionController extends ChangeNotifier {
   final Map<String, QuizQuestionResult> _resultsByQuestionId = {};
 
   int get totalDeckQuestions => _allQuestions.length;
-  int get resumableAnsweredCount => _resumableSession?.answers.length ?? 0;
+
+  int get resumableAnsweredCount {
+    final pending = _resumableSession;
+    if (pending == null) return 0;
+    final currentIds = {for (final q in _allQuestions) q.id};
+    return {
+      for (final a in pending.answers)
+        if (a.questionId != null && currentIds.contains(a.questionId))
+          a.questionId!,
+    }.length;
+  }
 
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
@@ -136,10 +149,17 @@ class QuizSessionController extends ChangeNotifier {
       AttemptMode.quiz,
     );
     if (resumable != null) {
-      _resumableSession = resumable;
-      _scene = QuizScene.resumePrompt;
-      _notify();
-      return;
+      final currentIds = {for (final q in _allQuestions) q.id};
+      final hasLiveAnswer = resumable.answers.any(
+        (a) => a.questionId != null && currentIds.contains(a.questionId),
+      );
+      if (hasLiveAnswer) {
+        _resumableSession = resumable;
+        _scene = QuizScene.resumePrompt;
+        _notify();
+        return;
+      }
+      await _attemptRepository.abandonAttempt(resumable.attempt.id);
     }
 
     await _startNewAttempt();
@@ -163,6 +183,7 @@ class QuizSessionController extends ChangeNotifier {
 
     _resumableSession = null;
     _attemptId = pending.attempt.id;
+    _completedAttemptId = null;
     _allQuestions = _buildShuffledSessionQuestions();
     _resultsByQuestionId.clear();
 
@@ -203,6 +224,10 @@ class QuizSessionController extends ChangeNotifier {
     _summary = null;
     _resultHeadline = '';
 
+    final alreadyCompleted = [
+      for (final q in _allQuestions)
+        if (_resultsByQuestionId.containsKey(q.id)) q,
+    ];
     final remaining = [
       for (final q in _allQuestions)
         if (!_resultsByQuestionId.containsKey(q.id)) q,
@@ -213,8 +238,8 @@ class QuizSessionController extends ChangeNotifier {
       ..start();
 
     if (remaining.isNotEmpty) {
-      _activeQueue = remaining;
-      _currentIndex = 0;
+      _activeQueue = [...alreadyCompleted, ...remaining];
+      _currentIndex = alreadyCompleted.length;
       _questionStopwatch
         ..reset()
         ..start();
@@ -259,6 +284,7 @@ class QuizSessionController extends ChangeNotifier {
       mode: AttemptMode.quiz,
     );
     _attemptId = attempt.id;
+    _completedAttemptId = null;
 
     _allQuestions = _buildShuffledSessionQuestions();
     _resultsByQuestionId.clear();
@@ -432,12 +458,17 @@ class QuizSessionController extends ChangeNotifier {
       computed.correctPercent,
       _random,
     );
-    _scene = QuizScene.results;
-    _notify();
 
     final attemptId = _attemptId;
     if (attemptId != null) {
+      _completedAttemptId = attemptId;
       _attemptId = null;
+    }
+
+    _scene = QuizScene.results;
+    _notify();
+
+    if (attemptId != null) {
       await _attemptRepository.completeAttempt(attemptId);
     }
   }

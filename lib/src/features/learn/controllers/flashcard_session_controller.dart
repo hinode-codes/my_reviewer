@@ -95,6 +95,31 @@ class FlashcardSessionController extends ChangeNotifier {
     return _scheduler.previewIntervals(srs);
   }
 
+  List<QuizQuestion> _resolveRemainingForSession(
+    AttemptSession session,
+    DateTime now,
+  ) {
+    final answeredIds = session.answeredQuestionIds;
+    final savedIds = session.attempt.questionIds;
+
+    // Keep _nextDueAt fresh in case remaining is empty and the UI shows caught-up.
+    final dueNow = _selectDueQuestions(now);
+
+    if (savedIds.isEmpty) {
+      // Fallback for legacy attempts without a persisted queue.
+      return [
+        for (final q in dueNow)
+          if (!answeredIds.contains(q.id)) q,
+      ];
+    }
+
+    final byId = {for (final q in _allDeckQuestions) q.id: q};
+    return [
+      for (final id in savedIds)
+        if (!answeredIds.contains(id)) ?byId[id],
+    ];
+  }
+
   Future<void> initialize() async {
     _isLoading = true;
     _reviewSequence++;
@@ -125,13 +150,23 @@ class FlashcardSessionController extends ChangeNotifier {
     }
 
     if (resumableSession != null) {
+      final remaining = _resolveRemainingForSession(
+        resumableSession,
+        DateTime.now(),
+      );
+
+      // Guard against stale attempts where every card was already answered
+      // (e.g., app closed between recordAnswer and completeAttempt). Remove this
+      // block if you prefer showing the completion screen instead.
+      if (remaining.isEmpty) {
+        await _attemptRepository.completeAttempt(resumableSession.attempt.id);
+        await _startFreshAttempt(includeNonDue: false);
+        return;
+      }
+
       _pendingResumeSession = resumableSession;
-      final answeredIds = {
-        for (final a in resumableSession.answers) ?a.questionId,
-      };
-      final dueNow = _selectDueQuestions(DateTime.now());
-      final combinedIds = {...answeredIds, for (final q in dueNow) q.id};
-      _totalSessionQuestions = combinedIds.length;
+      _totalSessionQuestions =
+          resumableSession.answeredQuestionIds.length + remaining.length;
       _isLoading = false;
       notifyListeners();
       return;
@@ -174,15 +209,10 @@ class FlashcardSessionController extends ChangeNotifier {
     _retriedQuestionIds.clear();
     notifyListeners();
 
-    final answeredIds = {for (final a in session.answers) ?a.questionId};
-    final dueNow = _selectDueQuestions(DateTime.now());
-    final remaining = [
-      for (final q in dueNow)
-        if (!answeredIds.contains(q.id)) q,
-    ];
-
+    final remaining = _resolveRemainingForSession(session, DateTime.now());
     _activeAttempt = session.attempt;
-    _totalSessionQuestions = answeredIds.length + remaining.length;
+    _totalSessionQuestions =
+        session.answeredQuestionIds.length + remaining.length;
     _remainingQuestions = remaining;
     _isFlipped = false;
     _cardShownAt = _remainingQuestions.isNotEmpty ? DateTime.now() : null;
@@ -282,6 +312,7 @@ class FlashcardSessionController extends ChangeNotifier {
     _activeAttempt = await _attemptRepository.startAttempt(
       deckId: deckId,
       mode: AttemptMode.flashcards,
+      questionIds: [for (final q in queue) q.id],
     );
     _totalSessionQuestions = queue.length;
     _remainingQuestions = queue;

@@ -12,17 +12,29 @@ class DeckRenameSection extends StatefulWidget {
 
 class _DeckRenameSectionState extends State<DeckRenameSection> {
   late final TextEditingController _textController;
+  DeckEditController? _deckEditController;
 
   @override
   void initState() {
     super.initState();
-    _textController = TextEditingController(
-      text: context.read<DeckEditController>().draftName,
+    final controller = context.read<DeckEditController>();
+    _deckEditController = controller;
+    _textController = TextEditingController(text: controller.draftName);
+    controller.addListener(_syncFromController);
+  }
+
+  void _syncFromController() {
+    final draftName = _deckEditController?.draftName;
+    if (draftName == null || _textController.text == draftName) return;
+    _textController.value = TextEditingValue(
+      text: draftName,
+      selection: TextSelection.collapsed(offset: draftName.length),
     );
   }
 
   @override
   void dispose() {
+    _deckEditController?.removeListener(_syncFromController);
     _textController.dispose();
     super.dispose();
   }

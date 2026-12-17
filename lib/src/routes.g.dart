@@ -35,7 +35,8 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
                   factory: $DocsGroupEditRouteData._fromState,
                 ),
                 ShellRouteData.$route(
-                  navigatorKey: PageViewerShellRouteData.$navigatorKey,
+                  parentNavigatorKey:
+                      PageViewerShellRouteData.$parentNavigatorKey,
                   factory: $PageViewerShellRouteDataExtension._fromState,
                   routes: [
                     GoRouteData.$route(
@@ -68,6 +69,20 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
               path: 'stats',
               hasOverriddenOnExit: false,
               factory: $LearnStatsRouteData._fromState,
+              routes: [
+                GoRouteData.$route(
+                  path: 'decks/:deckId',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnDeckStatsRouteData._fromState,
+                  routes: [
+                    GoRouteData.$route(
+                      path: 'attempts/:attemptId',
+                      hasOverriddenOnExit: false,
+                      factory: $LearnAttemptStatsRouteData._fromState,
+                    ),
+                  ],
+                ),
+              ],
             ),
             GoRouteData.$route(
               path: 'questions',
@@ -77,11 +92,15 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
                 GoRouteData.$route(
                   path: 'new',
                   hasOverriddenOnExit: false,
+                  parentNavigatorKey:
+                      LearnQuestionCreateRouteData.$parentNavigatorKey,
                   factory: $LearnQuestionCreateRouteData._fromState,
                 ),
                 GoRouteData.$route(
                   path: ':questionId/edit',
                   hasOverriddenOnExit: false,
+                  parentNavigatorKey:
+                      LearnQuestionEditRouteData.$parentNavigatorKey,
                   factory: $LearnQuestionEditRouteData._fromState,
                 ),
               ],
@@ -94,17 +113,73 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
                 GoRouteData.$route(
                   path: 'edit',
                   hasOverriddenOnExit: false,
+                  parentNavigatorKey:
+                      LearnDeckEditRouteData.$parentNavigatorKey,
                   factory: $LearnDeckEditRouteData._fromState,
                 ),
                 GoRouteData.$route(
                   path: 'quiz',
                   hasOverriddenOnExit: false,
+                  parentNavigatorKey:
+                      LearnDeckQuizRouteData.$parentNavigatorKey,
                   factory: $LearnDeckQuizRouteData._fromState,
+                  routes: [
+                    GoRouteData.$route(
+                      path: 'attempts/:attemptId',
+                      hasOverriddenOnExit: false,
+                      parentNavigatorKey: LearnDeckQuizAttemptStatsRouteData
+                          .$parentNavigatorKey,
+                      factory: $LearnDeckQuizAttemptStatsRouteData._fromState,
+                    ),
+                  ],
                 ),
                 GoRouteData.$route(
                   path: 'flashcards',
                   hasOverriddenOnExit: false,
+                  parentNavigatorKey:
+                      LearnDeckFlashcardsRouteData.$parentNavigatorKey,
                   factory: $LearnDeckFlashcardsRouteData._fromState,
+                ),
+              ],
+            ),
+            ShellRouteData.$route(
+              parentNavigatorKey: LearnCreateShellRouteData.$parentNavigatorKey,
+              factory: $LearnCreateShellRouteDataExtension._fromState,
+              routes: [
+                GoRouteData.$route(
+                  path: 'create/:target/name',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnCreateNameRouteData._fromState,
+                ),
+                GoRouteData.$route(
+                  path: 'create/:target',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnCreateMethodsRouteData._fromState,
+                ),
+                GoRouteData.$route(
+                  path: 'create/:target/documents',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnCreateDocumentsRouteData._fromState,
+                ),
+                GoRouteData.$route(
+                  path: 'create/:target/notes',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnCreateNotesRouteData._fromState,
+                ),
+                GoRouteData.$route(
+                  path: 'create/:target/generate',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnCreateGenerateOptionsRouteData._fromState,
+                ),
+                GoRouteData.$route(
+                  path: 'create/:target/import',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnCreateImportRouteData._fromState,
+                ),
+                GoRouteData.$route(
+                  path: 'create/:target/existing',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnCreateExistingRouteData._fromState,
                 ),
               ],
             ),
@@ -348,6 +423,59 @@ mixin $LearnStatsRouteData on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $LearnDeckStatsRouteData on GoRouteData {
+  static LearnDeckStatsRouteData _fromState(GoRouterState state) =>
+      LearnDeckStatsRouteData(deckId: state.pathParameters['deckId']!);
+
+  LearnDeckStatsRouteData get _self => this as LearnDeckStatsRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/stats/decks/${Uri.encodeComponent(_self.deckId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnAttemptStatsRouteData on GoRouteData {
+  static LearnAttemptStatsRouteData _fromState(GoRouterState state) =>
+      LearnAttemptStatsRouteData(
+        deckId: state.pathParameters['deckId']!,
+        attemptId: state.pathParameters['attemptId']!,
+      );
+
+  LearnAttemptStatsRouteData get _self => this as LearnAttemptStatsRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/stats/decks/${Uri.encodeComponent(_self.deckId)}/attempts/${Uri.encodeComponent(_self.attemptId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 mixin $LearnQuestionsRouteData on GoRouteData {
   static LearnQuestionsRouteData _fromState(GoRouterState state) =>
       const LearnQuestionsRouteData();
@@ -497,6 +625,35 @@ mixin $LearnDeckQuizRouteData on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $LearnDeckQuizAttemptStatsRouteData on GoRouteData {
+  static LearnDeckQuizAttemptStatsRouteData _fromState(GoRouterState state) =>
+      LearnDeckQuizAttemptStatsRouteData(
+        deckId: state.pathParameters['deckId']!,
+        attemptId: state.pathParameters['attemptId']!,
+      );
+
+  LearnDeckQuizAttemptStatsRouteData get _self =>
+      this as LearnDeckQuizAttemptStatsRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/decks/${Uri.encodeComponent(_self.deckId)}/quiz/attempts/${Uri.encodeComponent(_self.attemptId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 mixin $LearnDeckFlashcardsRouteData on GoRouteData {
   static LearnDeckFlashcardsRouteData _fromState(GoRouterState state) =>
       LearnDeckFlashcardsRouteData(deckId: state.pathParameters['deckId']!);
@@ -507,6 +664,194 @@ mixin $LearnDeckFlashcardsRouteData on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/learn/decks/${Uri.encodeComponent(_self.deckId)}/flashcards',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+extension $LearnCreateShellRouteDataExtension on LearnCreateShellRouteData {
+  static LearnCreateShellRouteData _fromState(GoRouterState state) =>
+      const LearnCreateShellRouteData();
+}
+
+mixin $LearnCreateNameRouteData on GoRouteData {
+  static LearnCreateNameRouteData _fromState(GoRouterState state) =>
+      LearnCreateNameRouteData(target: state.pathParameters['target']!);
+
+  LearnCreateNameRouteData get _self => this as LearnCreateNameRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/create/${Uri.encodeComponent(_self.target)}/name',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnCreateMethodsRouteData on GoRouteData {
+  static LearnCreateMethodsRouteData _fromState(GoRouterState state) =>
+      LearnCreateMethodsRouteData(target: state.pathParameters['target']!);
+
+  LearnCreateMethodsRouteData get _self => this as LearnCreateMethodsRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/create/${Uri.encodeComponent(_self.target)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnCreateDocumentsRouteData on GoRouteData {
+  static LearnCreateDocumentsRouteData _fromState(GoRouterState state) =>
+      LearnCreateDocumentsRouteData(target: state.pathParameters['target']!);
+
+  LearnCreateDocumentsRouteData get _self =>
+      this as LearnCreateDocumentsRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/create/${Uri.encodeComponent(_self.target)}/documents',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnCreateNotesRouteData on GoRouteData {
+  static LearnCreateNotesRouteData _fromState(GoRouterState state) =>
+      LearnCreateNotesRouteData(target: state.pathParameters['target']!);
+
+  LearnCreateNotesRouteData get _self => this as LearnCreateNotesRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/create/${Uri.encodeComponent(_self.target)}/notes',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnCreateGenerateOptionsRouteData on GoRouteData {
+  static LearnCreateGenerateOptionsRouteData _fromState(GoRouterState state) =>
+      LearnCreateGenerateOptionsRouteData(
+        target: state.pathParameters['target']!,
+        $extra: state.extra as QuizGenerationSource?,
+      );
+
+  LearnCreateGenerateOptionsRouteData get _self =>
+      this as LearnCreateGenerateOptionsRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/create/${Uri.encodeComponent(_self.target)}/generate',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
+}
+
+mixin $LearnCreateImportRouteData on GoRouteData {
+  static LearnCreateImportRouteData _fromState(GoRouterState state) =>
+      LearnCreateImportRouteData(target: state.pathParameters['target']!);
+
+  LearnCreateImportRouteData get _self => this as LearnCreateImportRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/create/${Uri.encodeComponent(_self.target)}/import',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnCreateExistingRouteData on GoRouteData {
+  static LearnCreateExistingRouteData _fromState(GoRouterState state) =>
+      LearnCreateExistingRouteData(target: state.pathParameters['target']!);
+
+  LearnCreateExistingRouteData get _self =>
+      this as LearnCreateExistingRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/create/${Uri.encodeComponent(_self.target)}/existing',
   );
 
   @override

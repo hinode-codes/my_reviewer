@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_stats_controller.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_stats_models.dart';
@@ -13,6 +15,7 @@ class QuizStatsScreen extends StatelessWidget {
 
   final ValueChanged<String> onSelectDeck;
 
+  static const double _maxContentWidth = 720;
   static const Color _correctGreen = Color(0xFF16A34A);
   static const Color _wrongRed = Color(0xFFDC2626);
 
@@ -42,6 +45,8 @@ class QuizStatsScreen extends StatelessWidget {
       attemptCount: stats.totalAttempts,
       stdDevPercent: stats.stdDevAccuracy,
     );
+    final hasHighlights =
+        stats.strongestCategory != null || stats.weakestCategory != null;
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.title)),
@@ -87,148 +92,189 @@ class QuizStatsScreen extends StatelessWidget {
                 ),
               ),
             )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(AppPadding.all),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _OverviewCardGrid(
-                        cards: [
-                          SessionStatCard(
-                            watermarkIcon: Icon(
-                              Icons.insights_rounded,
-                              size: 64,
-                              color: colorScheme.primary,
-                            ),
-                            label: strings.overview.avgScore,
-                            value: '${stats.averageAccuracy}%',
-                          ),
-                          SessionStatCard(
-                            watermarkIcon: Icon(
-                              Icons.task_alt_rounded,
-                              size: 64,
-                              color: colorScheme.secondary,
-                            ),
-                            label: strings.overview.quizzesTaken,
-                            value: '${stats.totalAttempts}',
-                          ),
-                          SessionStatCard(
-                            watermarkIcon: const Icon(
-                              Icons.tune_rounded,
-                              size: 64,
-                              color: _correctGreen,
-                            ),
-                            label: strings.overview.consistency,
-                            value: _consistencyText(consistency),
-                            subtitle:
-                                consistency == ScoreConsistency.notEnoughData
-                                ? strings.overview.notEnoughQuizzes
-                                : strings.overview.swingSubtitle(
-                                    swing: stats.stdDevAccuracy,
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final horizontalPadding = math.max(
+                  AppPadding.all,
+                  (constraints.maxWidth - _maxContentWidth) / 2,
+                );
+
+                return CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPadding,
+                        vertical: AppPadding.all,
+                      ),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _OverviewCardGrid(
+                                  cards: [
+                                    SessionStatCard(
+                                      watermarkIcon: Icon(
+                                        Icons.insights_rounded,
+                                        size: 72,
+                                        color: colorScheme.primary,
+                                      ),
+                                      label: strings.overview.avgScore,
+                                      value: '${stats.averageAccuracy}%',
+                                    ),
+                                    SessionStatCard(
+                                      watermarkIcon: Icon(
+                                        Icons.task_alt_rounded,
+                                        size: 72,
+                                        color: colorScheme.secondary,
+                                      ),
+                                      label: strings.overview.quizzesTaken,
+                                      value: '${stats.totalAttempts}',
+                                    ),
+                                    SessionStatCard(
+                                      watermarkIcon: const Icon(
+                                        Icons.tune_rounded,
+                                        size: 72,
+                                        color: _correctGreen,
+                                      ),
+                                      label: strings.overview.consistency,
+                                      value: _consistencyText(consistency),
+                                      subtitle:
+                                          consistency ==
+                                              ScoreConsistency.notEnoughData
+                                          ? strings.overview.notEnoughQuizzes
+                                          : strings.overview.swingSubtitle(
+                                              swing: stats.stdDevAccuracy,
+                                            ),
+                                    ),
+                                    SessionStatCard(
+                                      watermarkIcon: Icon(
+                                        Icons.timer_rounded,
+                                        size: 72,
+                                        color: colorScheme.tertiary,
+                                      ),
+                                      label: strings.overview.studyTime,
+                                      value:
+                                          QuizMathStats.formatDurationCompact(
+                                            stats.totalTimeMs,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                QuizAccuracyTrendChart(
+                                  scores: [
+                                    for (final a
+                                        in stats.recentAttemptsChronological)
+                                      a.accuracyPercent,
+                                  ],
+                                  averagePercent: stats.averageAccuracy,
+                                  trendDelta: stats.recentTrendDelta,
+                                ),
+                                if (hasHighlights) ...[
+                                  const SizedBox(height: AppSpacing.md),
+                                  IntrinsicHeight(
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        if (stats.strongestCategory != null)
+                                          Expanded(
+                                            child: _CategoryHighlightCard(
+                                              title: strings
+                                                  .categories
+                                                  .strongestLabel,
+                                              categoryName:
+                                                  stats
+                                                      .strongestCategory!
+                                                      .categoryName ??
+                                                  strings
+                                                      .categories
+                                                      .uncategorized,
+                                              accuracy:
+                                                  ((stats
+                                                                  .strongestCategory!
+                                                                  .correct /
+                                                              stats
+                                                                  .strongestCategory!
+                                                                  .answered) *
+                                                          100)
+                                                      .round(),
+                                              accentColor: _correctGreen,
+                                            ),
+                                          ),
+                                        if (stats.strongestCategory != null &&
+                                            stats.weakestCategory != null)
+                                          const SizedBox(width: AppSpacing.sm),
+                                        if (stats.weakestCategory != null)
+                                          Expanded(
+                                            child: _CategoryHighlightCard(
+                                              title: strings
+                                                  .categories
+                                                  .weakestLabel,
+                                              categoryName:
+                                                  stats
+                                                      .weakestCategory!
+                                                      .categoryName ??
+                                                  strings
+                                                      .categories
+                                                      .uncategorized,
+                                              accuracy:
+                                                  ((stats
+                                                                  .weakestCategory!
+                                                                  .correct /
+                                                              stats
+                                                                  .weakestCategory!
+                                                                  .answered) *
+                                                          100)
+                                                      .round(),
+                                              accentColor: _wrongRed,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
-                          ),
-                          SessionStatCard(
-                            watermarkIcon: Icon(
-                              Icons.timer_rounded,
-                              size: 64,
-                              color: colorScheme.tertiary,
-                            ),
-                            label: strings.overview.studyTime,
-                            value: QuizMathStats.formatDurationCompact(
-                              stats.totalTimeMs,
+                                ],
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      QuizAccuracyTrendChart(
-                        scores: [
-                          for (final a in stats.recentAttemptsChronological)
-                            a.accuracyPercent,
-                        ],
-                        averagePercent: stats.averageAccuracy,
-                        trendDelta: stats.recentTrendDelta,
-                      ),
-                      if (stats.strongestCategory != null ||
-                          stats.weakestCategory != null) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (stats.strongestCategory != null)
-                                Expanded(
-                                  child: _CategoryHighlightCard(
-                                    title: strings.categories.strongestLabel,
-                                    categoryName:
-                                        stats.strongestCategory!.categoryName ??
-                                        strings.categories.uncategorized,
-                                    accuracy:
-                                        ((stats.strongestCategory!.correct /
-                                                    stats
-                                                        .strongestCategory!
-                                                        .answered) *
-                                                100)
-                                            .round(),
-                                    accentColor: _correctGreen,
+                          if (stats.deckSummaries.isNotEmpty) ...[
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  top: AppSpacing.lg,
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: Text(
+                                  strings.decks.sectionTitle,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                              if (stats.strongestCategory != null &&
-                                  stats.weakestCategory != null)
-                                const SizedBox(width: AppSpacing.sm),
-                              if (stats.weakestCategory != null)
-                                Expanded(
-                                  child: _CategoryHighlightCard(
-                                    title: strings.categories.weakestLabel,
-                                    categoryName:
-                                        stats.weakestCategory!.categoryName ??
-                                        strings.categories.uncategorized,
-                                    accuracy:
-                                        ((stats.weakestCategory!.correct /
-                                                    stats
-                                                        .weakestCategory!
-                                                        .answered) *
-                                                100)
-                                            .round(),
-                                    accentColor: _wrongRed,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (stats.deckSummaries.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          strings.decks.sectionTitle,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        for (
-                          var i = 0;
-                          i < stats.deckSummaries.length;
-                          i++
-                        ) ...[
-                          if (i > 0) const SizedBox(height: AppSpacing.sm),
-                          DeckStatsSummaryTile(
-                            summary: stats.deckSummaries[i],
-                            onTap: stats.deckSummaries[i].canOpenDetails
-                                ? () => onSelectDeck(
-                                    stats.deckSummaries[i].deckId!,
-                                  )
-                                : null,
-                          ),
+                              ),
+                            ),
+                            SliverList.separated(
+                              itemCount: stats.deckSummaries.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: AppSpacing.sm),
+                              itemBuilder: (context, index) {
+                                final summary = stats.deckSummaries[index];
+                                return DeckStatsSummaryTile(
+                                  summary: summary,
+                                  onTap: summary.canOpenDetails
+                                      ? () => onSelectDeck(summary.deckId!)
+                                      : null,
+                                );
+                              },
+                            ),
+                          ],
                         ],
-                      ],
-                    ],
-                  ),
-                ),
-              ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
     );
   }

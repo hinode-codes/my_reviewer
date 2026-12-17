@@ -10,8 +10,15 @@ import 'package:my_reviewer/src/shared/models/dialogs/confirmation.dart';
 import 'package:my_reviewer/src/shared/ui/dialogs/confirmation_dialog.dart';
 import 'package:provider/provider.dart';
 
-class DeckEditScreen extends StatelessWidget {
+class DeckEditScreen extends StatefulWidget {
   const DeckEditScreen({super.key});
+
+  @override
+  State<DeckEditScreen> createState() => _DeckEditScreenState();
+}
+
+class _DeckEditScreenState extends State<DeckEditScreen> {
+  bool _isConfirmingLeave = false;
 
   @override
   Widget build(BuildContext context) {
@@ -25,24 +32,35 @@ class DeckEditScreen extends StatelessWidget {
       (c) => c.canLeave,
     );
     final canSave = context.select<DeckEditController, bool>((c) => c.canSave);
+    final canUndo = context.select<DeckEditController, bool>((c) => c.canUndo);
+    final canRedo = context.select<DeckEditController, bool>((c) => c.canRedo);
+    final controller = context.read<DeckEditController>();
 
     return PopScope(
       canPop: canLeave,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          _showMinimumRequiredSnackBar(context);
+          unawaited(_handleLeaveAttempt());
         }
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(t.learn.deckEdit.title),
           actions: [
+            IconButton(
+              tooltip: t.common.actions.undo,
+              icon: const Icon(Icons.undo_rounded),
+              onPressed: canUndo ? controller.undo : null,
+            ),
+            IconButton(
+              tooltip: t.common.actions.redo,
+              icon: const Icon(Icons.redo_rounded),
+              onPressed: canRedo ? controller.redo : null,
+            ),
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: FilledButton(
-                onPressed: canSave
-                    ? () => unawaited(_handleSave(context))
-                    : null,
+                onPressed: canSave ? () => unawaited(_handleSave()) : null,
                 child: isSaving
                     ? const SizedBox(
                         width: 16,
@@ -51,8 +69,8 @@ class DeckEditScreen extends StatelessWidget {
                       )
                     : Row(
                         children: [
-                          Icon(Icons.save_outlined),
-                          SizedBox(width: 8),
+                          const Icon(Icons.save_outlined),
+                          const SizedBox(width: 8),
                           Text(t.common.actions.save),
                         ],
                       ),
@@ -82,7 +100,7 @@ class DeckEditScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _handleSave(BuildContext context) async {
+  Future<void> _handleSave() async {
     final controller = context.read<DeckEditController>();
     if (!controller.canSave) return;
 
@@ -96,27 +114,38 @@ class DeckEditScreen extends StatelessWidget {
       cancelLabel: t.common.actions.cancel,
     );
 
-    if (choice != ConfirmChoice.confirm || !context.mounted) {
+    if (choice != ConfirmChoice.confirm || !mounted) {
       return;
     }
 
     final saved = await controller.save();
-    if (saved && context.mounted) {
+    if (saved && mounted) {
       Navigator.of(context).pop(true);
     }
   }
 
-  void _showMinimumRequiredSnackBar(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            t.learn.deckEdit.validation.minimumRequired(
-              n: DeckEditController.minQuestionsRequired,
-            ),
-          ),
-        ),
+  Future<void> _handleLeaveAttempt() async {
+    final controller = context.read<DeckEditController>();
+    if (_isConfirmingLeave || controller.isSaving) return;
+
+    _isConfirmingLeave = true;
+    try {
+      final choice = await ConfirmationDialog.show(
+        context,
+        title: t.learn.deckEdit.leaveDialog.title,
+        message: t.learn.deckEdit.leaveDialog.message,
+        confirmLabel: t.learn.deckEdit.leaveDialog.confirm,
+        cancelLabel: t.common.actions.cancel,
+        tone: ConfirmTone.destructive,
       );
+
+      if (choice != ConfirmChoice.confirm || !mounted) {
+        return;
+      }
+
+      Navigator.of(context).pop(false);
+    } finally {
+      _isConfirmingLeave = false;
+    }
   }
 }

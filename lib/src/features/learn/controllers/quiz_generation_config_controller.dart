@@ -10,11 +10,12 @@ import 'package:my_reviewer/src/features/learn/repositories/i_quiz_job_queue.dar
 import 'package:my_reviewer/src/features/learn/services/quiz_source_inspector.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 
-/// State of the "generate questions" sheet, and the act of queueing the job.
+/// State of the "generate questions" options screen, and the act of queueing the job.
 class QuizGenerationConfigController extends ChangeNotifier {
   QuizGenerationConfigController({
     required this.source,
     required this.questionCount,
+    required this.deckName,
   }) : _queue = getIt(),
        _inspector = getIt() {
     if (source.usesPages) {
@@ -24,13 +25,16 @@ class QuizGenerationConfigController extends ChangeNotifier {
 
   final QuizGenerationSource source;
 
-  /// From Settings. Fixed for this sheet: changing it is a Settings action.
+  /// From Settings. Fixed for this screen: changing it is a Settings action.
   final int questionCount;
+
+  /// The universal deck name chosen on the first screen of the create flow.
+  /// Ignored when appending to an existing deck.
+  final String deckName;
 
   final IQuizJobQueue _queue;
   final QuizSourceInspector _inspector;
 
-  final deckNameController = TextEditingController();
   final instructionsController = TextEditingController();
 
   // Replaced, never mutated, so a widget selecting it rebuilds on change.
@@ -49,8 +53,8 @@ class QuizGenerationConfigController extends ChangeNotifier {
 
   bool _disposed = false;
 
-  /// A new deck gets a name here; appending to an existing one does not.
-  bool get asksForDeckName => source.targetDeckId == null;
+  /// A new deck takes the universal name; appending to an existing one has none.
+  bool get namesNewDeck => source.targetDeckId == null;
 
   bool get canSubmit => _kinds.isNotEmpty && _buildPayload().hasAnySource;
 
@@ -111,7 +115,7 @@ class QuizGenerationConfigController extends ChangeNotifier {
       _summary = summary;
       notifyListeners();
     } catch (error) {
-      // The summary is advice only; the sheet works without it.
+      // The summary is advice only; the screen works without it.
       logger.error('Could not inspect quiz source: $error');
     }
   }
@@ -127,7 +131,7 @@ class QuizGenerationConfigController extends ChangeNotifier {
         if (_kinds.contains(kind)) kind,
     ],
     difficulty: _difficulty,
-    deckName: asksForDeckName ? _trimmedOrNull(deckNameController.text) : null,
+    deckName: namesNewDeck ? _trimmedOrNull(deckName) : null,
     targetDeckId: source.targetDeckId,
     customInstructions: _trimmedOrNull(instructionsController.text),
   );
@@ -140,7 +144,6 @@ class QuizGenerationConfigController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    deckNameController.dispose();
     instructionsController.dispose();
     super.dispose();
   }

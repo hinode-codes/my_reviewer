@@ -2,14 +2,21 @@
 import 'dart:async';
 
 import 'package:get_it/get_it.dart';
+import 'package:my_reviewer/src/features/learn/controllers/attempt_stats_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_edit_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/flashcard_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_creation_session_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_document_source_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_existing_questions_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_json_import_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_notes_source_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_stats_controller.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/deck_stats_controller.dart';
 import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/i_quiz_job_queue.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
@@ -179,6 +186,30 @@ Future<void> setupLocator() async {
     );
   });
 
+  // --- Quiz create flow (factories, disposed with their route) ---
+  // `String?` is the deck being appended to; null means a brand-new deck.
+  // QuizGenerationConfigController is built in the route instead: it needs a
+  // runtime source, question count and deck name, and resolves its queue and
+  // inspector from getIt itself.
+  getIt.registerFactoryParam<QuizCreationSessionController, String?, void>(
+    (targetDeckId, _) =>
+        QuizCreationSessionController(targetDeckId: targetDeckId),
+  );
+  getIt.registerFactoryParam<QuizDocumentSourceController, String?, void>(
+    (targetDeckId, _) =>
+        QuizDocumentSourceController(targetDeckId: targetDeckId),
+  );
+  getIt.registerFactoryParam<QuizNotesSourceController, String?, void>(
+    (targetDeckId, _) => QuizNotesSourceController(targetDeckId: targetDeckId),
+  );
+  getIt.registerFactoryParam<QuizJsonImportController, String?, void>(
+    (targetDeckId, _) => QuizJsonImportController(targetDeckId: targetDeckId),
+  );
+  getIt.registerFactoryParam<QuizExistingQuestionsController, String?, void>(
+    (targetDeckId, _) =>
+        QuizExistingQuestionsController(targetDeckId: targetDeckId),
+  );
+
   getIt.registerLazySingleton<ContentArchiveExportService>(
     () => ContentArchiveExportService(),
   );
@@ -225,6 +256,18 @@ Future<void> setupLocator() async {
       deckRepository: getIt<DeckRepository>(),
     ),
   );
-
+  getIt.registerFactoryParam<DeckStatsController, String, void>(
+    (deckId, _) => DeckStatsController(
+      deckId: deckId,
+      activityRepository: getIt<QuizActivityRepository>(),
+      deckRepository: getIt<DeckRepository>(),
+    ),
+  );
+  getIt.registerFactoryParam<AttemptStatsController, String, void>(
+    (attemptId, _) => AttemptStatsController(
+      attemptId: attemptId,
+      activityRepository: getIt<QuizActivityRepository>(),
+    ),
+  );
   await getIt.allReady();
 }

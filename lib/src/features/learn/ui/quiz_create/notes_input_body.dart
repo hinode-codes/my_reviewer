@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/features/learn/controllers/quiz_source_picker_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_notes_source_controller.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +9,7 @@ class NotesInputBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.read<QuizSourcePickerController>();
+    final controller = context.read<QuizNotesSourceController>();
     final strings = t.learn.sourcePicker.notesInput;
 
     return SingleChildScrollView(

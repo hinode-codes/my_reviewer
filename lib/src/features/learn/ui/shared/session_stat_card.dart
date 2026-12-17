@@ -36,8 +36,8 @@ class SessionStatCard extends StatelessWidget {
         alignment: Alignment.centerLeft,
         children: [
           Positioned(
-            right: -AppSpacing.md,
-            bottom: -AppSpacing.lg,
+            right: -12,
+            bottom: -16,
             child: IgnorePointer(
               child: Opacity(opacity: 0.14, child: watermarkIcon),
             ),

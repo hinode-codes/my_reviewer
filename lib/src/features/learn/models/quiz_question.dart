@@ -1,6 +1,7 @@
 // lib/src/features/learn/models/quiz_question.dart
 import 'package:flutter/foundation.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
+import 'package:my_reviewer/src/features/learn/models/question_constraints.dart';
 import 'package:my_reviewer/src/features/learn/models/question_dedupe_key.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 
@@ -139,25 +140,27 @@ class QuestionDraft {
     final correctCount = options
         .where((o) => o.role == OptionRole.correct)
         .length;
-    if (correctCount != 1) {
+    if (correctCount != QuestionConstraints.correctOptionCount) {
       throw ArgumentError.value(
         options,
         'options',
-        'A question requires exactly one correct option (got $correctCount)',
+        'A question requires exactly ${QuestionConstraints.correctOptionCount} correct option (got $correctCount)',
       );
     }
-    if (kind == QuestionKind.trueFalse && options.length != 2) {
+    if (kind == QuestionKind.trueFalse &&
+        options.length != QuestionConstraints.trueFalseOptionCount) {
       throw ArgumentError.value(
         options,
         'options',
-        'True/false questions require exactly 2 options (got ${options.length})',
+        'True/false questions require exactly ${QuestionConstraints.trueFalseOptionCount} options (got ${options.length})',
       );
     }
-    if (kind == QuestionKind.multipleChoice && options.length < 2) {
+    if (kind == QuestionKind.multipleChoice &&
+        options.length < QuestionConstraints.minMultipleChoiceOptionCount) {
       throw ArgumentError.value(
         options,
         'options',
-        'Multiple-choice questions require at least 2 options',
+        'Multiple-choice questions require at least ${QuestionConstraints.minMultipleChoiceOptionCount} options',
       );
     }
     if (options.any((o) => o.label.trim().isEmpty)) {

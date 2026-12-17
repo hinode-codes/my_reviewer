@@ -2,14 +2,17 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
+import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_commander.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/foreground_task_type.dart';
 import 'package:my_reviewer/src/shared/services/sound/i_sound_service.dart';
 import 'package:my_reviewer/src/shared/utils/log.dart';
+import 'package:provider/provider.dart';
 
 Future<void> main() async {
   await setupLocator();
@@ -63,24 +66,38 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: t.common.title,
-      locale: TranslationProvider.of(context).flutterLocale,
-      supportedLocales: AppLocaleUtils.supportedLocales,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.green,
-        navigationBarTheme: NavigationBarThemeData(
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-          height: 64,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<SettingsController>(
+          create: (_) {
+            final settings = getIt<SettingsController>();
+            unawaited(settings.initialize());
+            return settings;
+          },
         ),
+        ChangeNotifierProvider<FullScreenController>(
+          create: (_) => FullScreenController(),
+        ),
+      ],
+      child: MaterialApp.router(
+        title: t.common.title,
+        locale: TranslationProvider.of(context).flutterLocale,
+        supportedLocales: AppLocaleUtils.supportedLocales,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorSchemeSeed: Colors.green,
+          navigationBarTheme: NavigationBarThemeData(
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+            height: 64,
+          ),
+        ),
+        routerConfig: _router,
+        builder: (context, child) {
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(child: child!);
+        },
       ),
-      routerConfig: _router,
-      builder: (context, child) {
-        // ignore: deprecated_member_use
-        return MaterialUiCompatibilityBridge(child: child!);
-      },
     );
   }
 }

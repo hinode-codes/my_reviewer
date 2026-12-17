@@ -1,4 +1,6 @@
 // lib/src/features/learn/repositories/quiz_attempt_repository.dart
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/learn/db/dao/quiz_attempt_dao.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_db_constants.dart';
@@ -24,12 +26,14 @@ class QuizAttemptRepository {
   Future<QuizAttempt> startAttempt({
     required String deckId,
     required AttemptMode mode,
+    List<String> questionIds = const [],
     DateTime? startedAt,
     int? utcOffsetMinutes,
   }) async {
     final id = generateId();
     final start = startedAt ?? DateTime.now();
     final offset = utcOffsetMinutes ?? QuizDay.utcOffsetMinutes;
+    final frozenQuestionIds = List<String>.unmodifiable(questionIds);
 
     await _attemptDao.insertAttempt(
       AttemptsDbModelCompanion.insert(
@@ -38,6 +42,7 @@ class QuizAttemptRepository {
         mode: mode,
         startedAt: start,
         utcOffsetMinutes: offset,
+        questionIdsJson: Value(jsonEncode(frozenQuestionIds)),
       ),
     );
 
@@ -48,7 +53,26 @@ class QuizAttemptRepository {
       status: AttemptStatus.inProgress,
       startedAt: start,
       utcOffsetMinutes: offset,
+      questionIds: frozenQuestionIds,
     );
+  }
+
+  /// Resumes an existing in-progress session with progress for [deckId] +
+  /// [mode] or starts a fresh one.
+  Future<AttemptSession> startOrResumeSession({
+    required String deckId,
+    required AttemptMode mode,
+    List<String> questionIds = const [],
+  }) async {
+    final existing = await getResumableSession(deckId, mode);
+    if (existing != null) return existing;
+
+    final attempt = await startAttempt(
+      deckId: deckId,
+      mode: mode,
+      questionIds: questionIds,
+    );
+    return AttemptSession(attempt: attempt, answers: const []);
   }
 
   /// Loads the latest in-progress session for [deckId] and [mode], if any.
@@ -81,19 +105,6 @@ class QuizAttemptRepository {
     }
 
     return session;
-  }
-
-  /// Resumes an existing in-progress session with progress for [deckId] +
-  /// [mode] or starts a fresh one.
-  Future<AttemptSession> startOrResumeSession({
-    required String deckId,
-    required AttemptMode mode,
-  }) async {
-    final existing = await getResumableSession(deckId, mode);
-    if (existing != null) return existing;
-
-    final attempt = await startAttempt(deckId: deckId, mode: mode);
-    return AttemptSession(attempt: attempt, answers: const []);
   }
 
   /// Records a single question outcome for [attemptId]. Note: skipped outcomes

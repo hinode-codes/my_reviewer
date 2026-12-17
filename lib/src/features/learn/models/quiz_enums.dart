@@ -9,7 +9,7 @@ enum QuestionOrigin { builtIn, generated, userMade, imported, manual }
 
 enum OptionRole { correct, distractor }
 
-enum DeckOrigin { builtIn, generated, userMade, imported }
+enum DeckOrigin { builtIn, generated, userMade, imported, manual }
 
 enum DeckCoverKind { icon, image }
 

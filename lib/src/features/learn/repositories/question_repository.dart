@@ -2,6 +2,7 @@
 import 'package:my_reviewer/src/features/learn/db/dao/question_dao.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
+import 'package:my_reviewer/src/features/learn/models/selectable_existing_question.dart';
 import 'package:my_reviewer/src/features/learn/repositories/learn_row_mappers.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
@@ -16,6 +17,24 @@ class QuestionRepository {
     if (row == null) return null;
     final options = await _questionDao.getOptions([id]);
     return row.toDomain(options);
+  }
+
+  Future<List<SelectableExistingQuestion>> getSelectableQuestions({
+    String? excludeDeckId,
+  }) async {
+    final rows = await _questionDao.getSelectableQuestions(
+      excludeDeckId: excludeDeckId,
+    );
+    return [
+      for (final r in rows)
+        SelectableExistingQuestion(
+          id: r.id,
+          prompt: r.prompt,
+          difficulty: r.difficulty,
+          categoryId: r.categoryId,
+          categoryName: r.categoryName,
+        ),
+    ];
   }
 
   Future<Set<String>> getSourceDocIdsByDeckId(String deckId) =>

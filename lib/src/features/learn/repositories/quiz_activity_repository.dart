@@ -52,6 +52,56 @@ class QuizActivityRepository {
     );
   }
 
+  Stream<AttemptHeader?> watchAttemptHeader(String attemptId) {
+    return _activityDao
+        .watchAttemptHeader(attemptId)
+        .map((row) => row?.toDomain());
+  }
+
+  Stream<List<AttemptAnswerDetail>> watchAttemptAnswerDetails(
+    String attemptId,
+  ) {
+    return _activityDao
+        .watchAttemptAnswerDetails(attemptId)
+        .map((rows) => [for (final row in rows) row.toDomain()]);
+  }
+
+  Future<Map<String, List<AttemptQuestionOption>>> getOptionsByQuestionIds(
+    List<String> questionIds,
+  ) async {
+    final rows = await _activityDao.getOptionsForQuestions(questionIds);
+    final grouped = <String, List<AttemptQuestionOption>>{};
+    for (final row in rows) {
+      final option = row.toDomain();
+      (grouped[option.questionId] ??= []).add(option);
+    }
+    return grouped;
+  }
+
+  Stream<List<CompletedQuizAttemptRecord>> watchCompletedQuizAttemptsForDeck(
+    String deckId,
+  ) {
+    return _activityDao
+        .watchCompletedQuizAttemptsForDeck(deckId)
+        .map((rows) => [for (final row in rows) row.toDomain()]);
+  }
+
+  Stream<List<CategoryOutcomeStats>> watchCategoryOutcomesForDeck(
+    String deckId,
+  ) {
+    return _activityDao
+        .watchCategoryOutcomesForDeck(deckId)
+        .map((rows) => [for (final row in rows) row.toDomain()]);
+  }
+
+  Stream<List<DifficultyOutcomeStats>> watchDifficultyOutcomesForDeck(
+    String deckId,
+  ) {
+    return _activityDao
+        .watchDifficultyOutcomesForDeck(deckId)
+        .map((rows) => [for (final row in rows) row.toDomain()]);
+  }
+
   Stream<List<CompletedQuizAttemptRecord>> watchCompletedQuizAttempts() {
     return _activityDao.watchCompletedQuizAttempts().map(
       (rows) => [for (final row in rows) row.toDomain()],

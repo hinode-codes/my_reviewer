@@ -2,21 +2,41 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/features/learn/controllers/attempt_stats_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_detail_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/deck_edit_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/flashcard_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/learn_main_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_edit_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_creation_session_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_document_source_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_existing_questions_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_generation_config_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_json_import_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_notes_source_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_stats_controller.dart';
+import 'package:my_reviewer/src/features/learn/db/dao/deck_stats_controller.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_create_method.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_create_target.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_generation_source.dart';
+import 'package:my_reviewer/src/features/learn/screens/attempt_stats_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/deck_detail_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/deck_edit_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/deck_stats_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/flashcard_session_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/learn_main_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/question_bank_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/question_edit_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_create_documents_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_create_existing_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_create_generate_options_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_create_import_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_create_methods_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_create_name_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_create_notes_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/quiz_session_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/quiz_stats_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
@@ -38,7 +58,7 @@ import 'package:my_reviewer/src/features/settings/controllers/settings_controlle
 import 'package:my_reviewer/src/features/settings/screens/jobs_screen.dart';
 import 'package:my_reviewer/src/features/settings/screens/settings_screen.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
-import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
+import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
 import 'main_page_screen.dart';
@@ -85,7 +105,19 @@ final pageViewerNavigatorKey = GlobalKey<NavigatorState>(
         TypedGoRoute<LearnRouteData>(
           path: "/learn",
           routes: <TypedRoute<RouteData>>[
-            TypedGoRoute<LearnStatsRouteData>(path: "stats"),
+            TypedGoRoute<LearnStatsRouteData>(
+              path: "stats",
+              routes: <TypedRoute<RouteData>>[
+                TypedGoRoute<LearnDeckStatsRouteData>(
+                  path: "decks/:deckId",
+                  routes: <TypedRoute<RouteData>>[
+                    TypedGoRoute<LearnAttemptStatsRouteData>(
+                      path: "attempts/:attemptId",
+                    ),
+                  ],
+                ),
+              ],
+            ),
             TypedGoRoute<LearnQuestionsRouteData>(
               path: "questions",
               routes: <TypedRoute<RouteData>>[
@@ -99,8 +131,41 @@ final pageViewerNavigatorKey = GlobalKey<NavigatorState>(
               path: "decks/:deckId",
               routes: <TypedRoute<RouteData>>[
                 TypedGoRoute<LearnDeckEditRouteData>(path: "edit"),
-                TypedGoRoute<LearnDeckQuizRouteData>(path: "quiz"),
+                TypedGoRoute<LearnDeckQuizRouteData>(
+                  path: "quiz",
+                  routes: <TypedRoute<RouteData>>[
+                    TypedGoRoute<LearnDeckQuizAttemptStatsRouteData>(
+                      path: "attempts/:attemptId",
+                    ),
+                  ],
+                ),
                 TypedGoRoute<LearnDeckFlashcardsRouteData>(path: "flashcards"),
+              ],
+            ),
+            // Add-deck flow. The shell holds the deck name for all its screens.
+            TypedShellRoute<LearnCreateShellRouteData>(
+              routes: <TypedRoute<RouteData>>[
+                TypedGoRoute<LearnCreateNameRouteData>(
+                  path: "create/:target/name",
+                ),
+                TypedGoRoute<LearnCreateMethodsRouteData>(
+                  path: "create/:target",
+                ),
+                TypedGoRoute<LearnCreateDocumentsRouteData>(
+                  path: "create/:target/documents",
+                ),
+                TypedGoRoute<LearnCreateNotesRouteData>(
+                  path: "create/:target/notes",
+                ),
+                TypedGoRoute<LearnCreateGenerateOptionsRouteData>(
+                  path: "create/:target/generate",
+                ),
+                TypedGoRoute<LearnCreateImportRouteData>(
+                  path: "create/:target/import",
+                ),
+                TypedGoRoute<LearnCreateExistingRouteData>(
+                  path: "create/:target/existing",
+                ),
               ],
             ),
           ],
@@ -128,29 +193,12 @@ class MainShellRouteData extends StatefulShellRouteData {
     GoRouterState state,
     StatefulNavigationShell navigationShell,
   ) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider<SettingsController>(
-          create: (_) {
-            final settings = getIt<SettingsController>();
-
-            unawaited(settings.initialize());
-
-            return settings;
-          },
-        ),
-        ChangeNotifierProvider<FullScreenController>(
-          create: (_) => FullScreenController(),
-        ),
-      ],
-      child: MainPageScreen(navigationShell: navigationShell),
-    );
+    return MainPageScreen(navigationShell: navigationShell);
   }
 }
 
 class DocsShellBranchData extends StatefulShellBranchData {
   const DocsShellBranchData();
-
   static final $observers = <NavigatorObserver>[];
 }
 
@@ -221,7 +269,7 @@ class DocsGroupEditRouteData extends GoRouteData with $DocsGroupEditRouteData {
 class PageViewerShellRouteData extends ShellRouteData {
   const PageViewerShellRouteData();
 
-  static final GlobalKey<NavigatorState> $navigatorKey = pageViewerNavigatorKey;
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) {
@@ -298,7 +346,6 @@ class DocsPageViewerTranscriptionRouteData extends GoRouteData
 
 class LearnShellBranchData extends StatefulShellBranchData {
   const LearnShellBranchData();
-
   static final $observers = <NavigatorObserver>[];
 }
 
@@ -318,6 +365,13 @@ class LearnRouteData extends GoRouteData with $LearnRouteData {
   }
 }
 
+Widget _buildAttemptStats(String attemptId) {
+  return ChangeNotifierProvider<AttemptStatsController>(
+    create: (_) => getIt<AttemptStatsController>(param1: attemptId),
+    child: const AttemptStatsScreen(),
+  );
+}
+
 class LearnStatsRouteData extends GoRouteData with $LearnStatsRouteData {
   const LearnStatsRouteData();
 
@@ -327,11 +381,48 @@ class LearnStatsRouteData extends GoRouteData with $LearnStatsRouteData {
       create: (_) => getIt<QuizStatsController>(),
       child: QuizStatsScreen(
         onSelectDeck: (String deckId) {
-          // Wired to LearnDeckStatsRouteData(deckId: deckId).go(context) in Step 2
+          LearnDeckStatsRouteData(deckId: deckId).push(context);
         },
       ),
     );
   }
+}
+
+class LearnDeckStatsRouteData extends GoRouteData
+    with $LearnDeckStatsRouteData {
+  const LearnDeckStatsRouteData({required this.deckId});
+
+  final String deckId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<DeckStatsController>(
+      create: (_) => getIt<DeckStatsController>(param1: deckId),
+      child: DeckStatsScreen(
+        onSelectAttempt: (String attemptId) {
+          LearnAttemptStatsRouteData(
+            deckId: deckId,
+            attemptId: attemptId,
+          ).push(context);
+        },
+      ),
+    );
+  }
+}
+
+class LearnAttemptStatsRouteData extends GoRouteData
+    with $LearnAttemptStatsRouteData {
+  const LearnAttemptStatsRouteData({
+    required this.deckId,
+    required this.attemptId,
+  });
+
+  final String deckId;
+  final String attemptId;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      _buildAttemptStats(attemptId);
 }
 
 class LearnQuestionsRouteData extends GoRouteData
@@ -355,6 +446,8 @@ class LearnQuestionCreateRouteData extends GoRouteData
     with $LearnQuestionCreateRouteData {
   const LearnQuestionCreateRouteData();
 
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ChangeNotifierProvider<QuestionEditController>(
@@ -373,6 +466,8 @@ class LearnQuestionEditRouteData extends GoRouteData
   const LearnQuestionEditRouteData({required this.questionId});
 
   final String questionId;
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -413,6 +508,8 @@ class LearnDeckEditRouteData extends GoRouteData with $LearnDeckEditRouteData {
 
   final String deckId;
 
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ChangeNotifierProvider<DeckEditController>(
@@ -431,6 +528,8 @@ class LearnDeckQuizRouteData extends GoRouteData with $LearnDeckQuizRouteData {
 
   final String deckId;
 
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ChangeNotifierProvider<QuizSessionController>(
@@ -439,9 +538,34 @@ class LearnDeckQuizRouteData extends GoRouteData with $LearnDeckQuizRouteData {
         unawaited(controller.initialize());
         return controller;
       },
-      child: QuizSessionScreen(deckId: deckId),
+      child: QuizSessionScreen(
+        deckId: deckId,
+        onSeeStats: (String attemptId) {
+          LearnDeckQuizAttemptStatsRouteData(
+            deckId: deckId,
+            attemptId: attemptId,
+          ).go(context);
+        },
+      ),
     );
   }
+}
+
+class LearnDeckQuizAttemptStatsRouteData extends GoRouteData
+    with $LearnDeckQuizAttemptStatsRouteData {
+  const LearnDeckQuizAttemptStatsRouteData({
+    required this.deckId,
+    required this.attemptId,
+  });
+
+  final String deckId;
+  final String attemptId;
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      _buildAttemptStats(attemptId);
 }
 
 class LearnDeckFlashcardsRouteData extends GoRouteData
@@ -449,6 +573,8 @@ class LearnDeckFlashcardsRouteData extends GoRouteData
   const LearnDeckFlashcardsRouteData({required this.deckId});
 
   final String deckId;
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -459,6 +585,213 @@ class LearnDeckFlashcardsRouteData extends GoRouteData
         return controller;
       },
       child: FlashcardSessionScreen(deckId: deckId),
+    );
+  }
+}
+
+/// Leaves the create flow: back to the Learn tab, then shows [message].
+/// The messenger is captured first because `go` disposes the flow's context.
+void _finishQuizCreate(BuildContext context, String target, String message) {
+  final messenger = ScaffoldMessenger.of(context);
+  final deckId = quizCreateTargetToDeckId(target);
+  if (deckId != null) {
+    LearnDeckRouteData(deckId: deckId).go(context);
+  } else {
+    const LearnRouteData().go(context);
+  }
+  messenger.showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// Holds the deck name (or append target) for every screen of the create flow.
+/// Created once when the flow opens and disposed when it is left, so going
+/// back never loses the name.
+class LearnCreateShellRouteData extends ShellRouteData {
+  const LearnCreateShellRouteData();
+
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
+  @override
+  Widget builder(BuildContext context, GoRouterState state, Widget navigator) {
+    final target = state.pathParameters['target']!;
+
+    return ChangeNotifierProvider<QuizCreationSessionController>(
+      create: (_) => getIt<QuizCreationSessionController>(
+        param1: quizCreateTargetToDeckId(target),
+      ),
+      child: navigator,
+    );
+  }
+}
+
+class LearnCreateNameRouteData extends GoRouteData
+    with $LearnCreateNameRouteData {
+  const LearnCreateNameRouteData({required this.target});
+
+  final String target;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return QuizCreateNameScreen(
+      onContinue: () => unawaited(
+        LearnCreateMethodsRouteData(target: target).push<void>(context),
+      ),
+    );
+  }
+}
+
+class LearnCreateMethodsRouteData extends GoRouteData
+    with $LearnCreateMethodsRouteData {
+  const LearnCreateMethodsRouteData({required this.target});
+
+  final String target;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return QuizCreateMethodsScreen(
+      onSelect: (QuizCreateMethod method) {
+        final route = switch (method) {
+          QuizCreateMethod.generateFromDocuments =>
+            LearnCreateDocumentsRouteData(target: target),
+          QuizCreateMethod.generateFromNotes => LearnCreateNotesRouteData(
+            target: target,
+          ),
+          QuizCreateMethod.importJson => LearnCreateImportRouteData(
+            target: target,
+          ),
+          QuizCreateMethod.selectExisting => LearnCreateExistingRouteData(
+            target: target,
+          ),
+        };
+        unawaited(route.push<void>(context));
+      },
+    );
+  }
+}
+
+class LearnCreateDocumentsRouteData extends GoRouteData
+    with $LearnCreateDocumentsRouteData {
+  const LearnCreateDocumentsRouteData({required this.target});
+
+  final String target;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuizDocumentSourceController>(
+      create: (_) => getIt<QuizDocumentSourceController>(
+        param1: quizCreateTargetToDeckId(target),
+      ),
+      child: QuizCreateDocumentsScreen(
+        onContinue: (QuizGenerationSource source) => unawaited(
+          LearnCreateGenerateOptionsRouteData(
+            target: target,
+            $extra: source,
+          ).push<void>(context),
+        ),
+      ),
+    );
+  }
+}
+
+class LearnCreateNotesRouteData extends GoRouteData
+    with $LearnCreateNotesRouteData {
+  const LearnCreateNotesRouteData({required this.target});
+
+  final String target;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuizNotesSourceController>(
+      create: (_) => getIt<QuizNotesSourceController>(
+        param1: quizCreateTargetToDeckId(target),
+      ),
+      child: QuizCreateNotesScreen(
+        onContinue: (QuizGenerationSource source) => unawaited(
+          LearnCreateGenerateOptionsRouteData(
+            target: target,
+            $extra: source,
+          ).push<void>(context),
+        ),
+      ),
+    );
+  }
+}
+
+class LearnCreateGenerateOptionsRouteData extends GoRouteData
+    with $LearnCreateGenerateOptionsRouteData {
+  const LearnCreateGenerateOptionsRouteData({
+    required this.target,
+    this.$extra,
+  });
+
+  final String target;
+  final QuizGenerationSource? $extra;
+
+  /// The source travels as `$extra`, which is lost if the process is restored.
+  /// Without it there is nothing to generate from, so go back to the methods.
+  @override
+  String? redirect(BuildContext context, GoRouterState state) => $extra == null
+      ? LearnCreateMethodsRouteData(target: target).location
+      : null;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    // Read before the provider builds. The provider creates the controller
+    // and disposes it with this route; disposing it from outside ran while
+    // the exit animation still drew a focused TextField and tripped the
+    // `_dependents.isEmpty` assertion (see the old GenerateQuizFlow).
+    final questionCount = context.read<SettingsController>().quizQuestionCount;
+    final deckName = context.read<QuizCreationSessionController>().deckName;
+
+    return ChangeNotifierProvider<QuizGenerationConfigController>(
+      create: (_) => QuizGenerationConfigController(
+        source: $extra!,
+        questionCount: questionCount,
+        deckName: deckName,
+      ),
+      child: QuizCreateGenerateOptionsScreen(
+        onQueued: () =>
+            _finishQuizCreate(context, target, t.learn.generate.queued),
+      ),
+    );
+  }
+}
+
+class LearnCreateImportRouteData extends GoRouteData
+    with $LearnCreateImportRouteData {
+  const LearnCreateImportRouteData({required this.target});
+
+  final String target;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuizJsonImportController>(
+      create: (_) => getIt<QuizJsonImportController>(
+        param1: quizCreateTargetToDeckId(target),
+      ),
+      child: QuizCreateImportScreen(
+        onFinished: (String message) =>
+            _finishQuizCreate(context, target, message),
+      ),
+    );
+  }
+}
+
+class LearnCreateExistingRouteData extends GoRouteData
+    with $LearnCreateExistingRouteData {
+  const LearnCreateExistingRouteData({required this.target});
+
+  final String target;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuizExistingQuestionsController>(
+      create: (_) => getIt<QuizExistingQuestionsController>(
+        param1: quizCreateTargetToDeckId(target),
+      ),
+      child: QuizCreateExistingScreen(
+        onFinished: (String message) =>
+            _finishQuizCreate(context, target, message),
+      ),
     );
   }
 }

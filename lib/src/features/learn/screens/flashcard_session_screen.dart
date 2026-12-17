@@ -36,7 +36,7 @@ class _FlashcardSessionScreenState extends State<FlashcardSessionScreen> {
       final decision = await AttemptResumePrompt.show(
         context,
         mode: AttemptMode.flashcards,
-        answeredCount: session.answers.length,
+        answeredCount: session.answeredQuestionIds.length,
         totalCount: controller.totalSessionQuestions,
       );
 
@@ -152,7 +152,7 @@ class _FlashcardSessionScreenState extends State<FlashcardSessionScreen> {
                               secondaryLabel: copy.caughtUp.studyAhead,
                               onTryQuiz: () =>
                                   LearnDeckQuizRouteData(deckId: widget.deckId)
-                                      .go(context),
+                                      .push(context),
                               onSecondaryAction: () =>
                                   unawaited(controller.studyAhead()),
                             )

@@ -4,6 +4,7 @@ import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
 import 'package:my_reviewer/src/features/learn/ui/deck_edit/deck_profile_row.dart';
 import 'package:my_reviewer/src/features/learn/ui/shared/categorized_question_shelves.dart';
+import 'package:my_reviewer/src/features/settings/ui/math_text.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
 class QuestionDetailDialogShell extends StatelessWidget {
@@ -54,7 +55,7 @@ class QuestionDetailDialogShell extends StatelessWidget {
                   ...headerActions,
                 ],
               ),
-              const SizedBox(height: 8),
+              const Divider(height: 32),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -63,7 +64,7 @@ class QuestionDetailDialogShell extends StatelessWidget {
                   _MetadataChip(label: question.difficulty.localizedLabel),
                 ],
               ),
-              const Divider(height: 24),
+              const SizedBox(height: 24),
               Flexible(
                 child: FutureBuilder<List<QuizDeck>>(
                   future: owningDecksFuture,
@@ -77,7 +78,7 @@ class QuestionDetailDialogShell extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text(
+                              MathText(
                                 question.prompt,
                                 style: theme.textTheme.titleMedium,
                               ),
@@ -96,7 +97,7 @@ class QuestionDetailDialogShell extends StatelessWidget {
                             final option = question.options[index];
                             final isLast = index == question.options.length - 1;
                             return Padding(
-                              padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
+                              padding: EdgeInsets.only(bottom: isLast ? 0 : 4),
                               child: _OptionTile(
                                 label: option.label,
                                 isCorrect: option.role == OptionRole.correct,
@@ -107,7 +108,7 @@ class QuestionDetailDialogShell extends StatelessWidget {
                         const SliverToBoxAdapter(child: Divider(height: 24)),
                         SliverToBoxAdapter(
                           child: Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.only(bottom: 16),
                             child: Text(
                               copy.ownedByLabel,
                               style: theme.textTheme.labelLarge,
@@ -196,7 +197,7 @@ class _OptionTile extends StatelessWidget {
     return Card.outlined(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
             Icon(
@@ -207,7 +208,7 @@ class _OptionTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: MathText(
                 label,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: isCorrect ? FontWeight.w600 : FontWeight.normal,

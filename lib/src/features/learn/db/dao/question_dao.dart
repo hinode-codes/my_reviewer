@@ -9,12 +9,55 @@ import 'package:my_reviewer/src/shared/db/app_database.dart';
 
 part 'question_dao.g.dart';
 
+typedef SelectableQuestionRow = ({
+  String id,
+  String prompt,
+  QuestionDifficulty difficulty,
+  String? categoryId,
+  String? categoryName,
+});
+
 @DriftAccessor(
   tables: [QuestionsDbModel, QuestionOptionsDbModel, DeckQuestionsDbModel],
 )
 class QuestionDao extends DatabaseAccessor<AppDatabase>
     with _$QuestionDaoMixin {
   QuestionDao(super.db);
+
+  Future<List<SelectableQuestionRow>> getSelectableQuestions({
+    String? excludeDeckId,
+  }) async {
+    final query = select(questionsDbModel).join([
+      leftOuterJoin(
+        quizCategoriesDbModel,
+        quizCategoriesDbModel.id.equalsExp(questionsDbModel.categoryId),
+      ),
+    ])..orderBy([OrderingTerm.asc(questionsDbModel.prompt)]);
+
+    if (excludeDeckId != null) {
+      final linkedIds =
+          await (selectOnly(deckQuestionsDbModel)
+                ..addColumns([deckQuestionsDbModel.questionId])
+                ..where(deckQuestionsDbModel.deckId.equals(excludeDeckId)))
+              .map((row) => row.read(deckQuestionsDbModel.questionId)!)
+              .get();
+      if (linkedIds.isNotEmpty) {
+        query.where(questionsDbModel.id.isNotIn(linkedIds));
+      }
+    }
+
+    final rows = await query.get();
+    return [
+      for (final row in rows)
+        (
+          id: row.readTable(questionsDbModel).id,
+          prompt: row.readTable(questionsDbModel).prompt,
+          difficulty: row.readTable(questionsDbModel).difficulty,
+          categoryId: row.readTableOrNull(quizCategoriesDbModel)?.id,
+          categoryName: row.readTableOrNull(quizCategoriesDbModel)?.name,
+        ),
+    ];
+  }
 
   /// Distinct non-null source document IDs of questions already in [deckId].
   Future<Set<String>> getSourceDocIdsByDeckId(String deckId) async {

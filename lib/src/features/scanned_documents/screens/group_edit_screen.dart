@@ -45,7 +45,6 @@ class GroupEditScreen extends StatelessWidget {
       ),
       ItemsStatus.ready => ScanExitGuardScope(
         exitGuard: exitGuard,
-        saveTask: saveTask,
         child: ScanPreview(
           controller: controller,
           saveTask: saveTask,
