@@ -45,15 +45,12 @@ jobs:
             > android/key.properties
 
       - name: Build APK
-        env:
-          AI_TOKEN: ${{ secrets.AI_TOKEN }}
         run: |
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
           flutter build apk --release \
             --build-name="$VERSION" \
-            --build-number="${{ github.run_number }}" \
-            --dart-define=AI_TOKEN="$AI_TOKEN"
+            --build-number="${{ github.run_number }}"
 
       - name: Install butler (official broth host)
         run: |
