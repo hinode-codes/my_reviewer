@@ -7,6 +7,26 @@
       "emptySubtitle": "Finish at least one quiz to see your average score, consistency, and progress by deck.",
       "backToLearn": "Back to Learn",
       "deletedDeck": "Deleted deck",
+      "selection": {
+        "selectAction": "Select",
+        "selectAll": "Select all",
+        "unselectAll": "Unselect all",
+        "deleteAttemptTooltip": "Delete this attempt",
+        "deleteDialog": {
+          "title": {
+            "one": "Delete {n: int} attempt?",
+            "other": "Delete {n: int} attempts?"
+          },
+          "attemptsMessage": {
+            "one": "This attempt cannot be recovered and might affect your overall performance reviews.",
+            "other": "These attempts cannot be recovered and might affect your overall performance reviews."
+          },
+          "decksMessage": {
+            "one": "All quiz attempts for this deck cannot be recovered and might affect your overall performance reviews.",
+            "other": "All quiz attempts for these {n: int} decks cannot be recovered and might affect your overall performance reviews."
+          }
+        }
+      },
       "overview": {
         "avgScore": "Avg quiz score",
         "quizzesTaken": "Quizzes taken",
@@ -43,7 +63,11 @@
         },
         "avgScoreLabel": "Avg score",
         "bestLabel": "Best: {value}%",
-        "noAttempts": "No quizzes yet"
+        "noAttempts": "No quizzes yet",
+        "pacePerQuestion": "{pace}/q",
+        "trendImproving": "Improving (+{delta}%)",
+        "trendSlipping": "Down {delta}%",
+        "trendSteady": "Holding steady"
       },
       "deckDetail": {
         "emptyTitle": "No quizzes for this deck yet",
@@ -75,6 +99,11 @@
           "deltaBelow": "{delta}% vs avg",
           "today": "Today",
           "yesterday": "Yesterday",
+          "attemptNumber": "Attempt #{n}",
+          "deltaSame": "On avg",
+          "paceFaster": "Faster -{delta}s/q",
+          "paceSlower": "Slower +{delta}s/q",
+          "newBestBadge": "New best",
           "months": [
             "Jan",
             "Feb",
@@ -359,7 +388,27 @@
         "empty": "Give your deck a name to continue"
       }
     },
+    "quickScan": {
+      "title": "Scan pages",
+      "savedToDocuments": "Saved scans to \"{name: String}\".",
+      "savedWithIssues": "Saved scans to \"{name: String}\", with issues: {error: String}",
+      "saveFailed": "Quiz generated, but saving your scans failed.",
+      "saveFailedWithReason": "Quiz generated, but saving your scans failed: {error: String}",
+      "sectionTitle": "Scanned ({count: int}/{max: int})",
+      "emptyTitle": "No pages scanned yet",
+      "emptySubtitle": "Scan up to {max: int} pages to generate quiz questions.",
+      "scanPages": "Scan pages",
+      "scanAgain": "Scan again",
+      "limitReached": "Limit reached ({max: int}/{max: int})",
+      "saveDocumentsLabel": "Save documents as well",
+      "excessPruned": "Max {max: int} pages — {dropped: int} extra skipped.",
+      "scanFailed": "Could not open the scanner. Please try again."
+    },
     "methods": {
+      "scanGenerate": {
+        "title": "Scan & generate",
+        "subtitle": "Scan pages right now and turn them into questions"
+      },
       "title": "Choose Question Source",
       "appendTitle": "Choose Source to Add",
       "generateDocuments": {
@@ -525,6 +574,11 @@
       "deleteQuestionTooltip": "Delete question",
       "editQuestionTooltip": "Edit question"
     },
+    "minQuestionsDialog": {
+      "title": "Cannot delete yet",
+      "message": "Decks must keep at least {min: int} questions. Deselect questions belonging to these decks first:",
+      "deckBreakdown": "{current: int} now · removing {removing: int} · {remaining: int} left (min {min: int})"
+    },
     "deleteDialog": {
       "title": "Delete question?",
       "message": "This question will be permanently deleted and removed from all decks it belongs to. Your study stats and past attempt history will remain safe.",
@@ -534,6 +588,17 @@
       "title": "Remove from deck",
       "subtitle": "Select the decks to remove this question from. Decks at the minimum question limit cannot be selected.",
       "confirm": "Confirm"
+    },
+    "sectionTitle": "All questions",
+    "deleteSelectedDialog": {
+      "title": {
+        "one": "Delete {n: int} question?",
+        "other": "Delete {n: int} questions?"
+      },
+      "message": {
+        "one": "This question will be removed from the bank and any decks using it. Past quiz stats stay intact, and this cannot be undone.",
+        "other": "These {n: int} questions will be removed from the bank and any decks using them. Past quiz stats stay intact, and this cannot be undone."
+      }
     }
   },
   "questionEdit": {

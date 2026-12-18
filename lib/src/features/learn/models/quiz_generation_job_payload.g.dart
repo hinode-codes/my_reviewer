@@ -12,6 +12,12 @@ QuizGenerationJobPayload _$QuizGenerationJobPayloadFromJson(
   docIds:
       (json['docIds'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  tempImagePaths:
+      (json['tempImagePaths'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  saveScannedDocuments: json['saveScannedDocuments'] as bool? ?? false,
   sourceGroupId: json['sourceGroupId'] as String?,
   sourceText: json['sourceText'] as String?,
   preferTranscriptions: json['preferTranscriptions'] as bool? ?? true,
@@ -36,6 +42,8 @@ Map<String, dynamic> _$QuizGenerationJobPayloadToJson(
   QuizGenerationJobPayload instance,
 ) => <String, dynamic>{
   'docIds': instance.docIds,
+  'tempImagePaths': instance.tempImagePaths,
+  'saveScannedDocuments': instance.saveScannedDocuments,
   'sourceGroupId': ?instance.sourceGroupId,
   'sourceText': ?instance.sourceText,
   'preferTranscriptions': instance.preferTranscriptions,
@@ -72,6 +80,10 @@ QuizGenerationJobResult _$QuizGenerationJobResultFromJson(
   questionIds: (json['questionIds'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
+  savedDocuments: json['savedDocuments'] as bool? ?? false,
+  savedGroupId: json['savedGroupId'] as String?,
+  savedGroupName: json['savedGroupName'] as String?,
+  saveDocumentsError: json['saveDocumentsError'] as String?,
 );
 
 Map<String, dynamic> _$QuizGenerationJobResultToJson(
@@ -82,4 +94,8 @@ Map<String, dynamic> _$QuizGenerationJobResultToJson(
   'questionsCreated': instance.questionsCreated,
   'questionsDeduplicated': instance.questionsDeduplicated,
   'questionIds': instance.questionIds,
+  'savedDocuments': instance.savedDocuments,
+  'savedGroupId': ?instance.savedGroupId,
+  'savedGroupName': ?instance.savedGroupName,
+  'saveDocumentsError': ?instance.saveDocumentsError,
 };

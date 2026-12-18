@@ -11,6 +11,12 @@ class SelectionTile extends StatelessWidget {
     required this._onTap,
     required this._onLongPress,
     required this._child,
+    this.padding = const EdgeInsets.all(AppPadding.all),
+    this.borderRadius = const BorderRadius.all(Radius.circular(AppRadius.md)),
+    this.overlayBorder = false,
+    this.badgeTop = AppSpacing.sm,
+    this.badgeRight = AppSpacing.sm,
+    this.handleTapWhenUnavailable = true,
   });
 
   final ItemSelection _selection;
@@ -18,24 +24,47 @@ class SelectionTile extends StatelessWidget {
   final VoidCallback _onLongPress;
   final Widget _child;
 
+  final EdgeInsetsGeometry padding;
+  final BorderRadius borderRadius;
+
+  /// Draws the selection border as a foreground decoration so bordered cards
+  /// swap cleanly to the primary border without double borders or layout shift.
+  final bool overlayBorder;
+  final double badgeTop;
+  final double badgeRight;
+
+  /// When false, taps pass through to [_child] (e.g. its InkWell and tooltips)
+  /// outside selection mode, while long-press still starts selection.
+  final bool handleTapWhenUnavailable;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final strings = t.common.selection;
+    final isSelectionActive = _selection != ItemSelection.unavailable;
+    final interceptTap = isSelectionActive || handleTapWhenUnavailable;
+    final suppressChildPointers =
+        isSelectionActive && !handleTapWhenUnavailable;
 
-    // Not a container, so the tile's texts (name, count, date) merge into
-    // this node as its label, together with the GestureDetector's actions.
+    final borderDecoration = BoxDecoration(
+      borderRadius: borderRadius,
+      border: Border.all(
+        color: switch (_selection) {
+          ItemSelection.selected => colorScheme.primary,
+          ItemSelection.unavailable ||
+          ItemSelection.unselected => colorScheme.primary.withValues(alpha: 0),
+        },
+        width: SelectionConstants.selectedBorderWidth,
+      ),
+    );
+
     return Semantics(
       button: true,
-      // Null outside selection mode: a screen reader then announces no
-      // selected state, rather than "not selected" on every tile.
       selected: switch (_selection) {
         ItemSelection.unavailable => null,
         ItemSelection.unselected => false,
         ItemSelection.selected => true,
       },
-      // Outside selection mode the caller decides what a tap does (open a
-      // group, or nothing), so the default hint is kept.
       onTapHint: switch (_selection) {
         ItemSelection.unavailable => null,
         ItemSelection.unselected => strings.semantics.select,
@@ -46,10 +75,15 @@ class SelectionTile extends StatelessWidget {
         ItemSelection.unselected || ItemSelection.selected => null,
       },
       child: GestureDetector(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          _onTap();
-        },
+        behavior: suppressChildPointers
+            ? HitTestBehavior.opaque
+            : HitTestBehavior.deferToChild,
+        onTap: interceptTap
+            ? () {
+                HapticFeedback.lightImpact();
+                _onTap();
+              }
+            : null,
         onLongPress: () {
           HapticFeedback.mediumImpact();
           _onLongPress();
@@ -66,27 +100,22 @@ class SelectionTile extends StatelessWidget {
             children: [
               AnimatedContainer(
                 duration: AnimationConstants.md,
-                padding: const EdgeInsets.all(AppPadding.all),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(
-                    color: switch (_selection) {
-                      ItemSelection.selected => colorScheme.primary,
-                      // Primary at zero alpha, not Colors.transparent (black
-                      // at zero alpha): the border fades out in its own
-                      // colour instead of darkening on the way.
-                      ItemSelection.unavailable || ItemSelection.unselected =>
-                        colorScheme.primary.withValues(alpha: 0),
-                    },
-                    width: SelectionConstants.selectedBorderWidth,
-                  ),
+                padding: padding,
+                decoration: overlayBorder ? null : borderDecoration,
+                foregroundDecoration: overlayBorder ? borderDecoration : null,
+                child: IgnorePointer(
+                  ignoring: suppressChildPointers,
+                  child: _child,
                 ),
-                child: _child,
               ),
               switch (_selection) {
                 ItemSelection.unavailable => const SizedBox.shrink(),
-                ItemSelection.unselected || ItemSelection.selected =>
-                  _SelectionBadge(selection: _selection),
+                ItemSelection.unselected ||
+                ItemSelection.selected => _SelectionBadge(
+                  selection: _selection,
+                  top: badgeTop,
+                  right: badgeRight,
+                ),
               },
             ],
           ),
@@ -97,9 +126,15 @@ class SelectionTile extends StatelessWidget {
 }
 
 class _SelectionBadge extends StatelessWidget {
-  const _SelectionBadge({required this.selection});
+  const _SelectionBadge({
+    required this.selection,
+    required this.top,
+    required this.right,
+  });
 
   final ItemSelection selection;
+  final double top;
+  final double right;
 
   @override
   Widget build(BuildContext context) {
@@ -107,8 +142,8 @@ class _SelectionBadge extends StatelessWidget {
     final isSelected = selection == ItemSelection.selected;
 
     return Positioned(
-      top: AppSpacing.sm,
-      right: AppSpacing.sm,
+      top: top,
+      right: right,
       child: AnimatedContainer(
         duration: AnimationConstants.sm,
         decoration: BoxDecoration(

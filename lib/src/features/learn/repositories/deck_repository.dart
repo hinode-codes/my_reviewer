@@ -24,6 +24,14 @@ class DeckRepository {
     );
   }
 
+  Future<Set<String>> getAllSourceDocIds() => _deckDao.getAllSourceDocIds();
+
+  Future<void> addSourceDocuments(String deckId, Iterable<String> docIds) =>
+      _deckDao.addSourceDocuments(deckId, docIds);
+
+  Future<Set<String>> getSourceDocIds(String deckId) =>
+      _deckDao.getSourceDocIds(deckId);
+
   Stream<List<DeckSummary>> watchDecks({required int limit}) {
     return _deckDao
         .watchDecks(limit: limit)

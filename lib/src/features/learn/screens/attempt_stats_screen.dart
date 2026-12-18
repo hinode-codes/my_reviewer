@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,12 +11,16 @@ import 'package:my_reviewer/src/features/learn/ui/shared/segmented_outcome_bar.d
 import 'package:my_reviewer/src/features/learn/ui/shared/session_stat_card.dart';
 import 'package:my_reviewer/src/features/learn/ui/stats/attempt_question_review_card.dart';
 import 'package:my_reviewer/src/features/learn/ui/stats/stats_card_grid.dart';
+import 'package:my_reviewer/src/features/learn/ui/stats/stats_selection_actions.dart';
+import 'package:my_reviewer/src/features/learn/ui/stats/stats_selection_ui_mapper.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class AttemptStatsScreen extends StatelessWidget {
-  const AttemptStatsScreen({super.key});
+  const AttemptStatsScreen({super.key, this.allowDelete = true});
+
+  final bool allowDelete;
 
   static const double _maxContentWidth = 720;
   static const Color _correctGreen = Color(0xFF16A34A);
@@ -50,6 +55,22 @@ class AttemptStatsScreen extends StatelessWidget {
     return overview.deckAvgSubtitle(avg: stats.deckAverageAccuracy!);
   }
 
+  void _deleteAttempt(BuildContext context) {
+    final controller = context.read<AttemptStatsController>();
+    unawaited(
+      confirmAndDeleteStats<int>(
+        context,
+        prompt: StatsSelectionUiMapper.deleteAttemptsPrompt(1),
+        buildTask: controller.prepareDeleteAttemptTask,
+        onSucceeded: () {
+          if (context.mounted) {
+            Navigator.of(context).pop();
+          }
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLoading = context.select<AttemptStatsController, bool>(
@@ -72,7 +93,18 @@ class AttemptStatsScreen extends StatelessWidget {
         : stats.deckName!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(attemptStrings.title)),
+      appBar: AppBar(
+        title: Text(attemptStrings.title),
+        actions: [
+          if (allowDelete && !isLoading && stats != null)
+            IconButton(
+              onPressed: () => _deleteAttempt(context),
+              icon: const Icon(Icons.delete_outline),
+              color: colorScheme.error,
+              tooltip: mainStrings.selection.deleteAttemptTooltip,
+            ),
+        ],
+      ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : stats == null
@@ -233,29 +265,33 @@ class AttemptStatsScreen extends StatelessWidget {
                             ),
                           ),
                           if (stats.showCategoryBreakdown) ...[
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: AppSpacing.md),
-                            ),
-                            SliverOutcomeBreakdownCard(
-                              title: attemptStrings.byCategoryTitle,
-                              collapsible: true,
-                              initiallyExpanded: false,
-                              buckets: [
-                                for (final c in stats.categoryBreakdowns)
-                                  QuizBreakdownBucket(
-                                    label:
-                                        (c.categoryName == null ||
-                                            c.categoryName!.trim().isEmpty)
-                                        ? attemptStrings.uncategorized
-                                        : c.categoryName!,
-                                    correct: c.correct,
-                                    incorrect: c.incorrect,
-                                    skipped: c.skipped,
-                                  ),
-                              ],
-                              correctLabel: resultStrings.correctLabel,
-                              skippedLabel: resultStrings.skippedLabel,
-                              incorrectLabel: resultStrings.incorrectLabel,
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  top: AppSpacing.md,
+                                ),
+                                child: OutcomeBreakdownCard(
+                                  title: attemptStrings.byCategoryTitle,
+                                  collapsible: true,
+                                  initiallyExpanded: false,
+                                  correctLabel: resultStrings.correctLabel,
+                                  skippedLabel: resultStrings.skippedLabel,
+                                  incorrectLabel: resultStrings.incorrectLabel,
+                                  buckets: [
+                                    for (final c in stats.categoryBreakdowns)
+                                      QuizBreakdownBucket(
+                                        label:
+                                            (c.categoryName == null ||
+                                                c.categoryName!.trim().isEmpty)
+                                            ? attemptStrings.uncategorized
+                                            : c.categoryName!,
+                                        correct: c.correct,
+                                        incorrect: c.incorrect,
+                                        skipped: c.skipped,
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                           if (stats.difficultyBreakdowns.isNotEmpty)

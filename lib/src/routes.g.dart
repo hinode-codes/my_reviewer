@@ -174,6 +174,11 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
                   factory: $LearnCreateMethodsRouteData._fromState,
                 ),
                 GoRouteData.$route(
+                  path: 'create/:target/scan',
+                  hasOverriddenOnExit: false,
+                  factory: $LearnCreateQuickScanRouteData._fromState,
+                ),
+                GoRouteData.$route(
                   path: 'create/:target/documents',
                   hasOverriddenOnExit: false,
                   factory: $LearnCreateDocumentsRouteData._fromState,
@@ -810,6 +815,32 @@ mixin $LearnCreateMethodsRouteData on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/learn/create/${Uri.encodeComponent(_self.target)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $LearnCreateQuickScanRouteData on GoRouteData {
+  static LearnCreateQuickScanRouteData _fromState(GoRouterState state) =>
+      LearnCreateQuickScanRouteData(target: state.pathParameters['target']!);
+
+  LearnCreateQuickScanRouteData get _self =>
+      this as LearnCreateQuickScanRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/learn/create/${Uri.encodeComponent(_self.target)}/scan',
   );
 
   @override

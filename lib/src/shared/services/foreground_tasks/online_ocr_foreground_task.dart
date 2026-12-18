@@ -7,6 +7,8 @@ import 'package:my_reviewer/src/features/learn/repositories/question_repository.
 import 'package:my_reviewer/src/features/learn/repositories/quiz_category_repository.dart';
 import 'package:my_reviewer/src/features/learn/services/quiz_source_loader.dart';
 import 'package:my_reviewer/src/features/scanned_documents/db/dao/scanned_document_dao.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
@@ -86,8 +88,9 @@ class OcrForegroundTask extends TaskHandler {
       categoryRepository: getItBackground<QuizCategoryRepository>(),
       questionRepository: getItBackground<QuestionRepository>(),
       deckRepository: getItBackground<DeckRepository>(),
+      documentReadRepo: getItBackground<IScannedDocumentReadRepository>(),
+      documentWriteRepo: getItBackground<IScannedDocumentWriteRepository>(),
     );
-
     await jobWriteRepo.recoverStaleJobs(
       staleThreshold: const Duration(seconds: 30),
     );
@@ -214,10 +217,17 @@ class OcrForegroundTask extends TaskHandler {
                   "Generating quiz $_current / $_total ($_activeQuizProgress)...",
             );
           },
-          onJobSucceeded: (result) => _updateNotification(
-            text:
-                "Generated ${result.questionsCreated + result.questionsDeduplicated} questions",
-          ),
+          onJobSucceeded: (result) {
+            final total =
+                result.questionsCreated + result.questionsDeduplicated;
+            final suffix =
+                !result.savedDocuments && result.saveDocumentsError != null
+                ? ' (scans not saved)'
+                : '';
+            return _updateNotification(
+              text: "Generated $total questions$suffix",
+            );
+          },
           onJobFailed: (error) =>
               _updateNotification(text: "Quiz generation failed: $error"),
         ),

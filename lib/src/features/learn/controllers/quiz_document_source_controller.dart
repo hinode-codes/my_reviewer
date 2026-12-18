@@ -2,28 +2,37 @@ import 'dart:async';
 
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_generation_job_payload.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_generation_source.dart';
 import 'package:my_reviewer/src/features/learn/models/selectable_group_item.dart';
+import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_read_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
+import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
+import 'package:my_reviewer/src/shared/models/job/job_model.dart';
+import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
 
 /// State of the "generate from documents" screen: which groups or pages are
-/// selected. Split out of the old `QuizSourcePickerController`; logic unchanged.
+/// selected. Split out of the old `QuizSourcePickerController`.
 class QuizDocumentSourceController extends ChangeNotifier {
   QuizDocumentSourceController({
     this.targetDeckId,
     IScannedDocumentReadRepository? documentReadRepository,
     ITranscriptionReadRepository? transcriptionReadRepository,
     QuestionRepository? questionRepository,
+    DeckRepository? deckRepository,
+    IJobReadRepository? jobReadRepository,
     GroupStorageLayout? storageLayout,
   }) : _documentReadRepo =
            documentReadRepository ?? getIt<IScannedDocumentReadRepository>(),
        _transcriptionReadRepo =
            transcriptionReadRepository ?? getIt<ITranscriptionReadRepository>(),
        _questionRepo = questionRepository ?? getIt<QuestionRepository>(),
+       _deckRepo = deckRepository ?? getIt<DeckRepository>(),
+       _jobReadRepo = jobReadRepository ?? getIt<IJobReadRepository>(),
        _storageLayout = storageLayout ?? getIt<GroupStorageLayout>() {
     unawaited(_loadGroups());
   }
@@ -34,6 +43,8 @@ class QuizDocumentSourceController extends ChangeNotifier {
   final IScannedDocumentReadRepository _documentReadRepo;
   final ITranscriptionReadRepository _transcriptionReadRepo;
   final QuestionRepository _questionRepo;
+  final DeckRepository _deckRepo;
+  final IJobReadRepository _jobReadRepo;
   final GroupStorageLayout _storageLayout;
 
   bool _isLoading = true;
@@ -133,21 +144,16 @@ class QuizDocumentSourceController extends ChangeNotifier {
     }
 
     if (_selectedGroupId != null) {
-      if (targetDeckId != null) {
-        // Appending: expand to explicit pages so pages already used by this
-        // deck (filtered out of [_groups]) are not sent again.
-        final selectedGroup = _groups
-            .where((g) => g.groupId == _selectedGroupId)
-            .firstOrNull;
-        if (selectedGroup != null) {
-          return QuizGenerationSource(
-            docIds: [for (final page in selectedGroup.pages) page.docId],
-            targetDeckId: targetDeckId,
-          );
-        }
+      // Always expand to explicit pages so pages filtered out of [_groups]
+      // (already used or in-flight globally) are never sent again.
+      final selectedGroup = _groups
+          .where((g) => g.groupId == _selectedGroupId)
+          .firstOrNull;
+      if (selectedGroup == null || selectedGroup.pages.isEmpty) {
+        return null;
       }
       return QuizGenerationSource(
-        sourceGroupId: _selectedGroupId,
+        docIds: [for (final page in selectedGroup.pages) page.docId],
         targetDeckId: targetDeckId,
       );
     }
@@ -157,21 +163,69 @@ class QuizDocumentSourceController extends ChangeNotifier {
 
   Future<void> reload() => _loadGroups();
 
+  ({Set<String> docIds, Set<String> groupIds}) _extractInFlightSources(
+    Iterable<JobModel> jobs,
+  ) {
+    final docIds = <String>{};
+    final groupIds = <String>{};
+
+    for (final job in jobs) {
+      if (job.type != JobType.quizGeneration) continue;
+
+      final QuizGenerationJobPayload payload;
+      try {
+        payload = QuizGenerationJobPayload.fromRawJson(job.payload);
+      } catch (error) {
+        logger.error(
+          'Failed parsing in-flight quiz job ${job.id} payload: $error',
+        );
+        continue;
+      }
+
+      if (payload.docIds.isNotEmpty) {
+        for (final id in payload.docIds) {
+          final trimmed = id.trim();
+          if (trimmed.isNotEmpty) {
+            docIds.add(trimmed);
+          }
+        }
+      } else {
+        final groupId = payload.sourceGroupId?.trim();
+        if (groupId != null && groupId.isNotEmpty) {
+          groupIds.add(groupId);
+        }
+      }
+    }
+
+    return (docIds: docIds, groupIds: groupIds);
+  }
+
   Future<void> _loadGroups() async {
     _isLoading = true;
     _loadError = null;
     if (!_disposed) notifyListeners();
 
     try {
-      final (groups, usedDocIds) = await (
-        _documentReadRepo.getAllScannedDocumentGroups(),
-        targetDeckId == null
-            ? Future.value(const <String>{})
-            : _questionRepo.getSourceDocIdsByDeckId(targetDeckId!),
+      // Read in-flight jobs before committed source IDs so a job finishing
+      // between the two awaits is still caught by the committed sets below.
+      final (queuedJobs, runningJobs) = await (
+        _jobReadRepo.getByStatus(JobStatus.queued),
+        _jobReadRepo.getByStatus(JobStatus.running),
       ).wait;
+      final inFlight = _extractInFlightSources([...queuedJobs, ...runningJobs]);
+
+      final (groups, questionDocIds, deckDocIds) = await (
+        _documentReadRepo.getAllScannedDocumentGroups(),
+        _questionRepo.getAllSourceDocIds(),
+        _deckRepo.getAllSourceDocIds(),
+      ).wait;
+
+      final usedDocIds = {...questionDocIds, ...deckDocIds, ...inFlight.docIds};
 
       final items = <SelectableGroupItem>[];
       for (final group in groups) {
+        if (inFlight.groupIds.contains(group.id)) continue;
+
         final (docs, transcriptions) = await (
           _documentReadRepo.getScannedDocumentsByGroupId(group.id),
           _transcriptionReadRepo.getByGroupId(group.id),

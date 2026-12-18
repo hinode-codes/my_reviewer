@@ -2,6 +2,7 @@
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/learn/db/models/questions_db_model.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
+import 'package:my_reviewer/src/features/scanned_documents/db/models/scanned_documents_db_model.dart';
 import 'package:my_reviewer/src/shared/db/models/date_metadata_mixin.dart';
 import 'package:my_reviewer/src/shared/db/models/id_metadata_mixin.dart';
 import 'package:my_reviewer/src/shared/db/models/name_metadata_mixin.dart';
@@ -37,4 +38,20 @@ class DeckQuestionsDbModel extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {deckId, questionId};
+}
+
+class DeckSourceDocumentsDbModel extends Table {
+  TextColumn get deckId =>
+      text().references(DecksDbModel, #id, onDelete: KeyAction.cascade)();
+
+  TextColumn get docId => text().references(
+    ScannedDocumentsDbModel,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {deckId, docId};
 }

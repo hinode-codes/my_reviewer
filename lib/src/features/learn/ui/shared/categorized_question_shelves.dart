@@ -97,11 +97,20 @@ class SliverCategorizedQuestionShelves extends StatelessWidget {
     required this.entries,
     required this.emptySliver,
     required this.onTapQuestion,
+    this.isSelectionActive = false,
+    this.questionWrapper,
   });
 
   final List<QuestionShelfEntry> entries;
   final Widget emptySliver;
   final void Function(QuizQuestion question, String categoryName) onTapQuestion;
+  final bool isSelectionActive;
+  final Widget Function(
+    BuildContext context,
+    QuizQuestion question,
+    Widget child,
+  )?
+  questionWrapper;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +146,8 @@ class SliverCategorizedQuestionShelves extends StatelessWidget {
                 difficulty: difficulty,
                 questions: questions,
                 onTapQuestion: onTapQuestion,
+                isSelectionActive: isSelectionActive,
+                questionWrapper: questionWrapper,
               ),
             ),
         };
@@ -151,12 +162,30 @@ class _DifficultyShelf extends StatelessWidget {
     required this.difficulty,
     required this.questions,
     required this.onTapQuestion,
+    required this.isSelectionActive,
+    this.questionWrapper,
   });
 
   final String categoryName;
   final QuestionDifficulty difficulty;
   final List<QuizQuestion> questions;
   final void Function(QuizQuestion question, String categoryName) onTapQuestion;
+  final bool isSelectionActive;
+  final Widget Function(
+    BuildContext context,
+    QuizQuestion question,
+    Widget child,
+  )?
+  questionWrapper;
+
+  Widget _buildCard(BuildContext context, QuizQuestion question) {
+    final card = _QuestionShelfCard(
+      question: question,
+      isSelectionActive: isSelectionActive,
+      onTap: () => onTapQuestion(question, categoryName),
+    );
+    return questionWrapper?.call(context, question, card) ?? card;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -178,10 +207,7 @@ class _DifficultyShelf extends StatelessWidget {
             child: SizedBox(
               height: 168,
               width: double.infinity,
-              child: _QuestionShelfCard(
-                question: questions.first,
-                onTap: () => onTapQuestion(questions.first, categoryName),
-              ),
+              child: _buildCard(context, questions.first),
             ),
           )
         else
@@ -198,10 +224,7 @@ class _DifficultyShelf extends StatelessWidget {
                   padding: EdgeInsets.only(right: isLast ? 0 : 16),
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
-                    child: _QuestionShelfCard(
-                      question: question,
-                      onTap: () => onTapQuestion(question, categoryName),
-                    ),
+                    child: _buildCard(context, question),
                   ),
                 );
               },
@@ -213,10 +236,15 @@ class _DifficultyShelf extends StatelessWidget {
 }
 
 class _QuestionShelfCard extends StatelessWidget {
-  const _QuestionShelfCard({required this.question, required this.onTap});
+  const _QuestionShelfCard({
+    required this.question,
+    required this.onTap,
+    this.isSelectionActive = false,
+  });
 
   final QuizQuestion question;
   final VoidCallback onTap;
+  final bool isSelectionActive;
 
   @override
   Widget build(BuildContext context) {
@@ -226,16 +254,19 @@ class _QuestionShelfCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: isSelectionActive ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Align(
-                alignment: Alignment.centerRight,
-                child: Icon(Icons.open_in_full_rounded, size: 16),
-              ),
+              if (isSelectionActive)
+                const SizedBox(height: 16)
+              else
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Icon(Icons.open_in_full_outlined, size: 16),
+                ),
               const SizedBox(height: 8),
               Expanded(
                 child: Text(

@@ -122,6 +122,8 @@ class QuizGenerationConfigController extends ChangeNotifier {
 
   QuizGenerationJobPayload _buildPayload() => QuizGenerationJobPayload(
     docIds: source.docIds,
+    tempImagePaths: source.tempImagePaths,
+    saveScannedDocuments: source.saveScannedDocuments,
     sourceGroupId: source.sourceGroupId,
     sourceText: source.sourceText,
     questionCount: questionCount,

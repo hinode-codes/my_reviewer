@@ -4,18 +4,26 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_stats_models.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_activity_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_attempt_repository.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
+import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 class AttemptStatsController extends ChangeNotifier {
   AttemptStatsController({
     required this.attemptId,
     QuizActivityRepository? activityRepository,
-  }) : _activityRepo = activityRepository ?? getIt<QuizActivityRepository>() {
+    QuizAttemptRepository? attemptRepository,
+  }) : _activityRepo = activityRepository ?? getIt<QuizActivityRepository>(),
+       _attemptRepo = attemptRepository ?? getIt<QuizAttemptRepository>() {
     _subscribe();
   }
 
   final String attemptId;
   final QuizActivityRepository _activityRepo;
+  final QuizAttemptRepository _attemptRepo;
+
+  TaskController<int>? _deleteTask;
 
   StreamSubscription<AttemptHeader?>? _headerSub;
   StreamSubscription<List<AttemptAnswerDetail>>? _answersSub;
@@ -42,6 +50,20 @@ class AttemptStatsController extends ChangeNotifier {
 
   AttemptQuizStats? _stats;
   AttemptQuizStats? get stats => _stats;
+
+  TaskController<int> prepareDeleteAttemptTask() {
+    _deleteTask?.dispose();
+    final task = TaskController<int>((onProgress) async {
+      onProgress(const TaskProgress.preparing());
+      final deleted = await _attemptRepo.deleteCompletedQuizAttemptsByIds([
+        attemptId,
+      ]);
+      onProgress(const TaskProgress.finishing());
+      return deleted;
+    });
+    _deleteTask = task;
+    return task;
+  }
 
   void _subscribe() {
     _headerSub = _activityRepo
@@ -160,6 +182,7 @@ class AttemptStatsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _deleteTask?.dispose();
     unawaited(_headerSub?.cancel());
     unawaited(_answersSub?.cancel());
     unawaited(_deckAttemptsSub?.cancel());

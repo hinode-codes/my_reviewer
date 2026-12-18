@@ -6478,6 +6478,286 @@ class QuestionSrsDbModelCompanion
   }
 }
 
+class $DeckSourceDocumentsDbModelTable extends DeckSourceDocumentsDbModel
+    with
+        TableInfo<
+          $DeckSourceDocumentsDbModelTable,
+          DeckSourceDocumentsDbModelData
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeckSourceDocumentsDbModelTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
+  @override
+  late final GeneratedColumn<String> deckId = GeneratedColumn<String>(
+    'deck_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES decks_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _docIdMeta = const VerificationMeta('docId');
+  @override
+  late final GeneratedColumn<String> docId = GeneratedColumn<String>(
+    'doc_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES scanned_documents_db_model (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [deckId, docId, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'deck_source_documents_db_model';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeckSourceDocumentsDbModelData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('deck_id')) {
+      context.handle(
+        _deckIdMeta,
+        deckId.isAcceptableOrUnknown(data['deck_id']!, _deckIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deckIdMeta);
+    }
+    if (data.containsKey('doc_id')) {
+      context.handle(
+        _docIdMeta,
+        docId.isAcceptableOrUnknown(data['doc_id']!, _docIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deckId, docId};
+  @override
+  DeckSourceDocumentsDbModelData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeckSourceDocumentsDbModelData(
+      deckId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deck_id'],
+      )!,
+      docId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DeckSourceDocumentsDbModelTable createAlias(String alias) {
+    return $DeckSourceDocumentsDbModelTable(attachedDatabase, alias);
+  }
+}
+
+class DeckSourceDocumentsDbModelData extends DataClass
+    implements Insertable<DeckSourceDocumentsDbModelData> {
+  final String deckId;
+  final String docId;
+  final DateTime createdAt;
+  const DeckSourceDocumentsDbModelData({
+    required this.deckId,
+    required this.docId,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['deck_id'] = Variable<String>(deckId);
+    map['doc_id'] = Variable<String>(docId);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  DeckSourceDocumentsDbModelCompanion toCompanion(bool nullToAbsent) {
+    return DeckSourceDocumentsDbModelCompanion(
+      deckId: Value(deckId),
+      docId: Value(docId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory DeckSourceDocumentsDbModelData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeckSourceDocumentsDbModelData(
+      deckId: serializer.fromJson<String>(json['deckId']),
+      docId: serializer.fromJson<String>(json['docId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deckId': serializer.toJson<String>(deckId),
+      'docId': serializer.toJson<String>(docId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  DeckSourceDocumentsDbModelData copyWith({
+    String? deckId,
+    String? docId,
+    DateTime? createdAt,
+  }) => DeckSourceDocumentsDbModelData(
+    deckId: deckId ?? this.deckId,
+    docId: docId ?? this.docId,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  DeckSourceDocumentsDbModelData copyWithCompanion(
+    DeckSourceDocumentsDbModelCompanion data,
+  ) {
+    return DeckSourceDocumentsDbModelData(
+      deckId: data.deckId.present ? data.deckId.value : this.deckId,
+      docId: data.docId.present ? data.docId.value : this.docId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckSourceDocumentsDbModelData(')
+          ..write('deckId: $deckId, ')
+          ..write('docId: $docId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(deckId, docId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeckSourceDocumentsDbModelData &&
+          other.deckId == this.deckId &&
+          other.docId == this.docId &&
+          other.createdAt == this.createdAt);
+}
+
+class DeckSourceDocumentsDbModelCompanion
+    extends UpdateCompanion<DeckSourceDocumentsDbModelData> {
+  final Value<String> deckId;
+  final Value<String> docId;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const DeckSourceDocumentsDbModelCompanion({
+    this.deckId = const Value.absent(),
+    this.docId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeckSourceDocumentsDbModelCompanion.insert({
+    required String deckId,
+    required String docId,
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : deckId = Value(deckId),
+       docId = Value(docId);
+  static Insertable<DeckSourceDocumentsDbModelData> custom({
+    Expression<String>? deckId,
+    Expression<String>? docId,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deckId != null) 'deck_id': deckId,
+      if (docId != null) 'doc_id': docId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeckSourceDocumentsDbModelCompanion copyWith({
+    Value<String>? deckId,
+    Value<String>? docId,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return DeckSourceDocumentsDbModelCompanion(
+      deckId: deckId ?? this.deckId,
+      docId: docId ?? this.docId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    if (docId.present) {
+      map['doc_id'] = Variable<String>(docId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckSourceDocumentsDbModelCompanion(')
+          ..write('deckId: $deckId, ')
+          ..write('docId: $docId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class ScannedDocumentGroupCountData extends DataClass {
   final String id;
   final int? docCount;
@@ -6633,6 +6913,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $AttemptAnswersDbModelTable(this);
   late final $QuestionSrsDbModelTable questionSrsDbModel =
       $QuestionSrsDbModelTable(this);
+  late final $DeckSourceDocumentsDbModelTable deckSourceDocumentsDbModel =
+      $DeckSourceDocumentsDbModelTable(this);
   late final $ScannedDocumentGroupCountView scannedDocumentGroupCount =
       $ScannedDocumentGroupCountView(this);
   late final Index jobsRunnableIdx = Index(
@@ -6708,6 +6990,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     attemptsDbModel,
     attemptAnswersDbModel,
     questionSrsDbModel,
+    deckSourceDocumentsDbModel,
     scannedDocumentGroupCount,
     jobsRunnableIdx,
     jobsTypeStatusIdx,
@@ -6844,6 +7127,24 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('question_srs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'decks_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('deck_source_documents_db_model', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'scanned_documents_db_model',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('deck_source_documents_db_model', kind: UpdateKind.delete),
+      ],
     ),
   ]);
 }
@@ -7842,6 +8143,31 @@ final class $$ScannedDocumentsDbModelTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $DeckSourceDocumentsDbModelTable,
+    List<DeckSourceDocumentsDbModelData>
+  >
+  _deckSourceDocumentsDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.deckSourceDocumentsDbModel,
+        aliasName: 'scanned_documents_db_model__id__deck_source_documents_db_model__doc_id',
+      );
+
+  $$DeckSourceDocumentsDbModelTableProcessedTableManager
+  get deckSourceDocumentsDbModelRefs {
+    final manager = $$DeckSourceDocumentsDbModelTableTableManager(
+      $_db,
+      $_db.deckSourceDocumentsDbModel,
+    ).filter((f) => f.docId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _deckSourceDocumentsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ScannedDocumentsDbModelTableFilterComposer
@@ -7953,6 +8279,33 @@ class $$ScannedDocumentsDbModelTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> deckSourceDocumentsDbModelRefs(
+    Expression<bool> Function($$DeckSourceDocumentsDbModelTableFilterComposer f)
+    f,
+  ) {
+    final $$DeckSourceDocumentsDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.deckSourceDocumentsDbModel,
+          getReferencedColumn: (t) => t.docId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DeckSourceDocumentsDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.deckSourceDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -8117,6 +8470,35 @@ class $$ScannedDocumentsDbModelTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> deckSourceDocumentsDbModelRefs<T extends Object>(
+    Expression<T> Function(
+      $$DeckSourceDocumentsDbModelTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$DeckSourceDocumentsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.deckSourceDocumentsDbModel,
+          getReferencedColumn: (t) => t.docId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DeckSourceDocumentsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.deckSourceDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ScannedDocumentsDbModelTableTableManager
@@ -8139,6 +8521,7 @@ class $$ScannedDocumentsDbModelTableTableManager
             bool groupId,
             bool scannedDocumentTranscriptionsDbModelRefs,
             bool questionsDbModelRefs,
+            bool deckSourceDocumentsDbModelRefs,
           })
         > {
   $$ScannedDocumentsDbModelTableTableManager(
@@ -8215,6 +8598,7 @@ class $$ScannedDocumentsDbModelTableTableManager
                 groupId = false,
                 scannedDocumentTranscriptionsDbModelRefs = false,
                 questionsDbModelRefs = false,
+                deckSourceDocumentsDbModelRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -8222,6 +8606,8 @@ class $$ScannedDocumentsDbModelTableTableManager
                     if (scannedDocumentTranscriptionsDbModelRefs)
                       db.scannedDocumentTranscriptionsDbModel,
                     if (questionsDbModelRefs) db.questionsDbModel,
+                    if (deckSourceDocumentsDbModelRefs)
+                      db.deckSourceDocumentsDbModel,
                   ],
                   addJoins:
                       <
@@ -8301,6 +8687,27 @@ class $$ScannedDocumentsDbModelTableTableManager
                           referencedColumn: 'source_doc_id',
                           typedResults: items,
                         ),
+                      if (deckSourceDocumentsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ScannedDocumentsDbModelData,
+                          $ScannedDocumentsDbModelTable,
+                          DeckSourceDocumentsDbModelData,
+                          $DeckSourceDocumentsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$ScannedDocumentsDbModelTableReferences
+                                  ._deckSourceDocumentsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ScannedDocumentsDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).deckSourceDocumentsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'doc_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8325,6 +8732,7 @@ typedef $$ScannedDocumentsDbModelTableProcessedTableManager =
         bool groupId,
         bool scannedDocumentTranscriptionsDbModelRefs,
         bool questionsDbModelRefs,
+        bool deckSourceDocumentsDbModelRefs,
       })
     >;
 typedef $$ScannedDocumentTranscriptionsDbModelTableCreateCompanionBuilder =
@@ -10951,6 +11359,32 @@ final class $$DecksDbModelTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $DeckSourceDocumentsDbModelTable,
+    List<DeckSourceDocumentsDbModelData>
+  >
+  _deckSourceDocumentsDbModelRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.deckSourceDocumentsDbModel,
+        aliasName:
+            'decks_db_model__id__deck_source_documents_db_model__deck_id',
+      );
+
+  $$DeckSourceDocumentsDbModelTableProcessedTableManager
+  get deckSourceDocumentsDbModelRefs {
+    final manager = $$DeckSourceDocumentsDbModelTableTableManager(
+      $_db,
+      $_db.deckSourceDocumentsDbModel,
+    ).filter((f) => f.deckId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _deckSourceDocumentsDbModelRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DecksDbModelTableFilterComposer
@@ -11065,6 +11499,33 @@ class $$DecksDbModelTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> deckSourceDocumentsDbModelRefs(
+    Expression<bool> Function($$DeckSourceDocumentsDbModelTableFilterComposer f)
+    f,
+  ) {
+    final $$DeckSourceDocumentsDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.deckSourceDocumentsDbModel,
+          getReferencedColumn: (t) => t.deckId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DeckSourceDocumentsDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.deckSourceDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -11214,6 +11675,35 @@ class $$DecksDbModelTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> deckSourceDocumentsDbModelRefs<T extends Object>(
+    Expression<T> Function(
+      $$DeckSourceDocumentsDbModelTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$DeckSourceDocumentsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.deckSourceDocumentsDbModel,
+          getReferencedColumn: (t) => t.deckId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DeckSourceDocumentsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.deckSourceDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$DecksDbModelTableTableManager
@@ -11233,6 +11723,7 @@ class $$DecksDbModelTableTableManager
             bool deckCoversDbModelRefs,
             bool deckQuestionsDbModelRefs,
             bool attemptsDbModelRefs,
+            bool deckSourceDocumentsDbModelRefs,
           })
         > {
   $$DecksDbModelTableTableManager(_$AppDatabase db, $DecksDbModelTable table)
@@ -11295,6 +11786,7 @@ class $$DecksDbModelTableTableManager
                 deckCoversDbModelRefs = false,
                 deckQuestionsDbModelRefs = false,
                 attemptsDbModelRefs = false,
+                deckSourceDocumentsDbModelRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -11302,6 +11794,8 @@ class $$DecksDbModelTableTableManager
                     if (deckCoversDbModelRefs) db.deckCoversDbModel,
                     if (deckQuestionsDbModelRefs) db.deckQuestionsDbModel,
                     if (attemptsDbModelRefs) db.attemptsDbModel,
+                    if (deckSourceDocumentsDbModelRefs)
+                      db.deckSourceDocumentsDbModel,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -11366,6 +11860,26 @@ class $$DecksDbModelTableTableManager
                           referencedColumn: 'deck_id',
                           typedResults: items,
                         ),
+                      if (deckSourceDocumentsDbModelRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DecksDbModelData,
+                          $DecksDbModelTable,
+                          DeckSourceDocumentsDbModelData,
+                          $DeckSourceDocumentsDbModelTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DecksDbModelTableReferences
+                              ._deckSourceDocumentsDbModelRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DecksDbModelTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).deckSourceDocumentsDbModelRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'deck_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -11390,6 +11904,7 @@ typedef $$DecksDbModelTableProcessedTableManager =
         bool deckCoversDbModelRefs,
         bool deckQuestionsDbModelRefs,
         bool attemptsDbModelRefs,
+        bool deckSourceDocumentsDbModelRefs,
       })
     >;
 typedef $$DeckCoversDbModelTableCreateCompanionBuilder =
@@ -13538,6 +14053,408 @@ typedef $$QuestionSrsDbModelTableProcessedTableManager =
       QuestionSrsDbModelData,
       PrefetchHooks Function({bool questionId})
     >;
+typedef $$DeckSourceDocumentsDbModelTableCreateCompanionBuilder =
+    DeckSourceDocumentsDbModelCompanion Function({
+      required String deckId,
+      required String docId,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$DeckSourceDocumentsDbModelTableUpdateCompanionBuilder =
+    DeckSourceDocumentsDbModelCompanion Function({
+      Value<String> deckId,
+      Value<String> docId,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$DeckSourceDocumentsDbModelTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DeckSourceDocumentsDbModelTable,
+          DeckSourceDocumentsDbModelData
+        > {
+  $$DeckSourceDocumentsDbModelTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DecksDbModelTable _deckIdTable(_$AppDatabase db) =>
+      db.decksDbModel.createAlias(
+        'deck_source_documents_db_model__deck_id__decks_db_model__id',
+      );
+
+  $$DecksDbModelTableProcessedTableManager get deckId {
+    final $_column = $_itemColumn<String>('deck_id')!;
+
+    final manager = $$DecksDbModelTableTableManager(
+      $_db,
+      $_db.decksDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deckIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ScannedDocumentsDbModelTable _docIdTable(
+    _$AppDatabase db,
+  ) => db.scannedDocumentsDbModel.createAlias(
+    'deck_source_documents_db_model__doc_id__scanned_documents_db_model__id',
+  );
+
+  $$ScannedDocumentsDbModelTableProcessedTableManager get docId {
+    final $_column = $_itemColumn<String>('doc_id')!;
+
+    final manager = $$ScannedDocumentsDbModelTableTableManager(
+      $_db,
+      $_db.scannedDocumentsDbModel,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_docIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DeckSourceDocumentsDbModelTableFilterComposer
+    extends Composer<_$AppDatabase, $DeckSourceDocumentsDbModelTable> {
+  $$DeckSourceDocumentsDbModelTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DecksDbModelTableFilterComposer get deckId {
+    final $$DecksDbModelTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableFilterComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ScannedDocumentsDbModelTableFilterComposer get docId {
+    final $$ScannedDocumentsDbModelTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.docId,
+          referencedTable: $db.scannedDocumentsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScannedDocumentsDbModelTableFilterComposer(
+                $db: $db,
+                $table: $db.scannedDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$DeckSourceDocumentsDbModelTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeckSourceDocumentsDbModelTable> {
+  $$DeckSourceDocumentsDbModelTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DecksDbModelTableOrderingComposer get deckId {
+    final $$DecksDbModelTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableOrderingComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ScannedDocumentsDbModelTableOrderingComposer get docId {
+    final $$ScannedDocumentsDbModelTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.docId,
+          referencedTable: $db.scannedDocumentsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScannedDocumentsDbModelTableOrderingComposer(
+                $db: $db,
+                $table: $db.scannedDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$DeckSourceDocumentsDbModelTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeckSourceDocumentsDbModelTable> {
+  $$DeckSourceDocumentsDbModelTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$DecksDbModelTableAnnotationComposer get deckId {
+    final $$DecksDbModelTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.decksDbModel,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksDbModelTableAnnotationComposer(
+            $db: $db,
+            $table: $db.decksDbModel,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ScannedDocumentsDbModelTableAnnotationComposer get docId {
+    final $$ScannedDocumentsDbModelTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.docId,
+          referencedTable: $db.scannedDocumentsDbModel,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScannedDocumentsDbModelTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scannedDocumentsDbModel,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$DeckSourceDocumentsDbModelTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeckSourceDocumentsDbModelTable,
+          DeckSourceDocumentsDbModelData,
+          $$DeckSourceDocumentsDbModelTableFilterComposer,
+          $$DeckSourceDocumentsDbModelTableOrderingComposer,
+          $$DeckSourceDocumentsDbModelTableAnnotationComposer,
+          $$DeckSourceDocumentsDbModelTableCreateCompanionBuilder,
+          $$DeckSourceDocumentsDbModelTableUpdateCompanionBuilder,
+          (
+            DeckSourceDocumentsDbModelData,
+            $$DeckSourceDocumentsDbModelTableReferences,
+          ),
+          DeckSourceDocumentsDbModelData,
+          PrefetchHooks Function({bool deckId, bool docId})
+        > {
+  $$DeckSourceDocumentsDbModelTableTableManager(
+    _$AppDatabase db,
+    $DeckSourceDocumentsDbModelTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeckSourceDocumentsDbModelTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$DeckSourceDocumentsDbModelTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DeckSourceDocumentsDbModelTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> deckId = const Value.absent(),
+                Value<String> docId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeckSourceDocumentsDbModelCompanion(
+                deckId: deckId,
+                docId: docId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String deckId,
+                required String docId,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeckSourceDocumentsDbModelCompanion.insert(
+                deckId: deckId,
+                docId: docId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $DeckSourceDocumentsDbModelTable,
+                    DeckSourceDocumentsDbModelData
+                  >(table),
+                  $$DeckSourceDocumentsDbModelTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({deckId = false, docId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (deckId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.deckId,
+                        referencedTable:
+                            $$DeckSourceDocumentsDbModelTableReferences
+                                ._deckIdTable(db),
+                        referencedColumn:
+                            $$DeckSourceDocumentsDbModelTableReferences
+                                ._deckIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+                    if (docId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.docId,
+                        referencedTable:
+                            $$DeckSourceDocumentsDbModelTableReferences
+                                ._docIdTable(db),
+                        referencedColumn:
+                            $$DeckSourceDocumentsDbModelTableReferences
+                                ._docIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DeckSourceDocumentsDbModelTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeckSourceDocumentsDbModelTable,
+      DeckSourceDocumentsDbModelData,
+      $$DeckSourceDocumentsDbModelTableFilterComposer,
+      $$DeckSourceDocumentsDbModelTableOrderingComposer,
+      $$DeckSourceDocumentsDbModelTableAnnotationComposer,
+      $$DeckSourceDocumentsDbModelTableCreateCompanionBuilder,
+      $$DeckSourceDocumentsDbModelTableUpdateCompanionBuilder,
+      (
+        DeckSourceDocumentsDbModelData,
+        $$DeckSourceDocumentsDbModelTableReferences,
+      ),
+      DeckSourceDocumentsDbModelData,
+      PrefetchHooks Function({bool deckId, bool docId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13584,4 +14501,10 @@ class $AppDatabaseManager {
       $$AttemptAnswersDbModelTableTableManager(_db, _db.attemptAnswersDbModel);
   $$QuestionSrsDbModelTableTableManager get questionSrsDbModel =>
       $$QuestionSrsDbModelTableTableManager(_db, _db.questionSrsDbModel);
+  $$DeckSourceDocumentsDbModelTableTableManager
+  get deckSourceDocumentsDbModel =>
+      $$DeckSourceDocumentsDbModelTableTableManager(
+        _db,
+        _db.deckSourceDocumentsDbModel,
+      );
 }

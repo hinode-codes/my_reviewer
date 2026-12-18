@@ -24,6 +24,14 @@ class QuestionDao extends DatabaseAccessor<AppDatabase>
     with _$QuestionDaoMixin {
   QuestionDao(super.db);
 
+  Future<Set<String>> getAllSourceDocIds() async {
+    final query = selectOnly(questionsDbModel, distinct: true)
+      ..addColumns([questionsDbModel.sourceDocId])
+      ..where(questionsDbModel.sourceDocId.isNotNull());
+    final rows = await query.get();
+    return {for (final row in rows) row.read(questionsDbModel.sourceDocId)!};
+  }
+
   Future<List<SelectableQuestionRow>> getSelectableQuestions({
     String? excludeDeckId,
   }) async {

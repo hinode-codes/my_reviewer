@@ -482,6 +482,7 @@ class Translations$learn$create$en {
 
 	// Translations
 	late final Translations$learn$create$name$en name = Translations$learn$create$name$en._(_root);
+	late final Translations$learn$create$quickScan$en quickScan = Translations$learn$create$quickScan$en._(_root);
 	late final Translations$learn$create$methods$en methods = Translations$learn$create$methods$en._(_root);
 	late final Translations$learn$create$documents$en documents = Translations$learn$create$documents$en._(_root);
 	late final Translations$learn$create$notes$en notes = Translations$learn$create$notes$en._(_root);
@@ -546,8 +547,14 @@ class Translations$learn$questionBank$en {
 	String get uncategorized => 'Uncategorized';
 
 	late final Translations$learn$questionBank$dialog$en dialog = Translations$learn$questionBank$dialog$en._(_root);
+	late final Translations$learn$questionBank$minQuestionsDialog$en minQuestionsDialog = Translations$learn$questionBank$minQuestionsDialog$en._(_root);
 	late final Translations$learn$questionBank$deleteDialog$en deleteDialog = Translations$learn$questionBank$deleteDialog$en._(_root);
 	late final Translations$learn$questionBank$removeFromDecksSheet$en removeFromDecksSheet = Translations$learn$questionBank$removeFromDecksSheet$en._(_root);
+
+	/// en: 'All questions'
+	String get sectionTitle => 'All questions';
+
+	late final Translations$learn$questionBank$deleteSelectedDialog$en deleteSelectedDialog = Translations$learn$questionBank$deleteSelectedDialog$en._(_root);
 }
 
 // Path: learn.questionEdit
@@ -1365,6 +1372,7 @@ class Translations$learn$main$stats$en {
 	/// en: 'Deleted deck'
 	String get deletedDeck => 'Deleted deck';
 
+	late final Translations$learn$main$stats$selection$en selection = Translations$learn$main$stats$selection$en._(_root);
 	late final Translations$learn$main$stats$overview$en overview = Translations$learn$main$stats$overview$en._(_root);
 	late final Translations$learn$main$stats$consistency$en consistency = Translations$learn$main$stats$consistency$en._(_root);
 	late final Translations$learn$main$stats$trend$en trend = Translations$learn$main$stats$trend$en._(_root);
@@ -1939,6 +1947,57 @@ class Translations$learn$create$name$en {
 	late final Translations$learn$create$name$errors$en errors = Translations$learn$create$name$errors$en._(_root);
 }
 
+// Path: learn.create.quickScan
+class Translations$learn$create$quickScan$en {
+	Translations$learn$create$quickScan$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Scan pages'
+	String get title => 'Scan pages';
+
+	/// en: 'Saved scans to "{name: String}".'
+	String savedToDocuments({required String name}) => 'Saved scans to "${name}".';
+
+	/// en: 'Saved scans to "{name: String}", with issues: {error: String}'
+	String savedWithIssues({required String name, required String error}) => 'Saved scans to "${name}", with issues: ${error}';
+
+	/// en: 'Quiz generated, but saving your scans failed.'
+	String get saveFailed => 'Quiz generated, but saving your scans failed.';
+
+	/// en: 'Quiz generated, but saving your scans failed: {error: String}'
+	String saveFailedWithReason({required String error}) => 'Quiz generated, but saving your scans failed: ${error}';
+
+	/// en: 'Scanned ({count: int}/{max: int})'
+	String sectionTitle({required int count, required int max}) => 'Scanned (${count}/${max})';
+
+	/// en: 'No pages scanned yet'
+	String get emptyTitle => 'No pages scanned yet';
+
+	/// en: 'Scan up to {max: int} pages to generate quiz questions.'
+	String emptySubtitle({required int max}) => 'Scan up to ${max} pages to generate quiz questions.';
+
+	/// en: 'Scan pages'
+	String get scanPages => 'Scan pages';
+
+	/// en: 'Scan again'
+	String get scanAgain => 'Scan again';
+
+	/// en: 'Limit reached ({max: int}/{max: int})'
+	String limitReached({required int max}) => 'Limit reached (${max}/${max})';
+
+	/// en: 'Save documents as well'
+	String get saveDocumentsLabel => 'Save documents as well';
+
+	/// en: 'Max {max: int} pages — {dropped: int} extra skipped.'
+	String excessPruned({required int max, required int dropped}) => 'Max ${max} pages — ${dropped} extra skipped.';
+
+	/// en: 'Could not open the scanner. Please try again.'
+	String get scanFailed => 'Could not open the scanner. Please try again.';
+}
+
 // Path: learn.create.methods
 class Translations$learn$create$methods$en {
 	Translations$learn$create$methods$en._(this._root);
@@ -1946,6 +2005,7 @@ class Translations$learn$create$methods$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+	late final Translations$learn$create$methods$scanGenerate$en scanGenerate = Translations$learn$create$methods$scanGenerate$en._(_root);
 
 	/// en: 'Choose Question Source'
 	String get title => 'Choose Question Source';
@@ -2337,6 +2397,24 @@ class Translations$learn$questionBank$dialog$en {
 	String get editQuestionTooltip => 'Edit question';
 }
 
+// Path: learn.questionBank.minQuestionsDialog
+class Translations$learn$questionBank$minQuestionsDialog$en {
+	Translations$learn$questionBank$minQuestionsDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Cannot delete yet'
+	String get title => 'Cannot delete yet';
+
+	/// en: 'Decks must keep at least {min: int} questions. Deselect questions belonging to these decks first:'
+	String message({required int min}) => 'Decks must keep at least ${min} questions. Deselect questions belonging to these decks first:';
+
+	/// en: '{current: int} now · removing {removing: int} · {remaining: int} left (min {min: int})'
+	String deckBreakdown({required int current, required int removing, required int remaining, required int min}) => '${current} now · removing ${removing} · ${remaining} left (min ${min})';
+}
+
 // Path: learn.questionBank.deleteDialog
 class Translations$learn$questionBank$deleteDialog$en {
 	Translations$learn$questionBank$deleteDialog$en._(this._root);
@@ -2371,6 +2449,27 @@ class Translations$learn$questionBank$removeFromDecksSheet$en {
 
 	/// en: 'Confirm'
 	String get confirm => 'Confirm';
+}
+
+// Path: learn.questionBank.deleteSelectedDialog
+class Translations$learn$questionBank$deleteSelectedDialog$en {
+	Translations$learn$questionBank$deleteSelectedDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {Delete {n: int} question?} (other) {Delete {n: int} questions?}'
+	String title({required int n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Delete ${n} question?',
+		other: 'Delete ${n} questions?',
+	);
+
+	/// en: '(one) {This question will be removed from the bank and any decks using it. Past quiz stats stay intact, and this cannot be undone.} (other) {These {n: int} questions will be removed from the bank and any decks using them. Past quiz stats stay intact, and this cannot be undone.}'
+	String message({required int n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'This question will be removed from the bank and any decks using it. Past quiz stats stay intact, and this cannot be undone.',
+		other: 'These ${n} questions will be removed from the bank and any decks using them. Past quiz stats stay intact, and this cannot be undone.',
+	);
 }
 
 // Path: learn.questionEdit.validation
@@ -3260,6 +3359,29 @@ class Translations$docs$transcription$dialogs$transcribeAgain$en {
 	late final Translations$docs$transcription$dialogs$transcribeAgain$actions$en actions = Translations$docs$transcription$dialogs$transcribeAgain$actions$en._(_root);
 }
 
+// Path: learn.main.stats.selection
+class Translations$learn$main$stats$selection$en {
+	Translations$learn$main$stats$selection$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Select'
+	String get selectAction => 'Select';
+
+	/// en: 'Select all'
+	String get selectAll => 'Select all';
+
+	/// en: 'Unselect all'
+	String get unselectAll => 'Unselect all';
+
+	/// en: 'Delete this attempt'
+	String get deleteAttemptTooltip => 'Delete this attempt';
+
+	late final Translations$learn$main$stats$selection$deleteDialog$en deleteDialog = Translations$learn$main$stats$selection$deleteDialog$en._(_root);
+}
+
 // Path: learn.main.stats.overview
 class Translations$learn$main$stats$overview$en {
 	Translations$learn$main$stats$overview$en._(this._root);
@@ -3381,6 +3503,18 @@ class Translations$learn$main$stats$decks$en {
 
 	/// en: 'No quizzes yet'
 	String get noAttempts => 'No quizzes yet';
+
+	/// en: '{pace}/q'
+	String pacePerQuestion({required Object pace}) => '${pace}/q';
+
+	/// en: 'Improving (+{delta}%)'
+	String trendImproving({required Object delta}) => 'Improving (+${delta}%)';
+
+	/// en: 'Down {delta}%'
+	String trendSlipping({required Object delta}) => 'Down ${delta}%';
+
+	/// en: 'Holding steady'
+	String get trendSteady => 'Holding steady';
 }
 
 // Path: learn.main.stats.deckDetail
@@ -3554,6 +3688,21 @@ class Translations$learn$create$name$errors$en {
 
 	/// en: 'Give your deck a name to continue'
 	String get empty => 'Give your deck a name to continue';
+}
+
+// Path: learn.create.methods.scanGenerate
+class Translations$learn$create$methods$scanGenerate$en {
+	Translations$learn$create$methods$scanGenerate$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Scan & generate'
+	String get title => 'Scan & generate';
+
+	/// en: 'Scan pages right now and turn them into questions'
+	String get subtitle => 'Scan pages right now and turn them into questions';
 }
 
 // Path: learn.create.methods.generateDocuments
@@ -3867,6 +4016,33 @@ class Translations$docs$transcription$dialogs$transcribeAgain$actions$en {
 	String get cancel => _root.common.actions.cancel;
 }
 
+// Path: learn.main.stats.selection.deleteDialog
+class Translations$learn$main$stats$selection$deleteDialog$en {
+	Translations$learn$main$stats$selection$deleteDialog$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {Delete {n: int} attempt?} (other) {Delete {n: int} attempts?}'
+	String title({required int n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Delete ${n} attempt?',
+		other: 'Delete ${n} attempts?',
+	);
+
+	/// en: '(one) {This attempt cannot be recovered and might affect your overall performance reviews.} (other) {These attempts cannot be recovered and might affect your overall performance reviews.}'
+	String attemptsMessage({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'This attempt cannot be recovered and might affect your overall performance reviews.',
+		other: 'These attempts cannot be recovered and might affect your overall performance reviews.',
+	);
+
+	/// en: '(one) {All quiz attempts for this deck cannot be recovered and might affect your overall performance reviews.} (other) {All quiz attempts for these {n: int} decks cannot be recovered and might affect your overall performance reviews.}'
+	String decksMessage({required int n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'All quiz attempts for this deck cannot be recovered and might affect your overall performance reviews.',
+		other: 'All quiz attempts for these ${n} decks cannot be recovered and might affect your overall performance reviews.',
+	);
+}
+
 // Path: learn.main.stats.deckDetail.overview
 class Translations$learn$main$stats$deckDetail$overview$en {
 	Translations$learn$main$stats$deckDetail$overview$en._(this._root);
@@ -3943,6 +4119,21 @@ class Translations$learn$main$stats$deckDetail$history$en {
 
 	/// en: 'Yesterday'
 	String get yesterday => 'Yesterday';
+
+	/// en: 'Attempt #{n}'
+	String attemptNumber({required Object n}) => 'Attempt #${n}';
+
+	/// en: 'On avg'
+	String get deltaSame => 'On avg';
+
+	/// en: 'Faster -{delta}s/q'
+	String paceFaster({required Object delta}) => 'Faster -${delta}s/q';
+
+	/// en: 'Slower +{delta}s/q'
+	String paceSlower({required Object delta}) => 'Slower +${delta}s/q';
+
+	/// en: 'New best'
+	String get newBestBadge => 'New best';
 
 	List<String> get months => [
 		'Jan',
@@ -4323,6 +4514,13 @@ extension on Translations {
 			'learn.main.stats.emptySubtitle' => 'Finish at least one quiz to see your average score, consistency, and progress by deck.',
 			'learn.main.stats.backToLearn' => 'Back to Learn',
 			'learn.main.stats.deletedDeck' => 'Deleted deck',
+			'learn.main.stats.selection.selectAction' => 'Select',
+			'learn.main.stats.selection.selectAll' => 'Select all',
+			'learn.main.stats.selection.unselectAll' => 'Unselect all',
+			'learn.main.stats.selection.deleteAttemptTooltip' => 'Delete this attempt',
+			'learn.main.stats.selection.deleteDialog.title' => ({required int n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} attempt?', other: 'Delete ${n} attempts?', ), 
+			'learn.main.stats.selection.deleteDialog.attemptsMessage' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This attempt cannot be recovered and might affect your overall performance reviews.', other: 'These attempts cannot be recovered and might affect your overall performance reviews.', ), 
+			'learn.main.stats.selection.deleteDialog.decksMessage' => ({required int n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'All quiz attempts for this deck cannot be recovered and might affect your overall performance reviews.', other: 'All quiz attempts for these ${n} decks cannot be recovered and might affect your overall performance reviews.', ), 
 			'learn.main.stats.overview.avgScore' => 'Avg quiz score',
 			'learn.main.stats.overview.quizzesTaken' => 'Quizzes taken',
 			'learn.main.stats.overview.consistency' => 'Consistency',
@@ -4348,6 +4546,10 @@ extension on Translations {
 			'learn.main.stats.decks.avgScoreLabel' => 'Avg score',
 			'learn.main.stats.decks.bestLabel' => ({required Object value}) => 'Best: ${value}%',
 			'learn.main.stats.decks.noAttempts' => 'No quizzes yet',
+			'learn.main.stats.decks.pacePerQuestion' => ({required Object pace}) => '${pace}/q',
+			'learn.main.stats.decks.trendImproving' => ({required Object delta}) => 'Improving (+${delta}%)',
+			'learn.main.stats.decks.trendSlipping' => ({required Object delta}) => 'Down ${delta}%',
+			'learn.main.stats.decks.trendSteady' => 'Holding steady',
 			'learn.main.stats.deckDetail.emptyTitle' => 'No quizzes for this deck yet',
 			'learn.main.stats.deckDetail.emptySubtitle' => 'Finish a quiz in this deck to see your score range, topic breakdown, and past attempts.',
 			'learn.main.stats.deckDetail.backAction' => 'Back',
@@ -4369,6 +4571,11 @@ extension on Translations {
 			'learn.main.stats.deckDetail.history.deltaBelow' => ({required Object delta}) => '${delta}% vs avg',
 			'learn.main.stats.deckDetail.history.today' => 'Today',
 			'learn.main.stats.deckDetail.history.yesterday' => 'Yesterday',
+			'learn.main.stats.deckDetail.history.attemptNumber' => ({required Object n}) => 'Attempt #${n}',
+			'learn.main.stats.deckDetail.history.deltaSame' => 'On avg',
+			'learn.main.stats.deckDetail.history.paceFaster' => ({required Object delta}) => 'Faster -${delta}s/q',
+			'learn.main.stats.deckDetail.history.paceSlower' => ({required Object delta}) => 'Slower +${delta}s/q',
+			'learn.main.stats.deckDetail.history.newBestBadge' => 'New best',
 			'learn.main.stats.deckDetail.history.months.0' => 'Jan',
 			'learn.main.stats.deckDetail.history.months.1' => 'Feb',
 			'learn.main.stats.deckDetail.history.months.2' => 'Mar',
@@ -4553,6 +4760,22 @@ extension on Translations {
 			'learn.create.name.hint' => 'e.g., Biology midterm',
 			'learn.create.name.shuffle' => 'Suggest another name',
 			'learn.create.name.errors.empty' => 'Give your deck a name to continue',
+			'learn.create.quickScan.title' => 'Scan pages',
+			'learn.create.quickScan.savedToDocuments' => ({required String name}) => 'Saved scans to "${name}".',
+			'learn.create.quickScan.savedWithIssues' => ({required String name, required String error}) => 'Saved scans to "${name}", with issues: ${error}',
+			'learn.create.quickScan.saveFailed' => 'Quiz generated, but saving your scans failed.',
+			'learn.create.quickScan.saveFailedWithReason' => ({required String error}) => 'Quiz generated, but saving your scans failed: ${error}',
+			'learn.create.quickScan.sectionTitle' => ({required int count, required int max}) => 'Scanned (${count}/${max})',
+			'learn.create.quickScan.emptyTitle' => 'No pages scanned yet',
+			'learn.create.quickScan.emptySubtitle' => ({required int max}) => 'Scan up to ${max} pages to generate quiz questions.',
+			'learn.create.quickScan.scanPages' => 'Scan pages',
+			'learn.create.quickScan.scanAgain' => 'Scan again',
+			'learn.create.quickScan.limitReached' => ({required int max}) => 'Limit reached (${max}/${max})',
+			'learn.create.quickScan.saveDocumentsLabel' => 'Save documents as well',
+			'learn.create.quickScan.excessPruned' => ({required int max, required int dropped}) => 'Max ${max} pages — ${dropped} extra skipped.',
+			'learn.create.quickScan.scanFailed' => 'Could not open the scanner. Please try again.',
+			'learn.create.methods.scanGenerate.title' => 'Scan & generate',
+			'learn.create.methods.scanGenerate.subtitle' => 'Scan pages right now and turn them into questions',
 			'learn.create.methods.title' => 'Choose Question Source',
 			'learn.create.methods.appendTitle' => 'Choose Source to Add',
 			'learn.create.methods.generateDocuments.title' => 'From your documents',
@@ -4642,12 +4865,20 @@ extension on Translations {
 			'learn.questionBank.dialog.removeFromDecks' => 'Remove from deck...',
 			'learn.questionBank.dialog.deleteQuestionTooltip' => 'Delete question',
 			'learn.questionBank.dialog.editQuestionTooltip' => 'Edit question',
+			_ => null,
+		} ?? switch (path) {
+			'learn.questionBank.minQuestionsDialog.title' => 'Cannot delete yet',
+			'learn.questionBank.minQuestionsDialog.message' => ({required int min}) => 'Decks must keep at least ${min} questions. Deselect questions belonging to these decks first:',
+			'learn.questionBank.minQuestionsDialog.deckBreakdown' => ({required int current, required int removing, required int remaining, required int min}) => '${current} now · removing ${removing} · ${remaining} left (min ${min})',
 			'learn.questionBank.deleteDialog.title' => 'Delete question?',
 			'learn.questionBank.deleteDialog.message' => 'This question will be permanently deleted and removed from all decks it belongs to. Your study stats and past attempt history will remain safe.',
 			'learn.questionBank.deleteDialog.confirm' => 'Delete',
 			'learn.questionBank.removeFromDecksSheet.title' => 'Remove from deck',
 			'learn.questionBank.removeFromDecksSheet.subtitle' => 'Select the decks to remove this question from. Decks at the minimum question limit cannot be selected.',
 			'learn.questionBank.removeFromDecksSheet.confirm' => 'Confirm',
+			'learn.questionBank.sectionTitle' => 'All questions',
+			'learn.questionBank.deleteSelectedDialog.title' => ({required int n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} question?', other: 'Delete ${n} questions?', ), 
+			'learn.questionBank.deleteSelectedDialog.message' => ({required int n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This question will be removed from the bank and any decks using it. Past quiz stats stay intact, and this cannot be undone.', other: 'These ${n} questions will be removed from the bank and any decks using them. Past quiz stats stay intact, and this cannot be undone.', ), 
 			'learn.questionEdit.title' => 'Edit Question',
 			'learn.questionEdit.createTitle' => 'Add Question',
 			'learn.questionEdit.promptLabel' => 'Question',
@@ -4674,8 +4905,6 @@ extension on Translations {
 			'learn.questionEdit.saveDialog.message' => 'Update this question across all decks that use it?',
 			'learn.questionEdit.createSaveDialog.title' => 'Add question?',
 			'learn.questionEdit.createSaveDialog.message' => 'Add this question to your question bank?',
-			_ => null,
-		} ?? switch (path) {
 			'learn.attemptResumeDialog.flashcardsTitle' => 'Continue flashcards?',
 			'learn.attemptResumeDialog.quizTitle' => 'Continue quiz?',
 			'learn.attemptResumeDialog.message' => ({required Object answered, required Object total}) => 'You have an unfinished session (${answered} of ${total} completed). Would you like to continue where you left off or restart?',

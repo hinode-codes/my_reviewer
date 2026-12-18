@@ -65,10 +65,15 @@ class _MethodCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     final (title, subtitle, icon) = switch (method) {
+      QuizCreateMethod.scanAndGenerate => (
+        strings.scanGenerate.title,
+        strings.scanGenerate.subtitle,
+        Icons.document_scanner_outlined,
+      ),
       QuizCreateMethod.generateFromDocuments => (
         strings.generateDocuments.title,
         strings.generateDocuments.subtitle,
-        Icons.document_scanner_outlined,
+        Icons.description_outlined,
       ),
       QuizCreateMethod.generateFromNotes => (
         strings.generateNotes.title,
@@ -88,6 +93,11 @@ class _MethodCard extends StatelessWidget {
     };
 
     final (background, foreground, border) = switch (method) {
+      QuizCreateMethod.scanAndGenerate => (
+        colorScheme.primary,
+        colorScheme.onPrimary,
+        colorScheme.primary,
+      ),
       QuizCreateMethod.generateFromDocuments => (
         colorScheme.primaryContainer,
         colorScheme.onPrimaryContainer,

@@ -24,6 +24,13 @@ class QuizSourceInspector {
   final ITranscriptionReadRepository _transcriptionReadRepo;
 
   Future<QuizSourceSummary> inspect(QuizGenerationSource source) async {
+    if (source.tempImagePaths.isNotEmpty) {
+      return QuizSourceSummary(
+        pageCount: source.tempImagePaths.length,
+        untranscribedCount: source.tempImagePaths.length,
+      );
+    }
+
     if (source.docIds.isNotEmpty) {
       var untranscribed = 0;
       for (final docId in source.docIds) {

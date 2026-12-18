@@ -31,6 +31,7 @@ class PreparedQuizMaterial {
     required this.combinedText,
     required this.images,
     required this.primarySourceDocId,
+    this.sourceDocIds = const [],
   });
 
   final String combinedText;
@@ -39,6 +40,9 @@ class PreparedQuizMaterial {
   /// Provenance doc ID recorded on generated questions when generated from a
   /// single page (or the first page of a selection).
   final String? primarySourceDocId;
+
+  /// Every existing scanned document ID loaded for this generation job.
+  final List<String> sourceDocIds;
 
   bool get isEmpty => combinedText.trim().isEmpty && images.isEmpty;
 }
@@ -89,11 +93,47 @@ class QuizSourceLoader {
       }
     }
 
+    for (var i = 0; i < payload.tempImagePaths.length; i++) {
+      final path = payload.tempImagePaths[i];
+      if (!await File(path).exists()) {
+        continue;
+      }
+
+      final imageBytes = await _compressImageFile(path);
+      images.add(
+        PreparedQuizPageImage(
+          docId: 'temp_$i',
+          mimeType: ocrImageMimeType,
+          bytes: imageBytes,
+        ),
+      );
+    }
+
     return PreparedQuizMaterial(
       combinedText: textSections.join('\n\n'),
       images: images,
       primarySourceDocId: docs.isNotEmpty ? docs.first.id : null,
+      sourceDocIds: [for (final doc in docs) doc.id],
     );
+  }
+
+  Future<Uint8List> _compressPageImage(ScannedDocumentsDbModelData doc) {
+    final absPath = _storageLayout.pageAbsolutePath(
+      doc.groupId,
+      doc.id,
+      doc.ext,
+    );
+    return _compressImageFile(absPath);
+  }
+
+  Future<Uint8List> _compressImageFile(String absPath) async {
+    final compressed = await FlutterImageCompress.compressWithFile(
+      absPath,
+      minWidth: OcrEngineConfig.maxImageDimension,
+      minHeight: OcrEngineConfig.maxImageDimension,
+      quality: OcrEngineConfig.jpegQuality,
+    );
+    return compressed ?? await File(absPath).readAsBytes();
   }
 
   Future<List<ScannedDocumentsDbModelData>> _resolveDocuments(
@@ -151,20 +191,5 @@ class QuizSourceLoader {
     } catch (_) {
       return null;
     }
-  }
-
-  Future<Uint8List> _compressPageImage(ScannedDocumentsDbModelData doc) async {
-    final absPath = _storageLayout.pageAbsolutePath(
-      doc.groupId,
-      doc.id,
-      doc.ext,
-    );
-    final compressed = await FlutterImageCompress.compressWithFile(
-      absPath,
-      minWidth: OcrEngineConfig.maxImageDimension,
-      minHeight: OcrEngineConfig.maxImageDimension,
-      quality: OcrEngineConfig.jpegQuality,
-    );
-    return compressed ?? await File(absPath).readAsBytes();
   }
 }

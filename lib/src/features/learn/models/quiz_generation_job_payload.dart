@@ -10,6 +10,8 @@ part 'quiz_generation_job_payload.g.dart';
 class QuizGenerationJobPayload {
   const QuizGenerationJobPayload({
     this.docIds = const [],
+    this.tempImagePaths = const [],
+    this.saveScannedDocuments = false,
     this.sourceGroupId,
     this.sourceText,
     this.preferTranscriptions = true,
@@ -36,6 +38,14 @@ class QuizGenerationJobPayload {
 
   /// Specific scanned page IDs to generate questions from.
   final List<String> docIds;
+
+  /// Temporary scanned image paths from quick scan. Downscaled right before
+  /// quiz generation runs.
+  final List<String> tempImagePaths;
+
+  /// When `true` and [tempImagePaths] is non-empty, save these scans into the
+  /// scanned documents library independently after quiz generation finishes.
+  final bool saveScannedDocuments;
 
   /// Optional scanned document group ID. If [docIds] is empty, all pages in
   /// this group are used in page order.
@@ -70,6 +80,7 @@ class QuizGenerationJobPayload {
 
   bool get hasAnySource =>
       docIds.isNotEmpty ||
+      tempImagePaths.isNotEmpty ||
       (sourceGroupId != null && sourceGroupId!.trim().isNotEmpty) ||
       (sourceText != null && sourceText!.trim().isNotEmpty);
 
@@ -86,6 +97,10 @@ class QuizGenerationJobResult {
     required this.questionsCreated,
     required this.questionsDeduplicated,
     required this.questionIds,
+    this.savedDocuments = false,
+    this.savedGroupId,
+    this.savedGroupName,
+    this.saveDocumentsError,
   });
 
   factory QuizGenerationJobResult.fromJson(Map<String, dynamic> json) =>
@@ -99,6 +114,10 @@ class QuizGenerationJobResult {
   final int questionsCreated;
   final int questionsDeduplicated;
   final List<String> questionIds;
+  final bool savedDocuments;
+  final String? savedGroupId;
+  final String? savedGroupName;
+  final String? saveDocumentsError;
 
   Map<String, dynamic> toJson() => _$QuizGenerationJobResultToJson(this);
 

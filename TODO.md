@@ -46,10 +46,10 @@ ui enhancement:
 - [x] match inkwell with dimensions of selection border in scanned documents grid
 - [x] add button in appbar in learn main screen can be changed to a help icon that goes to documentation page
 
-- remove attempts with confirmation (for cleanup of storage)
-- remove deck attempts with confirmation (for cleanup of storage)
+- [x] remove attempts with confirmation (for cleanup of storage)
+- [x] remove deck attempts with confirmation (for cleanup of storage)
 - bulk delete of questions in question bank
-- change how attempts are shown (deck and deck quizzes) to make it more scannable.
+- [x] change how attempts are shown (deck and deck quizzes) to make it more scannable.
 
 optional:
 

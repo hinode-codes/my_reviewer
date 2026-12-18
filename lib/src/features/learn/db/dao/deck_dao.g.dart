@@ -19,6 +19,8 @@ mixin _$DeckDaoMixin on DatabaseAccessor<AppDatabase> {
   $DeckQuestionsDbModelTable get deckQuestionsDbModel =>
       attachedDatabase.deckQuestionsDbModel;
   $AttemptsDbModelTable get attemptsDbModel => attachedDatabase.attemptsDbModel;
+  $DeckSourceDocumentsDbModelTable get deckSourceDocumentsDbModel =>
+      attachedDatabase.deckSourceDocumentsDbModel;
   DeckDaoManager get managers => DeckDaoManager(this);
 }
 
@@ -67,5 +69,11 @@ class DeckDaoManager {
       $$AttemptsDbModelTableTableManager(
         _db.attachedDatabase,
         _db.attemptsDbModel,
+      );
+  $$DeckSourceDocumentsDbModelTableTableManager
+  get deckSourceDocumentsDbModel =>
+      $$DeckSourceDocumentsDbModelTableTableManager(
+        _db.attachedDatabase,
+        _db.deckSourceDocumentsDbModel,
       );
 }

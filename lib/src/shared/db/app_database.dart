@@ -24,8 +24,8 @@ import 'package:my_reviewer/src/shared/db/dao/jobs_dao.dart';
 import 'package:my_reviewer/src/shared/db/models/folders_db_model.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
+import 'package:path_provider/path_provider.dart';
 
 part 'app_database.g.dart';
 
@@ -45,6 +45,7 @@ part 'app_database.g.dart';
     AttemptsDbModel,
     AttemptAnswersDbModel,
     QuestionSrsDbModel,
+    DeckSourceDocumentsDbModel,
   ],
   daos: [
     ScannedDocumentGroupsDao,
@@ -64,7 +65,22 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  static QueryExecutor _openConnection() {
+    return driftDatabase(
+      name: 'my_reviewer',
+      native: DriftNativeOptions(
+        databaseDirectory: getApplicationDocumentsDirectory,
+        shareAcrossIsolates: true,
+        setup: (database) {
+          database.execute('PRAGMA journal_mode = WAL;');
+          database.execute('PRAGMA busy_timeout = 5000;');
+          database.execute('PRAGMA foreign_keys = ON;');
+        },
+      ),
+    );
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -78,21 +94,40 @@ class AppDatabase extends _$AppDatabase {
               'ON jobs_db_model (type, status, created_at)',
         ),
       );
+      await _createDeckSourceDocumentsIndex(m);
     },
-    onUpgrade: (m, from, to) async {},
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(deckSourceDocumentsDbModel);
+        await _createDeckSourceDocumentsIndex(m);
+        // Inner-join ScannedDocumentsDbModel so orphaned legacy sourceDocIds
+        // do not trip PRAGMA foreign_keys = ON during backfill.
+        await customStatement(
+          'INSERT OR IGNORE INTO ${deckSourceDocumentsDbModel.actualTableName} '
+          '(${deckSourceDocumentsDbModel.deckId.name}, '
+          '${deckSourceDocumentsDbModel.docId.name}) '
+          'SELECT DISTINCT '
+          'dq.${deckQuestionsDbModel.deckId.name}, '
+          'q.${questionsDbModel.sourceDocId.name} '
+          'FROM ${deckQuestionsDbModel.actualTableName} dq '
+          'INNER JOIN ${questionsDbModel.actualTableName} q '
+          'ON q.${questionsDbModel.id.name} = dq.${deckQuestionsDbModel.questionId.name} '
+          'INNER JOIN ${scannedDocumentsDbModel.actualTableName} d '
+          'ON d.${scannedDocumentsDbModel.id.name} = q.${questionsDbModel.sourceDocId.name} '
+          'WHERE q.${questionsDbModel.sourceDocId.name} IS NOT NULL',
+        );
+      }
+    },
   );
 
-  static QueryExecutor _openConnection() {
-    return driftDatabase(
-      name: 'my_reviewer',
-      native: DriftNativeOptions(
-        databaseDirectory: getApplicationDocumentsDirectory,
-        shareAcrossIsolates: true,
-        setup: (database) {
-          database.execute('PRAGMA journal_mode = WAL;');
-          database.execute('PRAGMA busy_timeout = 5000;');
-          database.execute('PRAGMA foreign_keys = ON;');
-        },
+  Future<void> _createDeckSourceDocumentsIndex(Migrator m) {
+    final table = deckSourceDocumentsDbModel.actualTableName;
+    final docIdCol = deckSourceDocumentsDbModel.docId.name;
+    return m.createIndex(
+      Index(
+        'deck_source_documents_doc_id_idx',
+        'CREATE INDEX IF NOT EXISTS deck_source_documents_doc_id_idx '
+            'ON $table ($docIdCol)',
       ),
     );
   }

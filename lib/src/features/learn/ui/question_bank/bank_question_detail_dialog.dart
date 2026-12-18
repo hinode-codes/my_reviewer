@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/controllers/question_bank_controller.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
+import 'package:my_reviewer/src/features/learn/ui/question_bank/minimum_deck_block_dialog.dart';
 import 'package:my_reviewer/src/features/learn/ui/question_bank/remove_from_decks_sheet.dart';
 import 'package:my_reviewer/src/features/learn/ui/shared/question_detail_dialog_shell.dart';
 import 'package:my_reviewer/src/routes.dart';
@@ -102,6 +103,16 @@ class _BankQuestionDetailDialogState extends State<BankQuestionDetailDialog> {
   }
 
   Future<void> _handleDeleteQuestion(BuildContext context) async {
+    final violations = await widget.controller.findMinimumDeckViolations([
+      widget.question.id,
+    ]);
+    if (!context.mounted) return;
+
+    if (violations.isNotEmpty) {
+      await MinimumDeckBlockDialog.show(context, violations: violations);
+      return;
+    }
+
     final copy = t.learn.questionBank.deleteDialog;
     final choice = await ConfirmationDialog.show(
       context,

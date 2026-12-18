@@ -14,9 +14,10 @@ import 'package:my_reviewer/src/features/learn/controllers/quiz_document_source_
 import 'package:my_reviewer/src/features/learn/controllers/quiz_existing_questions_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_json_import_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_notes_source_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_quick_scan_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_stats_controller.dart';
-import 'package:my_reviewer/src/features/learn/db/dao/deck_stats_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/deck_stats_controller.dart';
 import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/i_quiz_job_queue.dart';
 import 'package:my_reviewer/src/features/learn/repositories/question_repository.dart';
@@ -274,6 +275,12 @@ Future<void> setupLocator() async {
     (attemptId, _) => AttemptStatsController(
       attemptId: attemptId,
       activityRepository: getIt<QuizActivityRepository>(),
+    ),
+  );
+  getIt.registerFactoryParam<QuizQuickScanController, String?, void>(
+    (targetDeckId, _) => QuizQuickScanController(
+      targetDeckId: targetDeckId,
+      scannerService: getIt<IDocumentScannerService>(),
     ),
   );
   await getIt.allReady();

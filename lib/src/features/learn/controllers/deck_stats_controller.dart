@@ -2,19 +2,26 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
+import 'package:my_reviewer/src/features/learn/controllers/stats_selection_feed.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_stats_models.dart';
 import 'package:my_reviewer/src/features/learn/repositories/deck_repository.dart';
 import 'package:my_reviewer/src/features/learn/repositories/quiz_activity_repository.dart';
+import 'package:my_reviewer/src/features/learn/repositories/quiz_attempt_repository.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
+import 'package:my_reviewer/src/shared/controllers/selection/selectable_items.dart';
+import 'package:my_reviewer/src/shared/controllers/task_controller.dart';
+import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 class DeckStatsController extends ChangeNotifier {
   DeckStatsController({
     required this.deckId,
     QuizActivityRepository? activityRepository,
     DeckRepository? deckRepository,
+    QuizAttemptRepository? attemptRepository,
   }) : _activityRepo = activityRepository ?? getIt<QuizActivityRepository>(),
-       _deckRepo = deckRepository ?? getIt<DeckRepository>() {
+       _deckRepo = deckRepository ?? getIt<DeckRepository>(),
+       _attemptRepo = attemptRepository ?? getIt<QuizAttemptRepository>() {
     _subscribe();
   }
 
@@ -23,6 +30,15 @@ class DeckStatsController extends ChangeNotifier {
   final String deckId;
   final QuizActivityRepository _activityRepo;
   final DeckRepository _deckRepo;
+  final QuizAttemptRepository _attemptRepo;
+
+  final StatsSelectionFeed<CompletedQuizAttemptRecord> _selectionFeed =
+      StatsSelectionFeed<CompletedQuizAttemptRecord>(keyOf: (a) => a.attemptId);
+
+  SelectableItems<CompletedQuizAttemptRecord> get selection =>
+      _selectionFeed.selection;
+
+  TaskController<int>? _deleteTask;
 
   StreamSubscription<List<CompletedQuizAttemptRecord>>? _attemptsSub;
   StreamSubscription<List<DeckSummary>>? _decksSub;
@@ -58,6 +74,7 @@ class DeckStatsController extends ChangeNotifier {
             _loadedAttempts = true;
             _attempts = rows;
             _recompute();
+            _selectionFeed.update(rows);
           },
           onError: (Object err) {
             if (_disposed) return;
@@ -126,6 +143,24 @@ class DeckStatsController extends ChangeNotifier {
         );
   }
 
+  TaskController<int> prepareDeleteSelectedTask(
+    List<CompletedQuizAttemptRecord> selected,
+  ) {
+    final attemptIds = [for (final attempt in selected) attempt.attemptId];
+
+    _deleteTask?.dispose();
+    final task = TaskController<int>((onProgress) async {
+      onProgress(const TaskProgress.preparing());
+      final deleted = await _attemptRepo.deleteCompletedQuizAttemptsByIds(
+        attemptIds,
+      );
+      onProgress(const TaskProgress.finishing());
+      return deleted;
+    });
+    _deleteTask = task;
+    return task;
+  }
+
   void _recompute() {
     _stats = DeckQuizStats.compute(
       deckId: deckId,
@@ -140,6 +175,8 @@ class DeckStatsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _deleteTask?.dispose();
+    _selectionFeed.dispose();
     unawaited(_attemptsSub?.cancel());
     unawaited(_decksSub?.cancel());
     unawaited(_categoriesSub?.cancel());

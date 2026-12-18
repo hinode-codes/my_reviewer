@@ -21,6 +21,17 @@ class QuizAttemptRepository {
 
   final QuizAttemptDao _attemptDao;
 
+  Future<int> deleteCompletedQuizAttemptsByIds(List<String> attemptIds) =>
+      _attemptDao.deleteCompletedQuizAttemptsByIds(attemptIds);
+
+  Future<int> deleteCompletedQuizAttemptsForDecks({
+    required List<String> deckIds,
+    required bool includeDeletedDeck,
+  }) => _attemptDao.deleteCompletedQuizAttemptsForDecks(
+    deckIds: deckIds,
+    includeDeletedDeck: includeDeletedDeck,
+  );
+
   /// Starts a new attempt attributed to the calendar day at [startedAt] using
   /// [QuizDay.utcOffsetMinutes].
   Future<QuizAttempt> startAttempt({

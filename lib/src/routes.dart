@@ -15,9 +15,10 @@ import 'package:my_reviewer/src/features/learn/controllers/quiz_existing_questio
 import 'package:my_reviewer/src/features/learn/controllers/quiz_generation_config_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_json_import_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_notes_source_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/quiz_quick_scan_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_session_controller.dart';
 import 'package:my_reviewer/src/features/learn/controllers/quiz_stats_controller.dart';
-import 'package:my_reviewer/src/features/learn/db/dao/deck_stats_controller.dart';
+import 'package:my_reviewer/src/features/learn/controllers/deck_stats_controller.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_create_method.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_create_target.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
@@ -37,6 +38,7 @@ import 'package:my_reviewer/src/features/learn/screens/quiz_create_import_screen
 import 'package:my_reviewer/src/features/learn/screens/quiz_create_methods_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/quiz_create_name_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/quiz_create_notes_screen.dart';
+import 'package:my_reviewer/src/features/learn/screens/quiz_create_quick_scan_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/quiz_session_screen.dart';
 import 'package:my_reviewer/src/features/learn/screens/quiz_stats_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/docs_main_controller.dart';
@@ -163,6 +165,9 @@ final pageViewerNavigatorKey = GlobalKey<NavigatorState>(
                 ),
                 TypedGoRoute<LearnCreateMethodsRouteData>(
                   path: "create/:target",
+                ),
+                TypedGoRoute<LearnCreateQuickScanRouteData>(
+                  path: "create/:target/scan",
                 ),
                 TypedGoRoute<LearnCreateDocumentsRouteData>(
                   path: "create/:target/documents",
@@ -458,10 +463,10 @@ class LearnRouteData extends GoRouteData with $LearnRouteData {
   }
 }
 
-Widget _buildAttemptStats(String attemptId) {
+Widget _buildAttemptStats(String attemptId, {bool allowDelete = true}) {
   return ChangeNotifierProvider<AttemptStatsController>(
     create: (_) => getIt<AttemptStatsController>(param1: attemptId),
-    child: const AttemptStatsScreen(),
+    child: AttemptStatsScreen(allowDelete: allowDelete),
   );
 }
 
@@ -658,7 +663,7 @@ class LearnDeckQuizAttemptStatsRouteData extends GoRouteData
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      _buildAttemptStats(attemptId);
+      _buildAttemptStats(attemptId, allowDelete: false);
 }
 
 class LearnDeckFlashcardsRouteData extends GoRouteData
@@ -743,6 +748,9 @@ class LearnCreateMethodsRouteData extends GoRouteData
     return QuizCreateMethodsScreen(
       onSelect: (QuizCreateMethod method) {
         final route = switch (method) {
+          QuizCreateMethod.scanAndGenerate => LearnCreateQuickScanRouteData(
+            target: target,
+          ),
           QuizCreateMethod.generateFromDocuments =>
             LearnCreateDocumentsRouteData(target: target),
           QuizCreateMethod.generateFromNotes => LearnCreateNotesRouteData(
@@ -757,6 +765,30 @@ class LearnCreateMethodsRouteData extends GoRouteData
         };
         unawaited(route.push<void>(context));
       },
+    );
+  }
+}
+
+class LearnCreateQuickScanRouteData extends GoRouteData
+    with $LearnCreateQuickScanRouteData {
+  const LearnCreateQuickScanRouteData({required this.target});
+
+  final String target;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ChangeNotifierProvider<QuizQuickScanController>(
+      create: (_) => getIt<QuizQuickScanController>(
+        param1: quizCreateTargetToDeckId(target),
+      ),
+      child: QuizCreateQuickScanScreen(
+        onContinue: (QuizGenerationSource source) => unawaited(
+          LearnCreateGenerateOptionsRouteData(
+            target: target,
+            $extra: source,
+          ).push<void>(context),
+        ),
+      ),
     );
   }
 }

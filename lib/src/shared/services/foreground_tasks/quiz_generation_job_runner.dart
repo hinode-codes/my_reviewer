@@ -1,6 +1,7 @@
 // lib/src/features/learn/services/quiz_generation_job_runner.dart
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
@@ -12,7 +13,10 @@ import 'package:my_reviewer/src/features/learn/repositories/quiz_category_reposi
 import 'package:my_reviewer/src/features/learn/services/quiz_source_loader.dart';
 import 'package:my_reviewer/src/features/learn/transfer/quiz_json_codec.dart';
 import 'package:my_reviewer/src/features/learn/transfer/quiz_json_models.dart';
- import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
+import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_write_repository.dart';
+import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/models/job/job_cancelled_exception.dart';
 import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';
@@ -21,6 +25,8 @@ import 'package:my_reviewer/src/shared/services/foreground_tasks/gemini_ocr_engi
 import 'package:my_reviewer/src/shared/services/foreground_tasks/gemini_quiz_generator_engine.dart';
 import 'package:my_reviewer/src/shared/services/foreground_tasks/ocr_prompt.dart';
 import 'package:my_reviewer/src/shared/utils/retry.dart';
+import 'package:my_reviewer/src/shared/utils/strings.dart';
+import 'package:path/path.dart' as p;
 
 class QuizGenerationJobRunner {
   QuizGenerationJobRunner({
@@ -31,8 +37,11 @@ class QuizGenerationJobRunner {
     required this._categoryRepository,
     required this._questionRepository,
     required this._deckRepository,
+    required this._documentReadRepo,
+    required this._documentWriteRepo,
+    String Function()? idGenerator,
     this._parser = const QuizJsonParser(),
-  });
+  }) : _idGenerator = idGenerator ?? generateId;
 
   final GeminiQuizGeneratorEngine _engine;
   final IJobReadRepository _jobReadRepo;
@@ -41,6 +50,9 @@ class QuizGenerationJobRunner {
   final QuizCategoryRepository _categoryRepository;
   final QuestionRepository _questionRepository;
   final DeckRepository _deckRepository;
+  final IScannedDocumentReadRepository _documentReadRepo;
+  final IScannedDocumentWriteRepository _documentWriteRepo;
+  final String Function() _idGenerator;
   final QuizJsonParser _parser;
 
   OcrStreamSession? _activeSession;
@@ -253,6 +265,43 @@ class QuizGenerationJobRunner {
       throw StateError('Model output contained no valid questions.');
     }
 
+    String? deckId = payload.targetDeckId?.trim();
+    String? deckName = payload.deckName?.trim();
+    final existingDeck = (deckId != null && deckId.isNotEmpty)
+        ? await _deckRepository.getById(deckId)
+        : null;
+    final fallbackName = _fallbackDeckName(items);
+    final preferredGroupName =
+        existingDeck?.name ??
+        ((deckName != null && deckName.isNotEmpty) ? deckName : fallbackName);
+
+    var savedDocuments = false;
+    String? savedGroupId;
+    String? savedGroupName;
+    var savedDocIds = const <String>[];
+    String? saveDocumentsError;
+
+    if (payload.saveScannedDocuments && payload.tempImagePaths.isNotEmpty) {
+      final current = await _jobReadRepo.getById(job.id);
+      if (current?.status != JobStatus.running) {
+        throw JobCancelledException(job.id);
+      }
+
+      final outcome = await _saveScannedDocumentsIndependently(
+        tempImagePaths: payload.tempImagePaths,
+        preferredGroupName: preferredGroupName,
+      );
+      savedDocuments = outcome.saved;
+      savedGroupId = outcome.groupId;
+      savedGroupName = outcome.groupName;
+      savedDocIds = outcome.savedDocIds;
+      saveDocumentsError = outcome.error;
+    }
+
+    final primarySourceDocId =
+        material.primarySourceDocId ??
+        (savedDocIds.isNotEmpty ? savedDocIds.first : null);
+
     final categoryIdByNormalizedName = <String, String>{};
     final orderedUniqueQuestionIds = <String>[];
     final seenQuestionIds = <String>{};
@@ -279,7 +328,7 @@ class QuizGenerationJobRunner {
 
       final draft = QuestionDraft(
         categoryId: categoryId,
-        sourceDocId: material.primarySourceDocId,
+        sourceDocId: primarySourceDocId,
         kind: item.draft.kind,
         difficulty: item.draft.difficulty,
         origin: QuestionOrigin.generated,
@@ -300,15 +349,9 @@ class QuizGenerationJobRunner {
       }
     }
 
-    // Patch 1: Guard against the target deck being deleted while generation was
-    // in flight (including a race right before appendQuestions), falling back
-    // to creating a new deck so generated questions aren't orphaned.
-    String? deckId = payload.targetDeckId?.trim();
-    String? deckName = payload.deckName?.trim();
     var appendedToExisting = false;
 
     if (deckId != null && deckId.isNotEmpty) {
-      final existingDeck = await _deckRepository.getById(deckId);
       if (existingDeck != null) {
         try {
           await _deckRepository.appendQuestions(
@@ -333,7 +376,7 @@ class QuizGenerationJobRunner {
 
     if (!appendedToExisting) {
       final resolvedName = (deckName == null || deckName.isEmpty)
-          ? _fallbackDeckName(items)
+          ? fallbackName
           : deckName;
       final createdDeck = await _deckRepository.create(
         name: resolvedName,
@@ -345,12 +388,45 @@ class QuizGenerationJobRunner {
       deckName = createdDeck.name;
     }
 
+    if (payload.saveScannedDocuments && payload.tempImagePaths.isNotEmpty) {
+      final current = await _jobReadRepo.getById(job.id);
+      if (current?.status != JobStatus.running) {
+        throw JobCancelledException(job.id);
+      }
+
+      final outcome = await _saveScannedDocumentsIndependently(
+        tempImagePaths: payload.tempImagePaths,
+        preferredGroupName: deckName ?? _fallbackDeckName(items),
+      );
+      savedDocuments = outcome.saved;
+      savedGroupId = outcome.groupId;
+      savedGroupName = outcome.groupName;
+      savedDocIds = outcome.savedDocIds;
+      saveDocumentsError = outcome.error;
+    }
+
+    final allSourceDocIds = <String>{...material.sourceDocIds, ...savedDocIds};
+    if (deckId != null && allSourceDocIds.isNotEmpty) {
+      try {
+        await _deckRepository.addSourceDocuments(deckId, allSourceDocIds);
+      } catch (error) {
+        // Non-fatal: the deck and questions are already persisted (for example,
+        // if the target deck was deleted right after appendQuestions).
+        logger.error(
+          'Failed recording source documents for deck $deckId: $error',
+        );
+      }
+    }
     final result = QuizGenerationJobResult(
       deckId: deckId,
       deckName: deckName,
       questionsCreated: questionsCreated,
       questionsDeduplicated: questionsDeduplicated,
       questionIds: orderedUniqueQuestionIds,
+      savedDocuments: savedDocuments,
+      savedGroupId: savedGroupId,
+      savedGroupName: savedGroupName,
+      saveDocumentsError: saveDocumentsError,
     );
 
     final marked = await _jobWriteRepo.markSucceeded(
@@ -365,9 +441,114 @@ class QuizGenerationJobRunner {
     return result;
   }
 
-  /// Extracts complete top-level JSON objects via string-aware brace-depth
-  /// scanning, tolerating code fences, numbered prefixes, multi-line objects,
-  /// JSON arrays, wrapper objects, and truncated trailing output.
+  Future<
+    ({
+      bool saved,
+      String? groupId,
+      String? groupName,
+      List<String> savedDocIds,
+      String? error,
+    })
+  >
+  _saveScannedDocumentsIndependently({
+    required List<String> tempImagePaths,
+    required String preferredGroupName,
+  }) async {
+    try {
+      final existingPaths = <String>[];
+      var missingCount = 0;
+
+      for (final path in tempImagePaths) {
+        if (await File(path).exists()) {
+          existingPaths.add(path);
+        } else {
+          missingCount++;
+        }
+      }
+
+      if (existingPaths.isEmpty) {
+        throw StateError('Scanned image files are no longer available.');
+      }
+
+      final groupId = _idGenerator();
+      final groupName = await _resolveUniqueGroupName(preferredGroupName);
+      final pages = <PendingScanPage>[
+        for (var i = 0; i < existingPaths.length; i++)
+          PendingScanPage(
+            id: _idGenerator(),
+            name: 'Page ${i + 1}',
+            sourceAbsolutePath: existingPaths[i],
+            ext: _extractExtension(existingPaths[i]),
+          ),
+      ];
+
+      await _documentWriteRepo.saveScannedDocuments(
+        groupId: groupId,
+        groupName: groupName,
+        pages: pages,
+      );
+
+      final warning = missingCount > 0
+          ? '$missingCount scanned image(s) were missing and skipped.'
+          : null;
+      if (warning != null) {
+        logger.error(warning);
+      }
+
+      return (
+        saved: true,
+        groupId: groupId,
+        groupName: groupName,
+        savedDocIds: [for (final page in pages) page.id],
+        error: warning,
+      );
+    } catch (error) {
+      logger.error(
+        'Failed saving quick-scanned documents after quiz generation: $error',
+      );
+      return (
+        saved: false,
+        groupId: null,
+        groupName: null,
+        savedDocIds: const <String>[],
+        error: error.toString(),
+      );
+    }
+  }
+
+  Future<String> _resolveUniqueGroupName(String preferredName) async {
+    final trimmed = preferredName.trim();
+    final base = trimmed.isEmpty ? 'Generated Quiz' : trimmed;
+    final existingGroups = await _documentReadRepo
+        .getAllScannedDocumentGroups();
+    final existingNames = {
+      for (final group in existingGroups) group.name.trim().toLowerCase(),
+    };
+
+    if (!existingNames.contains(base.toLowerCase())) {
+      return base;
+    }
+
+    final now = DateTime.now();
+    final withTimestamp = '${base}_${_formatTimestamp(now)}';
+    if (!existingNames.contains(withTimestamp.toLowerCase())) {
+      return withTimestamp;
+    }
+
+    return '${base}_${now.millisecondsSinceEpoch}';
+  }
+
+  static String _formatTimestamp(DateTime now) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${now.year}${two(now.month)}${two(now.day)}_'
+        '${two(now.hour)}${two(now.minute)}${two(now.second)}';
+  }
+
+  static String _extractExtension(String path) {
+    final raw = p.extension(path).replaceFirst('.', '').toLowerCase();
+    return raw.isEmpty ? 'jpg' : raw;
+  }
+
   ({List<dynamic> objects, int lastCompleteEndIndex})
   _extractCompleteJsonObjects(String raw) {
     final objects = [];
@@ -410,8 +591,6 @@ class QuizGenerationJobRunner {
             try {
               final decoded = jsonDecode(slice);
               if (decoded is Map<String, dynamic>) {
-                // Unwrap if the model emitted `{"questions": [...]}` instead
-                // of bare JSONL question objects.
                 if (!decoded.containsKey('prompt') &&
                     decoded['questions'] is List) {
                   for (final entry in decoded['questions'] as List) {
@@ -423,9 +602,7 @@ class QuizGenerationJobRunner {
                   objects.add(decoded);
                 }
               }
-            } catch (_) {
-              // Malformed object: skip while still advancing past its closing brace.
-            }
+            } catch (_) {}
             objectStart = -1;
           }
         }
@@ -445,8 +622,6 @@ class QuizGenerationJobRunner {
     return parsed.bundle?.questions ?? const [];
   }
 
-  /// Keeps only balanced top-level JSON objects so a resume never continues
-  /// mid-object, even if the model emitted multi-line JSON.
   String _completeBalancedPrefix(String? s) {
     if (s == null || s.isEmpty) return '';
     final endIndex = _extractCompleteJsonObjects(s).lastCompleteEndIndex;

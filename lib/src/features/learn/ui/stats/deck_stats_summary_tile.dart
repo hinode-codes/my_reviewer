@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_stats_models.dart';
+import 'package:my_reviewer/src/features/learn/models/stats_card_models.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/segmented_outcome_bar.dart';
+import 'package:my_reviewer/src/features/learn/ui/stats/stats_badge.dart';
+import 'package:my_reviewer/src/features/learn/ui/stats/stats_ui_mapper.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
@@ -8,43 +12,31 @@ class DeckStatsSummaryTile extends StatelessWidget {
     super.key,
     required this.summary,
     required this.onTap,
+    this.isSelectionActive = false,
   });
 
   final DeckQuizStatsSummary summary;
   final VoidCallback? onTap;
+  final bool isSelectionActive;
 
-  String _consistencyLabel(ScoreConsistency level) {
-    final strings = t.learn.main.stats.consistency;
-    return switch (level) {
-      ScoreConsistency.verySteady => strings.verySteady,
-      ScoreConsistency.fairlySteady => strings.fairlySteady,
-      ScoreConsistency.upAndDown => strings.upAndDown,
-      ScoreConsistency.notEnoughData => strings.notEnoughData,
-    };
-  }
+  static const double _badgeReserveWidth = AppSpacing.lg + AppSpacing.sm;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final strings = t.learn.main.stats;
-    final deckStrings = strings.decks;
-
-    final title = (summary.deckName == null || summary.deckName!.trim().isEmpty)
-        ? strings.deletedDeck
-        : summary.deckName!;
-
-    final consistency = ScoreConsistency.fromStdDev(
-      attemptCount: summary.attemptCount,
-      stdDevPercent: summary.stdDevAccuracy,
-    );
+    final deckStrings = t.learn.main.stats.decks;
+    final model = DeckSummaryCardModel.fromSummary(summary);
+    final mapper = StatsUiMapper(colorScheme);
+    final badges = mapper.deckBadges(model);
+    final effectiveOnTap = isSelectionActive ? null : onTap;
 
     return Material(
       color: colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: onTap,
+        onTap: effectiveOnTap,
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
@@ -57,54 +49,18 @@ class DeckStatsSummaryTile extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          summary.hasAttempts
-                              ? deckStrings.attemptCount(
-                                  n: summary.attemptCount,
-                                )
-                              : deckStrings.noAttempts,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      mapper.deckTitle(model.deckName),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                  if (summary.hasAttempts) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '${summary.averageAccuracy}%',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: colorScheme.primary,
-                          ),
-                        ),
-                        Text(
-                          deckStrings.avgScoreLabel,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  if (onTap != null) ...[
+                  if (isSelectionActive)
+                    const SizedBox(width: _badgeReserveWidth)
+                  else if (onTap != null) ...[
                     const SizedBox(width: AppSpacing.xs),
                     Icon(
                       Icons.chevron_right_rounded,
@@ -113,54 +69,47 @@ class DeckStatsSummaryTile extends StatelessWidget {
                   ],
                 ],
               ),
-              if (summary.attemptCount >= 2) ...[
+              if (!model.hasAttempts) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  deckStrings.noAttempts,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ] else ...[
+                const SizedBox(height: AppSpacing.lg),
+                SegmentedOutcomeTrack(
+                  breakdown: model.outcomes,
+                  semanticsLabel: mapper.deckTrackSemantics(model.outcomes),
+                ),
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
-                  spacing: AppSpacing.sm,
+                  spacing: AppSpacing.md,
                   runSpacing: AppSpacing.xs,
                   children: [
-                    _MiniMetricChip(
-                      label: deckStrings.bestLabel(
-                        value: summary.highestAccuracy,
-                      ),
+                    InlineMetaItem(
+                      icon: Icons.quiz_outlined,
+                      label: deckStrings.attemptCount(n: model.attemptCount),
                     ),
-                    if (consistency != ScoreConsistency.notEnoughData)
-                      _MiniMetricChip(label: _consistencyLabel(consistency)),
+                    InlineMetaItem(
+                      icon: Icons.speed_rounded,
+                      label: mapper.deckPaceLabel(model.avgTimePerQuestionMs),
+                    ),
+                    if (model.lastAttemptAt case final lastAt?)
+                      InlineMetaItem(
+                        icon: Icons.schedule_rounded,
+                        label: mapper.formatAttemptTimestamp(lastAt),
+                      ),
                   ],
                 ),
+                if (badges.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  StatsBadgeWrap(badges: badges),
+                ],
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniMetricChip extends StatelessWidget {
-  const _MiniMetricChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

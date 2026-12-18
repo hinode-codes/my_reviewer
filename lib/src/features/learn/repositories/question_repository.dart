@@ -19,6 +19,8 @@ class QuestionRepository {
     return row.toDomain(options);
   }
 
+  Future<Set<String>> getAllSourceDocIds() => _questionDao.getAllSourceDocIds();
+
   Future<List<SelectableExistingQuestion>> getSelectableQuestions({
     String? excludeDeckId,
   }) async {

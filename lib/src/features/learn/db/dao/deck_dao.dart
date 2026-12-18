@@ -14,10 +14,60 @@ part 'deck_dao.g.dart';
     DeckCoversDbModel,
     DeckQuestionsDbModel,
     AttemptsDbModel,
+    DeckSourceDocumentsDbModel,
   ],
 )
 class DeckDao extends DatabaseAccessor<AppDatabase> with _$DeckDaoMixin {
   DeckDao(super.db);
+
+  Future<Set<String>> getAllSourceDocIds() async {
+    final query = selectOnly(deckSourceDocumentsDbModel, distinct: true)
+      ..addColumns([deckSourceDocumentsDbModel.docId]);
+    final rows = await query.get();
+    return {
+      for (final row in rows) row.read(deckSourceDocumentsDbModel.docId)!,
+    };
+  }
+
+  Future<void> addSourceDocuments(
+    String deckId,
+    Iterable<String> docIds,
+  ) async {
+    final uniqueIds = {
+      for (final id in docIds)
+        if (id.trim().isNotEmpty) id.trim(),
+    };
+    if (uniqueIds.isEmpty) return;
+
+    final existingRows = await (select(
+      scannedDocumentsDbModel,
+    )..where((d) => d.id.isIn(uniqueIds))).get();
+    if (existingRows.isEmpty) return;
+
+    await batch((b) {
+      for (final doc in existingRows) {
+        b.insert(
+          deckSourceDocumentsDbModel,
+          DeckSourceDocumentsDbModelCompanion.insert(
+            deckId: deckId,
+            docId: doc.id,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+    });
+  }
+
+  Future<Set<String>> getSourceDocIds(String deckId) async {
+    final query = selectOnly(deckSourceDocumentsDbModel)
+      ..addColumns([deckSourceDocumentsDbModel.docId])
+      ..where(deckSourceDocumentsDbModel.deckId.equals(deckId));
+    final rows = await query.get();
+    return {
+      for (final row in rows) row.read(deckSourceDocumentsDbModel.docId)!,
+    };
+  }
+
   Future<({DecksDbModelData deck, DeckCoversDbModelData? cover})?> getById(
     String id,
   ) async {

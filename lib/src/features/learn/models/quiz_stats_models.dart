@@ -45,17 +45,28 @@ class DeckQuizStatsSummary {
     required this.deckId,
     required this.deckName,
     required this.attemptCount,
+    required this.totalCorrect,
+    required this.totalIncorrect,
+    required this.totalSkipped,
+    required this.totalTimeMs,
     required this.averageAccuracy,
     required this.highestAccuracy,
     required this.lowestAccuracy,
     required this.stdDevAccuracy,
     required this.recentDeltaPercent,
+    required this.recentTrendDelta,
     required this.lastAttemptAt,
   });
+  static const String deletedDeckKey = '__deleted_deck__';
 
+  String get groupKey => deckId ?? deletedDeckKey;
   final String? deckId;
   final String? deckName;
   final int attemptCount;
+  final int totalCorrect;
+  final int totalIncorrect;
+  final int totalSkipped;
+  final int totalTimeMs;
   final int averageAccuracy;
   final int highestAccuracy;
   final int lowestAccuracy;
@@ -63,7 +74,15 @@ class DeckQuizStatsSummary {
 
   /// Latest attempt accuracy minus overall deck average (null if < 2 attempts).
   final int? recentDeltaPercent;
+
+  /// Mean of latest up-to-5 attempts minus overall deck average (null if < 2).
+  final int? recentTrendDelta;
   final DateTime? lastAttemptAt;
+
+  int get totalQuestions => totalCorrect + totalIncorrect + totalSkipped;
+
+  int get avgTimePerQuestionMs =>
+      QuizMathStats.averagePaceMs(totalTimeMs, totalQuestions);
 
   bool get hasAttempts => attemptCount > 0;
   bool get canOpenDetails => hasAttempts && deckId != null;
@@ -130,7 +149,8 @@ class GlobalQuizStats {
   static const int _trendWindowSize = 5;
   static const int _chartPointLimit = 10;
   static const int _minCategoryAnswers = 3;
-  static const String _deletedDeckGroupKey = '__deleted_deck__';
+  static const String _deletedDeckGroupKey =
+      DeckQuizStatsSummary.deletedDeckKey;
 
   static GlobalQuizStats compute({
     required List<CompletedQuizAttemptRecord> attemptsNewestFirst,
@@ -221,18 +241,36 @@ class GlobalQuizStats {
             deckId: actualDeckId,
             deckName: resolvedName,
             attemptCount: 0,
+            totalCorrect: 0,
+            totalIncorrect: 0,
+            totalSkipped: 0,
+            totalTimeMs: 0,
             averageAccuracy: 0,
             highestAccuracy: 0,
             lowestAccuracy: 0,
             stdDevAccuracy: 0,
             recentDeltaPercent: null,
+            recentTrendDelta: null,
             lastAttemptAt: null,
           ),
         );
         continue;
       }
 
-      final deckScores = [for (final a in deckAttempts) a.accuracyPercent];
+      var deckCorrect = 0;
+      var deckIncorrect = 0;
+      var deckSkipped = 0;
+      var deckTimeMs = 0;
+      final deckScores = <double>[];
+
+      for (final attempt in deckAttempts) {
+        deckCorrect += attempt.correctCount;
+        deckIncorrect += attempt.incorrectCount;
+        deckSkipped += attempt.skippedCount;
+        deckTimeMs += attempt.timeMs;
+        deckScores.add(attempt.accuracyPercent);
+      }
+
       final deckMean = QuizMathStats.mean(deckScores);
       final deckSd = QuizMathStats.standardDeviation(
         deckScores,
@@ -240,20 +278,33 @@ class GlobalQuizStats {
       );
       final deckHigh = deckScores.reduce(math.max).round();
       final deckLow = deckScores.reduce(math.min).round();
-      final deckDelta = deckScores.length >= 2
-          ? (deckScores.first - deckMean).round()
-          : null;
+
+      int? deckDelta;
+      int? deckRecentTrendDelta;
+      if (deckScores.length >= 2) {
+        deckDelta = (deckScores.first - deckMean).round();
+        final recentWindow = deckScores
+            .take(_trendWindowSize)
+            .toList(growable: false);
+        deckRecentTrendDelta = (QuizMathStats.mean(recentWindow) - deckMean)
+            .round();
+      }
 
       deckSummaries.add(
         DeckQuizStatsSummary(
           deckId: actualDeckId,
           deckName: resolvedName,
           attemptCount: deckAttempts.length,
+          totalCorrect: deckCorrect,
+          totalIncorrect: deckIncorrect,
+          totalSkipped: deckSkipped,
+          totalTimeMs: deckTimeMs,
           averageAccuracy: deckMean.round(),
           highestAccuracy: deckHigh,
           lowestAccuracy: deckLow,
           stdDevAccuracy: deckSd.round(),
           recentDeltaPercent: deckDelta,
+          recentTrendDelta: deckRecentTrendDelta,
           lastAttemptAt: deckAttempts.first.completedAt,
         ),
       );
@@ -290,6 +341,11 @@ class GlobalQuizStats {
 }
 
 abstract final class QuizMathStats {
+  static int averagePaceMs(int totalTimeMs, int totalQuestions) {
+    if (totalQuestions <= 0 || totalTimeMs <= 0) return 0;
+    return (totalTimeMs / totalQuestions).round();
+  }
+
   static double mean(List<double> values) {
     if (values.isEmpty) return 0;
     var sum = 0.0;

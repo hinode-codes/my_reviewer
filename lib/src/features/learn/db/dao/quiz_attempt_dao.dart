@@ -13,6 +13,63 @@ class QuizAttemptDao extends DatabaseAccessor<AppDatabase>
 
   Future<void> insertAttempt(AttemptsDbModelCompanion entry) =>
       into(attemptsDbModel).insert(entry);
+  Future<int> deleteCompletedQuizAttemptsByIds(List<String> attemptIds) async {
+    if (attemptIds.isEmpty) return 0;
+
+    return transaction(() async {
+      final matchingRows =
+          await (select(attemptsDbModel)..where(
+                (t) =>
+                    t.id.isIn(attemptIds) &
+                    t.mode.equalsValue(AttemptMode.quiz) &
+                    t.status.equalsValue(AttemptStatus.completed),
+              ))
+              .get();
+
+      final ids = [for (final row in matchingRows) row.id];
+      if (ids.isEmpty) return 0;
+
+      await (delete(
+        attemptAnswersDbModel,
+      )..where((t) => t.attemptId.isIn(ids))).go();
+
+      return (delete(attemptsDbModel)..where((t) => t.id.isIn(ids))).go();
+    });
+  }
+
+  Future<int> deleteCompletedQuizAttemptsForDecks({
+    required List<String> deckIds,
+    required bool includeDeletedDeck,
+  }) async {
+    if (deckIds.isEmpty && !includeDeletedDeck) return 0;
+
+    return transaction(() async {
+      final matchingRows =
+          await (select(attemptsDbModel)..where((t) {
+                final base =
+                    t.mode.equalsValue(AttemptMode.quiz) &
+                    t.status.equalsValue(AttemptStatus.completed);
+
+                if (deckIds.isNotEmpty && includeDeletedDeck) {
+                  return base & (t.deckId.isIn(deckIds) | t.deckId.isNull());
+                }
+                if (deckIds.isNotEmpty) {
+                  return base & t.deckId.isIn(deckIds);
+                }
+                return base & t.deckId.isNull();
+              }))
+              .get();
+
+      final ids = [for (final row in matchingRows) row.id];
+      if (ids.isEmpty) return 0;
+
+      await (delete(
+        attemptAnswersDbModel,
+      )..where((t) => t.attemptId.isIn(ids))).go();
+
+      return (delete(attemptsDbModel)..where((t) => t.id.isIn(ids))).go();
+    });
+  }
 
   /// The unfinished attempt to resume for a deck, if any.
   Future<AttemptsDbModelData?> getInProgress(String deckId, AttemptMode mode) {
