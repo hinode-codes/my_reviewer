@@ -4,6 +4,12 @@ import 'package:my_reviewer/src/features/scanned_documents/models/scanned_docume
 import 'package:my_reviewer/src/shared/models/dialogs/task.dart';
 
 abstract interface class IScannedDocumentWriteRepository {
+  Future<void> createEmptyScannedDocumentGroup({
+    required String groupId,
+    required String groupName,
+    String? folderId,
+  });
+
   Future<void> deleteScannedDocument(String documentId);
 
   Future<void> deleteScannedDocumentGroup(String groupId);

@@ -25,10 +25,12 @@
   "export": {
     "actions": {
       "download": "Download",
+      "saveToGallery": "Save to gallery",
       "copy": "Copy text",
       "share": "Share via..."
     },
     "saved": "Saved {fileName}",
+    "savedToGallery": "Saved {fileName} to gallery",
     "failedToSave": "Failed to save: {error}",
     "failedToShare": "Failed to share: {error}"
   },

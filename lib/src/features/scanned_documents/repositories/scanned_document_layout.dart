@@ -81,7 +81,7 @@ class ScannedDocumentLayout {
           fileName: names.claim(
             sanitizeFileName(
               documents[i].name,
-              ScannedDocumentModel.fallbackFileName(groupName, indexOffset + i),
+              ScannedDocumentModel.fallbackFileName(indexOffset + i),
             ),
             extension: documents[i].ext,
           ),
@@ -107,7 +107,7 @@ class ScannedDocumentLayout {
           fileName: names.claim(
             sanitizeFileName(
               pages[i].name,
-              ScannedDocumentModel.fallbackFileName(groupName, indexOffset + i),
+              ScannedDocumentModel.fallbackFileName(indexOffset + i),
             ),
             extension: pages[i].ext,
           ),

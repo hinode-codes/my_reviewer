@@ -46,9 +46,12 @@ import 'package:my_reviewer/src/features/scanned_documents/controllers/page_view
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_transcription_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_controller.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
+import 'package:my_reviewer/src/features/scanned_documents/screens/add_group_screen.dart';
+import 'package:my_reviewer/src/features/scanned_documents/screens/create_group_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/docs_main_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/group_edit_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/group_screen.dart';
+import 'package:my_reviewer/src/features/scanned_documents/screens/page_details_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/page_image_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/page_transcription_screen.dart';
 import 'package:my_reviewer/src/features/scanned_documents/screens/page_viewer_screen.dart';
@@ -58,6 +61,7 @@ import 'package:my_reviewer/src/features/settings/controllers/settings_controlle
 import 'package:my_reviewer/src/features/settings/screens/jobs_screen.dart';
 import 'package:my_reviewer/src/features/settings/screens/settings_screen.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
+import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 import 'package:provider/provider.dart';
 
@@ -80,6 +84,12 @@ final pageViewerNavigatorKey = GlobalKey<NavigatorState>(
         TypedGoRoute<DocsRouteData>(
           path: "/docs",
           routes: <TypedRoute<RouteData>>[
+            TypedGoRoute<DocsAddGroupRouteData>(
+              path: "add",
+              routes: <TypedRoute<RouteData>>[
+                TypedGoRoute<DocsCreateGroupRouteData>(path: "create"),
+              ],
+            ),
             TypedGoRoute<DocsScanPreviewRouteData>(path: "scan"),
             TypedGoRoute<DocsGroupRouteData>(
               path: "groups/:groupId",
@@ -90,6 +100,9 @@ final pageViewerNavigatorKey = GlobalKey<NavigatorState>(
                     TypedGoRoute<DocsPageViewerRouteData>(path: ":docId"),
                     TypedGoRoute<DocsPageViewerTranscriptionRouteData>(
                       path: ":docId/transcription",
+                    ),
+                    TypedGoRoute<DocsPageViewerDetailsRouteData>(
+                      path: ":docId/details",
                     ),
                   ],
                 ),
@@ -216,6 +229,38 @@ class DocsRouteData extends GoRouteData with $DocsRouteData {
   }
 }
 
+class DocsAddGroupRouteData extends GoRouteData with $DocsAddGroupRouteData {
+  const DocsAddGroupRouteData();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return AddGroupScreen(
+      onSelect: (AddGroupMethod method) {
+        switch (method) {
+          case AddGroupMethod.scan:
+            unawaited(const DocsScanPreviewRouteData().push<void>(context));
+          case AddGroupMethod.create:
+            unawaited(const DocsCreateGroupRouteData().push<void>(context));
+        }
+      },
+    );
+  }
+}
+
+class DocsCreateGroupRouteData extends GoRouteData
+    with $DocsCreateGroupRouteData {
+  const DocsCreateGroupRouteData();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return CreateGroupScreen(
+      onCreated: (String groupId) {
+        DocsGroupRouteData(groupId: groupId, $extra: const []).go(context);
+      },
+    );
+  }
+}
+
 class DocsScanPreviewRouteData extends GoRouteData
     with $DocsScanPreviewRouteData {
   const DocsScanPreviewRouteData();
@@ -278,20 +323,36 @@ class PageViewerShellRouteData extends ShellRouteData {
     final extra = state.extra;
     final initialDocuments = extra is List<ScannedDocumentModel> ? extra : null;
 
-    return ChangeNotifierProvider<PageViewerController>(
-      create: (_) {
-        final controller = getIt<PageViewerController>(
-          param1: (
-            groupId: groupId,
-            docId: docId,
-            loadedDocuments: initialDocuments,
-          ),
-        );
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<PageViewerController>(
+          create: (_) {
+            final controller = getIt<PageViewerController>(
+              param1: (
+                groupId: groupId,
+                docId: docId,
+                loadedDocuments: initialDocuments,
+              ),
+            );
 
-        unawaited(controller.initialize());
+            unawaited(controller.initialize());
 
-        return controller;
-      },
+            return controller;
+          },
+        ),
+        // Lifted to the shell so image, transcription, and details routes
+        // share one controller without re-subscribing on switch.
+        ChangeNotifierProxyProvider<
+          PageViewerController,
+          PageViewerTranscriptionController
+        >(
+          create: (context) =>
+              getIt<PageViewerTranscriptionController>()
+                ..updateViewer(context.read<PageViewerController>()),
+          update: (_, viewer, transcription) =>
+              transcription!..updateViewer(viewer),
+        ),
+      ],
       child: PageViewerScreen(navigator: navigator),
     );
   }
@@ -329,17 +390,49 @@ class DocsPageViewerTranscriptionRouteData extends GoRouteData
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return ChangeNotifierProxyProvider<
-      PageViewerController,
-      PageViewerTranscriptionController
-    >(
-      create: (_) =>
-          getIt<PageViewerTranscriptionController>()
-            ..updateViewer(context.read<PageViewerController>()),
-      update: (context, viewer, transcription) {
-        return transcription!..updateViewer(viewer);
+    return const PageTranscriptionScreen();
+  }
+}
+
+class DocsPageViewerDetailsRouteData extends GoRouteData
+    with $DocsPageViewerDetailsRouteData {
+  DocsPageViewerDetailsRouteData({
+    required this.groupId,
+    required this.docId,
+    this.$extra,
+  });
+
+  final String groupId;
+  final String docId;
+  List<ScannedDocumentModel>? $extra;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      opaque: false,
+      transitionDuration: reduceMotion ? Duration.zero : AnimationConstants.md,
+      reverseTransitionDuration: reduceMotion
+          ? Duration.zero
+          : AnimationConstants.md,
+      child: const PageDetailsScreen(),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        );
       },
-      child: const PageTranscriptionScreen(),
     );
   }
 }

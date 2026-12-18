@@ -1,6 +1,5 @@
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/features/scanned_documents/constants/scan_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/pending_scan_page.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/scan_session_snapshot.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
@@ -187,7 +186,7 @@ class ScanPreviewController extends ChangeNotifier {
     return _snapshot.copyWith(
       groupId: generateId(),
       groupName:
-          '${DocsScanConstants.defaultGroupNamePrefix}'
+          '${generateRandomName()}_'
           '${createdAt.millisecondsSinceEpoch}',
     );
   }
@@ -209,7 +208,6 @@ class ScanPreviewController extends ChangeNotifier {
               PendingScanPage(
                 id: generateId(),
                 name: ScannedDocumentModel.fallbackFileName(
-                  group.groupName,
                   firstPageNumber + idx,
                 ),
                 sourceAbsolutePath: scannedAbsolutePaths[idx],

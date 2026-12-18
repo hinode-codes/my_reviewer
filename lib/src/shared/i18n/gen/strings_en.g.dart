@@ -74,9 +74,11 @@ class Translations$docs$en {
 
 	// Translations
 	late final Translations$docs$main$en main = Translations$docs$main$en._(_root);
+	late final Translations$docs$add$en add = Translations$docs$add$en._(_root);
 	late final Translations$docs$detail$en detail = Translations$docs$detail$en._(_root);
 	late final Translations$docs$scan$en scan = Translations$docs$scan$en._(_root);
 	late final Translations$docs$move$en move = Translations$docs$move$en._(_root);
+	late final Translations$docs$viewer$en viewer = Translations$docs$viewer$en._(_root);
 	late final Translations$docs$transcription$en transcription = Translations$docs$transcription$en._(_root);
 }
 
@@ -208,6 +210,9 @@ class Translations$common$export$en {
 	/// en: 'Saved {fileName}'
 	String saved({required Object fileName}) => 'Saved ${fileName}';
 
+	/// en: 'Saved {fileName} to gallery'
+	String savedToGallery({required Object fileName}) => 'Saved ${fileName} to gallery';
+
 	/// en: 'Failed to save: {error}'
 	String failedToSave({required Object error}) => 'Failed to save: ${error}';
 
@@ -272,6 +277,24 @@ class Translations$docs$main$en {
 	late final Translations$docs$main$errors$en errors = Translations$docs$main$errors$en._(_root);
 }
 
+// Path: docs.add
+class Translations$docs$add$en {
+	Translations$docs$add$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add Group'
+	String get title => 'Add Group';
+
+	/// en: 'Choose how you want to start this group.'
+	String get subtitle => 'Choose how you want to start this group.';
+
+	late final Translations$docs$add$methods$en methods = Translations$docs$add$methods$en._(_root);
+	late final Translations$docs$add$create$en create = Translations$docs$add$create$en._(_root);
+}
+
 // Path: docs.detail
 class Translations$docs$detail$en {
 	Translations$docs$detail$en._(this._root);
@@ -312,6 +335,18 @@ class Translations$docs$move$en {
 	late final Translations$docs$move$sheet$en sheet = Translations$docs$move$sheet$en._(_root);
 	late final Translations$docs$move$errors$en errors = Translations$docs$move$errors$en._(_root);
 	late final Translations$docs$move$dialogs$en dialogs = Translations$docs$move$dialogs$en._(_root);
+}
+
+// Path: docs.viewer
+class Translations$docs$viewer$en {
+	Translations$docs$viewer$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$docs$viewer$actions$en actions = Translations$docs$viewer$actions$en._(_root);
+	late final Translations$docs$viewer$dialogs$en dialogs = Translations$docs$viewer$dialogs$en._(_root);
+	late final Translations$docs$viewer$details$en details = Translations$docs$viewer$details$en._(_root);
 }
 
 // Path: docs.transcription
@@ -778,6 +813,9 @@ class Translations$common$export$actions$en {
 	/// en: 'Download'
 	String get download => 'Download';
 
+	/// en: 'Save to gallery'
+	String get saveToGallery => 'Save to gallery';
+
 	/// en: 'Copy text'
 	String get copy => 'Copy text';
 
@@ -862,6 +900,9 @@ class Translations$docs$main$actions$en {
 
 	/// en: 'Scan a document'
 	String get scan => 'Scan a document';
+
+	/// en: 'Add Group'
+	String get addGroup => 'Add Group';
 }
 
 // Path: docs.main.status
@@ -902,6 +943,35 @@ class Translations$docs$main$errors$en {
 
 	/// en: 'Snapshot error: {error}'
 	String snapshot({required Object error}) => 'Snapshot error: ${error}';
+}
+
+// Path: docs.add.methods
+class Translations$docs$add$methods$en {
+	Translations$docs$add$methods$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$docs$add$methods$scan$en scan = Translations$docs$add$methods$scan$en._(_root);
+	late final Translations$docs$add$methods$create$en create = Translations$docs$add$methods$create$en._(_root);
+}
+
+// Path: docs.add.create
+class Translations$docs$add$create$en {
+	Translations$docs$add$create$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Create Group'
+	String get title => 'Create Group';
+
+	/// en: 'Give your new group a name. You can scan or move pages into it later.'
+	String get subtitle => 'Give your new group a name. You can scan or move pages into it later.';
+
+	late final Translations$docs$add$create$actions$en actions = Translations$docs$add$create$actions$en._(_root);
+	late final Translations$docs$add$create$errors$en errors = Translations$docs$add$create$errors$en._(_root);
 }
 
 // Path: docs.detail.actions
@@ -1044,6 +1114,61 @@ class Translations$docs$move$dialogs$en {
 
 	// Translations
 	late final Translations$docs$move$dialogs$confirm$en confirm = Translations$docs$move$dialogs$confirm$en._(_root);
+}
+
+// Path: docs.viewer.actions
+class Translations$docs$viewer$actions$en {
+	Translations$docs$viewer$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Edit'
+	String get edit => 'Edit';
+
+	/// en: 'Details'
+	String get details => 'Details';
+
+	/// en: 'More'
+	String get more => 'More';
+}
+
+// Path: docs.viewer.dialogs
+class Translations$docs$viewer$dialogs$en {
+	Translations$docs$viewer$dialogs$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$docs$viewer$dialogs$editName$en editName = Translations$docs$viewer$dialogs$editName$en._(_root);
+}
+
+// Path: docs.viewer.details
+class Translations$docs$viewer$details$en {
+	Translations$docs$viewer$details$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Has no transcriptions'
+	String get noTranscription => 'Has no transcriptions';
+
+	/// en: 'Resuming transcription...'
+	String get resuming => 'Resuming transcription...';
+
+	/// en: '~{duration} read'
+	String readTime({required Object duration}) => '~${duration} read';
+
+	/// en: 'Transcribed in {duration}'
+	String transcribeTime({required Object duration}) => 'Transcribed in ${duration}';
+
+	/// en: 'Path: {path}'
+	String path({required Object path}) => 'Path: ${path}';
+
+	/// en: 'Transcription path: {path}'
+	String transcriptionPath({required Object path}) => 'Transcription path: ${path}';
 }
 
 // Path: docs.transcription.illegible
@@ -2875,6 +3000,60 @@ class Translations$common$selection$dialogs$delete$en {
 	String get message => 'Are you sure you want to continue?';
 }
 
+// Path: docs.add.methods.scan
+class Translations$docs$add$methods$scan$en {
+	Translations$docs$add$methods$scan$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Scan'
+	String get title => 'Scan';
+
+	/// en: 'Scan pages with the camera to create a group.'
+	String get subtitle => 'Scan pages with the camera to create a group.';
+}
+
+// Path: docs.add.methods.create
+class Translations$docs$add$methods$create$en {
+	Translations$docs$add$methods$create$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Create'
+	String get title => 'Create';
+
+	/// en: 'Start with an empty group and add pages later.'
+	String get subtitle => 'Start with an empty group and add pages later.';
+}
+
+// Path: docs.add.create.actions
+class Translations$docs$add$create$actions$en {
+	Translations$docs$add$create$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Create'
+	String get create => 'Create';
+}
+
+// Path: docs.add.create.errors
+class Translations$docs$add$create$errors$en {
+	Translations$docs$add$create$errors$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Failed to create group.'
+	String get failed => 'Failed to create group.';
+}
+
 // Path: docs.scan.dialogs.discard
 class Translations$docs$scan$dialogs$discard$en {
 	Translations$docs$scan$dialogs$discard$en._(this._root);
@@ -3031,6 +3210,20 @@ class Translations$docs$move$dialogs$confirm$en {
 		one: 'This page and its transcription move to the group. If it was the last page, the old group is deleted.',
 		other: 'These ${n} pages and their transcriptions move to the group. If no pages are left, the old group is deleted.',
 	);
+}
+
+// Path: docs.viewer.dialogs.editName
+class Translations$docs$viewer$dialogs$editName$en {
+	Translations$docs$viewer$dialogs$editName$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Edit document name'
+	String get title => 'Edit document name';
+
+	late final Translations$docs$viewer$dialogs$editName$actions$en actions = Translations$docs$viewer$dialogs$editName$actions$en._(_root);
 }
 
 // Path: docs.transcription.illegible.confirm
@@ -3629,6 +3822,21 @@ class Translations$docs$scan$preview$bottomSheet$fields$en {
 	late final Translations$docs$scan$preview$bottomSheet$fields$groupName$en groupName = Translations$docs$scan$preview$bottomSheet$fields$groupName$en._(_root);
 }
 
+// Path: docs.viewer.dialogs.editName.actions
+class Translations$docs$viewer$dialogs$editName$actions$en {
+	Translations$docs$viewer$dialogs$editName$actions$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Save'
+	String get save => _root.common.actions.save;
+
+	/// en: 'Cancel'
+	String get cancel => _root.common.actions.cancel;
+}
+
 // Path: docs.transcription.illegible.confirm.actions
 class Translations$docs$transcription$illegible$confirm$actions$en {
 	Translations$docs$transcription$illegible$confirm$actions$en._(this._root);
@@ -3974,9 +4182,11 @@ extension on Translations {
 			'common.actions.redo' => 'Redo',
 			'common.actions.discard' => 'Discard',
 			'common.export.actions.download' => 'Download',
+			'common.export.actions.saveToGallery' => 'Save to gallery',
 			'common.export.actions.copy' => 'Copy text',
 			'common.export.actions.share' => 'Share via...',
 			'common.export.saved' => ({required Object fileName}) => 'Saved ${fileName}',
+			'common.export.savedToGallery' => ({required Object fileName}) => 'Saved ${fileName} to gallery',
 			'common.export.failedToSave' => ({required Object error}) => 'Failed to save: ${error}',
 			'common.export.failedToShare' => ({required Object error}) => 'Failed to share: ${error}',
 			'common.status.success' => 'Successful operation',
@@ -3999,9 +4209,20 @@ extension on Translations {
 			'common.selection.dialogs.delete.message' => 'Are you sure you want to continue?',
 			'docs.main.title' => _root.common.navigation.docs,
 			'docs.main.actions.scan' => 'Scan a document',
+			'docs.main.actions.addGroup' => 'Add Group',
 			'docs.main.status.documentCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No documents', one: '${n} document', other: '${n} documents', ), 
 			'docs.main.empty.message' => 'No documents found. Tap the button below to scan a document.',
 			'docs.main.errors.snapshot' => ({required Object error}) => 'Snapshot error: ${error}',
+			'docs.add.title' => 'Add Group',
+			'docs.add.subtitle' => 'Choose how you want to start this group.',
+			'docs.add.methods.scan.title' => 'Scan',
+			'docs.add.methods.scan.subtitle' => 'Scan pages with the camera to create a group.',
+			'docs.add.methods.create.title' => 'Create',
+			'docs.add.methods.create.subtitle' => 'Start with an empty group and add pages later.',
+			'docs.add.create.title' => 'Create Group',
+			'docs.add.create.subtitle' => 'Give your new group a name. You can scan or move pages into it later.',
+			'docs.add.create.actions.create' => 'Create',
+			'docs.add.create.errors.failed' => 'Failed to create group.',
 			'docs.detail.actions.edit' => 'Edit Group',
 			'docs.detail.tooltips.edit' => 'Edit this document group',
 			'docs.detail.empty.message' => 'No documents found in this group.',
@@ -4039,6 +4260,18 @@ extension on Translations {
 			'docs.move.errors.transcribing' => 'A selected page is being transcribed. Try again when it finishes.',
 			'docs.move.dialogs.confirm.title' => ({required Object group}) => 'Move to “${group}”?',
 			'docs.move.dialogs.confirm.message' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This page and its transcription move to the group. If it was the last page, the old group is deleted.', other: 'These ${n} pages and their transcriptions move to the group. If no pages are left, the old group is deleted.', ), 
+			'docs.viewer.actions.edit' => 'Edit',
+			'docs.viewer.actions.details' => 'Details',
+			'docs.viewer.actions.more' => 'More',
+			'docs.viewer.dialogs.editName.title' => 'Edit document name',
+			'docs.viewer.dialogs.editName.actions.save' => _root.common.actions.save,
+			'docs.viewer.dialogs.editName.actions.cancel' => _root.common.actions.cancel,
+			'docs.viewer.details.noTranscription' => 'Has no transcriptions',
+			'docs.viewer.details.resuming' => 'Resuming transcription...',
+			'docs.viewer.details.readTime' => ({required Object duration}) => '~${duration} read',
+			'docs.viewer.details.transcribeTime' => ({required Object duration}) => 'Transcribed in ${duration}',
+			'docs.viewer.details.path' => ({required Object path}) => 'Path: ${path}',
+			'docs.viewer.details.transcriptionPath' => ({required Object path}) => 'Transcription path: ${path}',
 			'docs.transcription.exportFallbackTitle' => 'Transcription',
 			'docs.transcription.illegible.title' => 'Unclear word',
 			'docs.transcription.illegible.inputHint' => 'Type what it says',
@@ -4441,6 +4674,8 @@ extension on Translations {
 			'learn.questionEdit.saveDialog.message' => 'Update this question across all decks that use it?',
 			'learn.questionEdit.createSaveDialog.title' => 'Add question?',
 			'learn.questionEdit.createSaveDialog.message' => 'Add this question to your question bank?',
+			_ => null,
+		} ?? switch (path) {
 			'learn.attemptResumeDialog.flashcardsTitle' => 'Continue flashcards?',
 			'learn.attemptResumeDialog.quizTitle' => 'Continue quiz?',
 			'learn.attemptResumeDialog.message' => ({required Object answered, required Object total}) => 'You have an unfinished session (${answered} of ${total} completed). Would you like to continue where you left off or restart?',
@@ -4466,8 +4701,6 @@ extension on Translations {
 			'learn.flashcards.complete.tryAgain' => 'Try again',
 			'learn.quizSession.title' => 'Quiz',
 			'learn.quizSession.emptyDeck' => 'This deck has no questions yet.',
-			_ => null,
-		} ?? switch (path) {
 			'learn.quizSession.backToDeck' => 'Back to deck',
 			'learn.quizSession.questionCounter' => ({required Object current, required Object total}) => '${current} / ${total}',
 			'learn.quizSession.accuracyChip' => ({required Object correct, required Object answered}) => '${correct}/${answered}',

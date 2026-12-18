@@ -41,6 +41,25 @@ class LocalScannedDocumentWriteRepository
   final GroupStorageLayout _layout;
 
   @override
+  Future<void> createEmptyScannedDocumentGroup({
+    required String groupId,
+    required String groupName,
+    String? folderId,
+  }) {
+    final now = DateTime.now();
+
+    return groupsDao.insertGroup(
+      ScannedDocumentGroupsDbModelCompanion(
+        id: Value(groupId),
+        name: Value(groupName),
+        folderId: Value(folderId),
+        createdAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  @override
   Future<void> deleteScannedDocument(String documentId) async {
     await db.transaction(() async {
       final doc = await docsDao.getDocument(documentId);
@@ -75,8 +94,10 @@ class LocalScannedDocumentWriteRepository
   }) async {
     final journal = FileJournal(storageService);
 
-    // The destination already holds pages, so its page directory exists;
-    // its transcription directory may not.
+    // NOTE: Also ensure the destination page directory exists via
+    // GroupStorageLayout before moving pages into an empty created group.
+    // Empty created groups have no directories on disk yet.
+    await storageService.ensureDirectory(_layout.pageDirSegments(toGroupId));
     await storageService.ensureDirectory(
       _layout.transcriptionDirSegments(toGroupId),
     );

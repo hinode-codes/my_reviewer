@@ -20,6 +20,18 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
           factory: $DocsRouteData._fromState,
           routes: [
             GoRouteData.$route(
+              path: 'add',
+              hasOverriddenOnExit: false,
+              factory: $DocsAddGroupRouteData._fromState,
+              routes: [
+                GoRouteData.$route(
+                  path: 'create',
+                  hasOverriddenOnExit: false,
+                  factory: $DocsCreateGroupRouteData._fromState,
+                ),
+              ],
+            ),
+            GoRouteData.$route(
               path: 'scan',
               hasOverriddenOnExit: false,
               factory: $DocsScanPreviewRouteData._fromState,
@@ -48,6 +60,11 @@ RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
                       path: ':docId/transcription',
                       hasOverriddenOnExit: false,
                       factory: $DocsPageViewerTranscriptionRouteData._fromState,
+                    ),
+                    GoRouteData.$route(
+                      path: ':docId/details',
+                      hasOverriddenOnExit: false,
+                      factory: $DocsPageViewerDetailsRouteData._fromState,
                     ),
                   ],
                 ),
@@ -237,6 +254,48 @@ mixin $DocsRouteData on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $DocsAddGroupRouteData on GoRouteData {
+  static DocsAddGroupRouteData _fromState(GoRouterState state) =>
+      const DocsAddGroupRouteData();
+
+  @override
+  String get location => GoRouteData.$location('/docs/add');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $DocsCreateGroupRouteData on GoRouteData {
+  static DocsCreateGroupRouteData _fromState(GoRouterState state) =>
+      const DocsCreateGroupRouteData();
+
+  @override
+  String get location => GoRouteData.$location('/docs/add/create');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 mixin $DocsScanPreviewRouteData on GoRouteData {
   static DocsScanPreviewRouteData _fromState(GoRouterState state) =>
       const DocsScanPreviewRouteData();
@@ -363,6 +422,38 @@ mixin $DocsPageViewerTranscriptionRouteData on GoRouteData {
   @override
   String get location => GoRouteData.$location(
     '/docs/groups/${Uri.encodeComponent(_self.groupId)}/${Uri.encodeComponent(_self.docId)}/transcription',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
+}
+
+mixin $DocsPageViewerDetailsRouteData on GoRouteData {
+  static DocsPageViewerDetailsRouteData _fromState(GoRouterState state) =>
+      DocsPageViewerDetailsRouteData(
+        groupId: state.pathParameters['groupId']!,
+        docId: state.pathParameters['docId']!,
+        $extra: state.extra as List<ScannedDocumentModel>?,
+      );
+
+  DocsPageViewerDetailsRouteData get _self =>
+      this as DocsPageViewerDetailsRouteData;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/docs/groups/${Uri.encodeComponent(_self.groupId)}/${Uri.encodeComponent(_self.docId)}/details',
   );
 
   @override

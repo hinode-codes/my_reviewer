@@ -73,9 +73,7 @@ class ScannedDocumentModel {
           other.updatedAt == updatedAt &&
           other.ext == ext;
 
-  static String fallbackFileName(String groupName, int pageNumber) {
-    final safeGroupName = sanitizeFileName(groupName, groupName);
-
-    return '${safeGroupName}_Page_${pageNumber + 1}';
+  static String fallbackFileName(int pageNumber) {
+    return '${generateRandomName()}_Page_${pageNumber + 1}';
   }
 }

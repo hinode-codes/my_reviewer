@@ -2,7 +2,8 @@
   "main": {
     "title": "@:common.navigation.docs",
     "actions": {
-      "scan": "Scan a document"
+      "scan": "Scan a document",
+      "addGroup": "Add Group"
     },
     "status": {
       "documentCount": {
@@ -16,6 +17,30 @@
     },
     "errors": {
       "snapshot": "Snapshot error: {error}"
+    }
+  },
+  "add": {
+    "title": "Add Group",
+    "subtitle": "Choose how you want to start this group.",
+    "methods": {
+      "scan": {
+        "title": "Scan",
+        "subtitle": "Scan pages with the camera to create a group."
+      },
+      "create": {
+        "title": "Create",
+        "subtitle": "Start with an empty group and add pages later."
+      }
+    },
+    "create": {
+      "title": "Create Group",
+      "subtitle": "Give your new group a name. You can scan or move pages into it later.",
+      "actions": {
+        "create": "Create"
+      },
+      "errors": {
+        "failed": "Failed to create group."
+      }
     }
   },
   "detail": {
@@ -113,8 +138,8 @@
     },
     "sheet": {
       "title(plural)": {
-        "one": "Move page to…",
-        "other": "Move {n} pages to…"
+        "one": "Move page to\u2026",
+        "other": "Move {n} pages to\u2026"
       },
       "empty": "There are no other groups to move to."
     },
@@ -123,12 +148,36 @@
     },
     "dialogs": {
       "confirm": {
-        "title": "Move to “{group}”?",
+        "title": "Move to \u201c{group}\u201d?",
         "message(plural)": {
           "one": "This page and its transcription move to the group. If it was the last page, the old group is deleted.",
           "other": "These {n} pages and their transcriptions move to the group. If no pages are left, the old group is deleted."
         }
       }
+    }
+  },
+  "viewer": {
+    "actions": {
+      "edit": "Edit",
+      "details": "Details",
+      "more": "More"
+    },
+    "dialogs": {
+      "editName": {
+        "title": "Edit document name",
+        "actions": {
+          "save": "@:common.actions.save",
+          "cancel": "@:common.actions.cancel"
+        }
+      }
+    },
+    "details": {
+      "noTranscription": "Has no transcriptions",
+      "resuming": "Resuming transcription...",
+      "readTime": "~{duration} read",
+      "transcribeTime": "Transcribed in {duration}",
+      "path": "Path: {path}",
+      "transcriptionPath": "Transcription path: {path}"
     }
   },
   "transcription": {
@@ -138,7 +187,7 @@
       "inputHint": "Type what it says",
       "apply": "Apply",
       "keep": "Keep as is",
-      "suggestionsLoading": "Looking for suggestions…",
+      "suggestionsLoading": "Looking for suggestions\u2026",
       "suggestionsNone": "No suggestions found.",
       "emptyError": "Please enter a replacement",
       "confirm": {

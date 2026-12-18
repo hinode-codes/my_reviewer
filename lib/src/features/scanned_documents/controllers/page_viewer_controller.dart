@@ -4,6 +4,7 @@ import 'package:flutter_logger_plus/flutter_logger_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scanned_document_model.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/shared/models/selection/selection.dart';
 import 'package:my_reviewer/src/shared/models/zoom.dart';
 import 'package:my_reviewer/src/shared/services/storage/i_file_storage_service.dart';
@@ -25,8 +26,8 @@ typedef DocsPageViewerArgs = ({
 /// one is showing.
 ///
 /// Every index is a position in the whole group, not in the window, so
-/// toggling between the image and transcription routes keeps the same page.
-/// The window is a live query anchored on the current page; swiping
+/// toggling between the image, transcription, and details routes keeps the
+/// same page. The window is a live query anchored on the current page; swiping
 /// re-anchors it, so it follows the user without ever loading the whole
 /// group.
 class PageViewerController extends ChangeNotifier {
@@ -76,10 +77,10 @@ class PageViewerController extends ChangeNotifier {
 
   /// Which page is showing. Only meaningful while [status] is ready.
   int get currentIndex => _currentIndex;
-  // PageViewerController: add
+
   /// Moves the window's anchor off the current page. Removing that page (a
-  /// move to another group) would otherwise leave the live query anchored on
-  /// a row that no longer exists.
+  /// move to another group or deletion) would otherwise leave the live query
+  /// anchored on a row that no longer exists.
   void anchorBesideCurrent() {
     final neighbour = _loaded[_currentIndex + 1] ?? _loaded[_currentIndex - 1];
 
@@ -118,6 +119,16 @@ class PageViewerController extends ChangeNotifier {
   /// Resolves a document's stored relative path to its absolute file path.
   String absolutePathFor(ScannedDocumentModel doc) =>
       _storageService.resolveAbsolutePath(doc.relativePath);
+
+  /// Resolves a document's transcription file to its absolute file path.
+  String transcriptionAbsolutePathFor(ScannedDocumentModel doc, String ext) =>
+      _storageService.resolveAbsolutePath(
+        GroupStorageLayout.buildTranscriptionRelativePath(
+          doc.groupId,
+          doc.id,
+          ext,
+        ),
+      );
 
   /// Starts watching around the opening page. Seeded from the grid, the
   /// viewer is already ready and the first window only refines it. From a

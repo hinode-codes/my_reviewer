@@ -52,12 +52,14 @@ class ExportSheet extends StatelessWidget {
 
   IconData _iconFor(ExportAction action) => switch (action) {
     ExportAction.download => Icons.download_outlined,
+    ExportAction.saveToGallery => Icons.image_outlined,
     ExportAction.copy => Icons.copy_outlined,
     ExportAction.share => Icons.share_outlined,
   };
 
   String _labelFor(ExportAction action) => switch (action) {
     ExportAction.download => t.common.export.actions.download,
+    ExportAction.saveToGallery => t.common.export.actions.saveToGallery,
     ExportAction.copy => t.common.export.actions.copy,
     ExportAction.share => t.common.export.actions.share,
   };

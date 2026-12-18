@@ -89,7 +89,7 @@ class _MyAppState extends State<MyApp> {
           colorSchemeSeed: Colors.green,
           navigationBarTheme: NavigationBarThemeData(
             labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-            height: 64,
+            height: 56,
           ),
         ),
         routerConfig: _router,

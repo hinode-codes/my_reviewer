@@ -4,6 +4,7 @@ import 'package:my_reviewer/src/features/scanned_documents/controllers/scan_prev
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/scan_session_snapshot.dart';
 import 'package:my_reviewer/src/features/scanned_documents/models/scan/scanner.dart';
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_read_repository.dart';
+import 'package:my_reviewer/src/features/scanned_documents/repositories/i_scanned_document_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_groups_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/update_scanned_group_use_case.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
@@ -104,9 +105,19 @@ class GroupEditController extends ChangeNotifier {
     final snapshot = previewController.snapshot;
 
     if (snapshot.pages.isEmpty) {
-      final deleteGroupsUseCase = getIt<DeleteScannedGroupsUseCase>();
+      // Only delete if the group had pages before editing; otherwise keep an
+      // already-empty created group (renaming it if its name changed).
+      if (_baseline.pages.isNotEmpty) {
+        final deleteGroupsUseCase = getIt<DeleteScannedGroupsUseCase>();
 
-      await deleteGroupsUseCase([snapshot.groupId], onProgress: onProgress);
+        await deleteGroupsUseCase([snapshot.groupId], onProgress: onProgress);
+      } else if (snapshot.groupName != _baseline.groupName) {
+        await getIt<IScannedDocumentWriteRepository>()
+            .updateScannedDocumentGroupName(
+              groupId: snapshot.groupId,
+              newGroupName: snapshot.groupName,
+            );
+      }
 
       if (_disposed) {
         return;
@@ -129,10 +140,6 @@ class GroupEditController extends ChangeNotifier {
       return;
     }
 
-    // The screen leaves right after saving, so the draft is not reloaded:
-    // a failed reload would fail a save that already succeeded, and Retry
-    // would then save again from temp files that are gone. If the screen
-    // ever stays, reload here and reset both the draft and the baseline.
     _markSaved(snapshot);
   }
 

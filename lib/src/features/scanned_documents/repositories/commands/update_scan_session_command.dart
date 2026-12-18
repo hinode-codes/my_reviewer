@@ -73,6 +73,14 @@ class UpdateScanSessionCommand {
 
     try {
       await db.transaction(() async {
+        if (removedFiles.isNotEmpty) {
+          await storage.ensureDirectory(layout.stagingDirSegments(groupId));
+        }
+
+        if (newPages.isNotEmpty) {
+          await storage.ensureDirectory(pageSegments);
+        }
+
         if (group.name != groupName) {
           await groupsDao.updateGroup(
             groupId,

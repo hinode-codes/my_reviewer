@@ -6,6 +6,72 @@ String generateId() {
   return UuidV7().generate();
 }
 
+final math.Random _random = math.Random();
+
+const List<String> _fallbackAdjectives = [
+  'Amber',
+  'Bright',
+  'Calm',
+  'Clear',
+  'Crisp',
+  'Deep',
+  'Fresh',
+  'Gentle',
+  'Golden',
+  'Green',
+  'Lively',
+  'Misty',
+  'Neat',
+  'Quiet',
+  'Rapid',
+  'Silver',
+  'Soft',
+  'Steady',
+  'Sunny',
+  'Swift',
+  'Warm',
+  'Wild',
+  'Wise',
+  'Young',
+];
+
+const List<String> _fallbackNouns = [
+  'Brook',
+  'Cedar',
+  'Cloud',
+  'Creek',
+  'Fern',
+  'Field',
+  'Frost',
+  'Grove',
+  'Harbor',
+  'Hill',
+  'Leaf',
+  'Meadow',
+  'Pebble',
+  'Pine',
+  'Pond',
+  'Reed',
+  'Ridge',
+  'River',
+  'Shore',
+  'Sky',
+  'Stone',
+  'Stream',
+  'Trail',
+  'Vale',
+];
+
+/// Generates a readable, filesystem-safe random name (e.g., `"Calm_Cedar"`).
+String generateRandomName({String separator = '_', math.Random? random}) {
+  final rng = random ?? _random;
+  final adjective =
+      _fallbackAdjectives[rng.nextInt(_fallbackAdjectives.length)];
+  final noun = _fallbackNouns[rng.nextInt(_fallbackNouns.length)];
+
+  return '$adjective$separator$noun';
+}
+
 String sanitizeFileName(String name, String fallback) {
   final sanitized = name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
   return sanitized.isEmpty ? fallback : sanitized;

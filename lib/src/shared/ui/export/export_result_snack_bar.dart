@@ -6,8 +6,8 @@ import 'package:my_reviewer/src/shared/models/export/export_result.dart';
 
 /// Shows the snackbar for [result], or nothing when there is nothing to say.
 ///
-/// Same messages as before the split: only a finished download confirms, a
-/// cancelled dialog is silent, and only download and share report failures.
+/// Only completed saves confirm, cancelled dialogs stay silent, and save/share
+/// report failures.
 void showExportResult(
   BuildContext context, {
   required ExportAction action,
@@ -19,11 +19,15 @@ void showExportResult(
       ExportAction.download => t.common.export.saved(
         fileName: payload.fileName,
       ),
+      ExportAction.saveToGallery => t.common.export.savedToGallery(
+        fileName: payload.fileName,
+      ),
       ExportAction.copy || ExportAction.share => null,
     },
     ExportCancelled() => null,
     ExportFailed(:final error) => switch (action) {
-      ExportAction.download => t.common.export.failedToSave(error: error),
+      ExportAction.download ||
+      ExportAction.saveToGallery => t.common.export.failedToSave(error: error),
       ExportAction.share => t.common.export.failedToShare(error: error),
       ExportAction.copy => null,
     },

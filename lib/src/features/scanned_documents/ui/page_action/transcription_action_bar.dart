@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/page_action_bar.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/share_transcription_action.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/view_image_action.dart';
 
-import 'move_page_action.dart';
-import 'page_action_bar.dart';
-import 'share_transcription_action.dart';
-import 'transcribe_again_action.dart';
-import 'view_image_action.dart';
+import 'delete_page_action.dart';
+import 'page_more_menu_action.dart';
 
-/// The transcription viewer's bottom actions: share, move, back to the
-/// image, transcribe again. The screen hides it in reading mode.
+/// The transcription viewer's bottom actions: share, delete, back to the image,
+/// and more. The screen hides it in reading mode.
 class TranscriptionActionBar extends StatelessWidget {
   const TranscriptionActionBar({super.key});
 
@@ -16,9 +16,9 @@ class TranscriptionActionBar extends StatelessWidget {
     return const PageActionBar(
       actions: [
         ShareTranscriptionAction(),
-        MovePageAction(),
+        DeletePageAction(),
         ViewImageAction(),
-        TranscribeAgainAction(),
+        PageMoreMenuAction(),
       ],
     );
   }

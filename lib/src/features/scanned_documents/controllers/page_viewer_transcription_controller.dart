@@ -62,8 +62,13 @@ class PageViewerTranscriptionController extends ChangeNotifier {
 
   Set<String> _watchedIds = {};
   int _lastRevision = -1;
+  int _metadataRevision = 0;
   int _generation = 0;
   bool _disposed = false;
+
+  /// Bumped whenever the cached transcription metadata rows change so
+  /// selectors reading [transcriptionFor] stay up to date.
+  int get metadataRevision => _metadataRevision;
 
   // Only read, to look up a page's current groupId when it has a transcription
   // but no job (the job payload used to be the only place this controller got
@@ -79,6 +84,10 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   StreamSubscription<List<ScannedDocumentTranscriptionModel>>?
   _transcriptionsSub;
   StreamSubscription<Map<String, PageTranscriptionState>>? _sub;
+
+  /// Latest transcription metadata row for [docId], if one exists.
+  ScannedDocumentTranscriptionModel? transcriptionFor(String docId) =>
+      _latestTranscriptions[docId];
 
   PageTranscriptionState stateFor(String docId) {
     final existing = _states[docId];
@@ -346,6 +355,8 @@ class PageViewerTranscriptionController extends ChangeNotifier {
           requestRefresh();
         }, onError: fail);
 
+    var lastNotifiedMetadataRevision = _metadataRevision;
+
     // asyncMap runs one refresh at a time and reads the latest values when it
     // starts, so results can't land out of order.
     _sub = refresh.stream
@@ -360,6 +371,10 @@ class PageViewerTranscriptionController extends ChangeNotifier {
             if (_disposed || generation != _generation) {
               return;
             }
+
+            final metadataChanged =
+                _metadataRevision != lastNotifiedMetadataRevision;
+            lastNotifiedMetadataRevision = _metadataRevision;
 
             var stageChanged = false;
             var anyChanged = false;
@@ -384,7 +399,7 @@ class PageViewerTranscriptionController extends ChangeNotifier {
               anyChanged = true;
             }
 
-            if (!anyChanged) {
+            if (!anyChanged && !metadataChanged) {
               return;
             }
 
@@ -464,12 +479,17 @@ class PageViewerTranscriptionController extends ChangeNotifier {
       );
     }
 
+    final metadataChanged = !mapEquals(_latestTranscriptions, transcriptions);
+
     _latestJobsByDocId
       ..clear()
       ..addAll(latest);
     _latestTranscriptions
       ..clear()
       ..addAll(transcriptions);
+    if (metadataChanged) {
+      _metadataRevision++;
+    }
 
     final states = await Future.wait([
       for (final id in docIds)

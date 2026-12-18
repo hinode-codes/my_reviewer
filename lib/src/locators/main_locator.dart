@@ -38,6 +38,7 @@ import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transc
 import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transcription_write_repository.dart';
 import 'package:my_reviewer/src/features/scanned_documents/services/i_document_scanner_service.dart';
 import 'package:my_reviewer/src/features/scanned_documents/services/ml_kit_document_scanner_service.dart';
+import 'package:my_reviewer/src/features/scanned_documents/use_cases/create_empty_group_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_documents_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_group_use_case.dart';
 import 'package:my_reviewer/src/features/scanned_documents/use_cases/delete_scanned_groups_use_case.dart';
@@ -109,6 +110,12 @@ Future<void> setupLocator() async {
       writeRepo: getIt<IScannedDocumentWriteRepository>(),
       transcriptionWriteRepo: getIt<ITranscriptionWriteRepository>(),
       jobWriteRepo: getIt<IJobWriteRepository>(),
+    );
+  });
+
+  getIt.registerLazySingleton<CreateEmptyGroupUseCase>(() {
+    return CreateEmptyGroupUseCase(
+      writeRepo: getIt<IScannedDocumentWriteRepository>(),
     );
   });
 

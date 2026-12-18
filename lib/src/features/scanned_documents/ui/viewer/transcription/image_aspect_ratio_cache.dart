@@ -1,19 +1,28 @@
 import 'dart:ui' as ui;
 
+typedef ImageDimensions = ({int width, int height});
+
 class ImageAspectRatioCache {
   const ImageAspectRatioCache._();
 
   static const double fallbackAspectRatio = 0.75;
 
-  static final Map<String, double> _resolved = {};
-  static final Map<String, Future<double>> _inFlight = {};
+  static final Map<String, ImageDimensions> _dimensions = {};
+  static final Map<String, Future<ImageDimensions?>> _inFlight = {};
 
   /// Synchronous lookup if this image header was already decoded.
-  static double? peek(String absolutePath) => _resolved[absolutePath];
+  static ImageDimensions? peekDimensions(String absolutePath) =>
+      _dimensions[absolutePath];
 
-  /// Reads the image header once and caches `width / height` in memory.
-  static Future<double> resolve(String absolutePath) {
-    final existing = _resolved[absolutePath];
+  /// Synchronous aspect ratio lookup if this image header was already decoded.
+  static double? peek(String absolutePath) {
+    final dims = _dimensions[absolutePath];
+    return dims == null ? null : dims.width / dims.height;
+  }
+
+  /// Reads the image header once and caches its pixel dimensions in memory.
+  static Future<ImageDimensions?> resolveDimensions(String absolutePath) {
+    final existing = _dimensions[absolutePath];
     if (existing != null) {
       return Future.value(existing);
     }
@@ -26,16 +35,26 @@ class ImageAspectRatioCache {
     );
   }
 
-  static Future<double> _decodeHeader(String absolutePath) async {
+  /// Reads the image header once and caches `width / height` in memory.
+  static Future<double> resolve(String absolutePath) async {
+    final dims = await resolveDimensions(absolutePath);
+    if (dims == null) {
+      return fallbackAspectRatio;
+    }
+
+    return dims.width / dims.height;
+  }
+
+  static Future<ImageDimensions?> _decodeHeader(String absolutePath) async {
     try {
       final buffer = await ui.ImmutableBuffer.fromFilePath(absolutePath);
       try {
         final descriptor = await ui.ImageDescriptor.encoded(buffer);
         try {
           if (descriptor.width > 0 && descriptor.height > 0) {
-            final ratio = descriptor.width / descriptor.height;
-            _resolved[absolutePath] = ratio;
-            return ratio;
+            final dims = (width: descriptor.width, height: descriptor.height);
+            _dimensions[absolutePath] = dims;
+            return dims;
           }
         } finally {
           descriptor.dispose();
@@ -44,8 +63,8 @@ class ImageAspectRatioCache {
         buffer.dispose();
       }
     } catch (_) {
-      // Fall back to default portrait ratio if the file isn't readable yet.
+      // File may not be readable yet; do not cache so a later call can retry.
     }
-    return fallbackAspectRatio;
+    return null;
   }
 }

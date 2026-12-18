@@ -18,7 +18,7 @@ final class PageTranscriptionLoadFailed extends PageTranscriptionState {
 
   final Object error;
   @override
-  bool operator ==(Object other) => other is PageTranscriptionLoading;
+  bool operator ==(Object other) => other is PageTranscriptionLoadFailed;
 
   @override
   int get hashCode => runtimeType.hashCode;

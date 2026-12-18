@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:my_reviewer/src/shared/models/export/export_action.dart';
@@ -6,6 +7,21 @@ import 'package:my_reviewer/src/shared/models/export/export_action.dart';
 const _markdownMimeType = 'text/markdown';
 const _plainTextMimeType = 'text/plain';
 const _svgMimeType = 'image/svg+xml';
+
+String imageMimeTypeForExtension(String ext) {
+  final normalized = ext.trim().toLowerCase().replaceFirst(RegExp(r'^\.'), '');
+
+  return switch (normalized) {
+    'jpg' || 'jpeg' => 'image/jpeg',
+    'png' => 'image/png',
+    'webp' => 'image/webp',
+    'gif' => 'image/gif',
+    'heic' => 'image/heic',
+    'heif' => 'image/heif',
+    'bmp' => 'image/bmp',
+    _ => 'image/jpeg',
+  };
+}
 
 /// Something the person can save, copy or share, described independently of
 /// the screen it came from. A screen builds one of these and hands it to
@@ -93,6 +109,39 @@ final class SvgExportPayload extends ExportPayload {
   List<ExportAction> get supportedActions => const [
     ExportAction.download,
     ExportAction.copy,
+    ExportAction.share,
+  ];
+}
+
+final class ImageExportPayload extends ExportPayload {
+  const ImageExportPayload({
+    required this.filePath,
+    required super.fileName,
+    required super.mimeType,
+    super.fallbackMimeTypes,
+  });
+
+  factory ImageExportPayload.fromPath({
+    required String filePath,
+    required String fileName,
+    required String ext,
+  }) {
+    return ImageExportPayload(
+      filePath: filePath,
+      fileName: fileName,
+      mimeType: imageMimeTypeForExtension(ext),
+    );
+  }
+
+  /// Absolute path to the source image on disk.
+  final String filePath;
+
+  @override
+  Uint8List get bytes => File(filePath).readAsBytesSync();
+
+  @override
+  List<ExportAction> get supportedActions => const [
+    ExportAction.saveToGallery,
     ExportAction.share,
   ];
 }

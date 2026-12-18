@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/scanned_documents/constants/ui_constants.dart';
 import 'package:my_reviewer/src/features/scanned_documents/controllers/page_viewer_controller.dart';
-import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/move_page_action.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/delete_page_action.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/page_action_bar.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/page_more_menu_action.dart';
+import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/share_image_action.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/page_action/view_transcription_action.dart';
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/page_flight_shuttle.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/hero_tags.dart';
@@ -15,8 +17,8 @@ import 'package:provider/provider.dart';
 
 /// Full-screen scanned page image viewer.
 ///
-/// Shares [PageViewerController] with the transcription route via the
-/// parent shell route so swiping pages in either view keeps `currentIndex`
+/// Shares [PageViewerController] with the transcription and details routes via
+/// the parent shell route so swiping pages in any view keeps `currentIndex`
 /// synchronized, and popping from either flies the active page back to its
 /// matching grid tile.
 ///
@@ -107,7 +109,12 @@ class _DocsPageImageScreenState extends State<DocsPageImageScreen> {
         child: PageActionBar(
           backgroundColor: scrim,
           foregroundColor: colorScheme.onPrimary,
-          actions: const [MovePageAction(), ViewTranscriptionAction()],
+          actions: const [
+            ShareImageAction(),
+            DeletePageAction(),
+            ViewTranscriptionAction(),
+            PageMoreMenuAction(),
+          ],
         ),
       ),
       appBar: FadingAppBar(

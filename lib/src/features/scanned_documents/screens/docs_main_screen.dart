@@ -34,7 +34,7 @@ class DocsMainScreen extends StatelessWidget {
           selection: selection,
           deleteTask: deleteTask,
         ),
-        floatingActionButton: const _ScanFab(),
+        floatingActionButton: const _AddGroupFab(),
         body: DocsGridView(
           selection: selection,
           emptyMessage: t.docs.main.empty.message,
@@ -47,8 +47,8 @@ class DocsMainScreen extends StatelessWidget {
   }
 }
 
-class _ScanFab extends StatelessWidget {
-  const _ScanFab();
+class _AddGroupFab extends StatelessWidget {
+  const _AddGroupFab();
 
   @override
   Widget build(BuildContext context) {
@@ -63,10 +63,10 @@ class _ScanFab extends StatelessWidget {
     }
 
     return FloatingActionButton.extended(
-      onPressed: () => const DocsScanPreviewRouteData().push(context),
-      label: Text(t.docs.scan.title),
-      icon: const Icon(Icons.camera_outlined),
-      tooltip: t.docs.scan.title,
+      onPressed: () => const DocsAddGroupRouteData().push(context),
+      label: Text(t.docs.main.actions.addGroup),
+      icon: const Icon(Icons.add),
+      tooltip: t.docs.main.actions.addGroup,
     );
   }
 }
