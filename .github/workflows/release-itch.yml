@@ -61,7 +61,7 @@ jobs:
           flutter pub get
           flutter build apk --release \
             --build-name="$VERSION" \
-            --build-number="${{ github.run_number }}" \
+            --build-number="${{ github.run_number }}"
           cp build/app/outputs/flutter-apk/app-release.apk "my-reviewer-$VERSION.apk"
 
       - name: GitHub Release (with release notes)
