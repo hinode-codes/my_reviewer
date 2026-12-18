@@ -1,25 +1,35 @@
-name: Release Android to itch.io
+name: Release Android
 
 on:
   push:
-    branches:
+    tags:
       - "v*.*.*"
+  workflow_dispatch: # re-run for an existing tag from the Actions tab
+
+permissions:
+  contents: write # needed to create the GitHub Release
 
 concurrency:
   group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  android-itch:
+  release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      ITCH_TARGET: ${{ vars.ITCH_TARGET }}          # e.g. yourname/my-reviewer
+      ITCH_TARGET: ${{ vars.ITCH_TARGET }}
       BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
     steps:
+      - name: Require a version tag
+        if: ${{ github.ref_type != 'tag' }}
+        run: |
+          echo "Run this from a v*.*.* tag, not a branch."
+          exit 1
+
       - uses: actions/checkout@v6
 
-      - name: Version from branch name (v1.2.0 -> 1.2.0)
+      - name: Version from tag (v1.2.0 -> 1.2.0)
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v5
@@ -44,13 +54,29 @@ jobs:
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" "$RUNNER_TEMP/upload-keystore.jks" \
             > android/key.properties
 
-      - name: Build APK
+      - name: Build APK (arm64)
+        env:
+          AI_TOKEN: ${{ secrets.AI_TOKEN }}
         run: |
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
           flutter build apk --release \
             --build-name="$VERSION" \
-            --build-number="${{ github.run_number }}"
+            --build-number="${{ github.run_number }}" \
+          cp build/app/outputs/flutter-apk/app-release.apk "my-reviewer-$VERSION.apk"
+
+      - name: GitHub Release (with release notes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="release-notes/$VERSION.md"
+          if [ -f "$NOTES" ]; then
+            gh release create "$GITHUB_REF_NAME" "my-reviewer-$VERSION.apk" \
+              --verify-tag --title "My Reviewer $VERSION" --notes-file "$NOTES"
+          else
+            gh release create "$GITHUB_REF_NAME" "my-reviewer-$VERSION.apk" \
+              --verify-tag --title "My Reviewer $VERSION" --generate-notes
+          fi
 
       - name: Install butler (official broth host)
         run: |
@@ -58,9 +84,6 @@ jobs:
           unzip -q butler.zip -d "$RUNNER_TEMP/butler"
           chmod +x "$RUNNER_TEMP/butler/butler"
           echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
-          butler -V
 
       - name: Push to itch.io
-        run: |
-          cp build/app/outputs/flutter-apk/app-release.apk my-reviewer.apk
-          butler push my-reviewer.apk "$ITCH_TARGET:android" --userversion "$VERSION"
+        run: butler push "my-reviewer-$VERSION.apk" "$ITCH_TARGET:android" --userversion "$VERSION"
