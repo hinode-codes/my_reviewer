@@ -12,6 +12,7 @@ import 'package:my_reviewer/src/features/scanned_documents/repositories/i_transc
 import 'package:my_reviewer/src/features/scanned_documents/ui/viewer/transcription/renderer/ocr_svg_builder.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_layout.dart';
 import 'package:my_reviewer/src/features/scanned_documents/utils/strings.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/models/job/job_model.dart';
@@ -123,6 +124,9 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   }
 
   Future<void> requeue(String jobId, {bool? resetProgress}) async {
+    if ((await getIt.getAsync<AppSettingsService>()).effectiveAiToken.isEmpty) {
+      throw StateError("AI Token is empty. Cannot generate.");
+    }
     debugMark('requeue: called');
 
     try {
@@ -158,6 +162,9 @@ class PageViewerTranscriptionController extends ChangeNotifier {
   }
 
   Future<void> enqueue(ScannedDocumentModel doc) async {
+    if ((await getIt.getAsync<AppSettingsService>()).effectiveAiToken.isEmpty) {
+      throw StateError("AI Token is empty. Cannot generate.");
+    }
     debugMark('enqueue: called');
 
     try {

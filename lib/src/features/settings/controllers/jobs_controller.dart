@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_logger_plus/flutter_logger_plus.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/models/job/job_model.dart';
@@ -114,6 +115,9 @@ class JobsController extends ChangeNotifier {
   }
 
   Future<void> retryJob(JobModel job) async {
+    if ((await getIt.getAsync<AppSettingsService>()).effectiveAiToken.isEmpty) {
+      throw StateError("AI Token is empty. Cannot generate.");
+    }
     final requeued = await _jobWriteRepo.requeueJob(job.id);
     if (requeued) {
       final taskType = switch (job.type) {

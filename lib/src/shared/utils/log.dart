@@ -27,7 +27,7 @@ Future<T> debugTimed<T>(
   Duration? logOnlyIfOver,
 }) async {
   if (!_timingEnabled) {
-    return action();
+    return await action();
   }
 
   final watch = Stopwatch()..start();

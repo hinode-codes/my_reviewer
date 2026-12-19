@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/settings/controllers/settings_controller.dart';
+import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/locators/main_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
 import 'package:my_reviewer/src/shared/controllers/full_screen_controller.dart';
@@ -50,6 +51,10 @@ class _MyAppState extends State<MyApp> {
     final jobReadRepo = getIt<IJobReadRepository>();
 
     if (await jobReadRepo.countQueued() == 0) {
+      return;
+    }
+
+    if ((await getIt.getAsync<AppSettingsService>()).effectiveAiToken.isEmpty) {
       return;
     }
 

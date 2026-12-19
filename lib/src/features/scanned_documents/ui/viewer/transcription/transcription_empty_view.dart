@@ -128,6 +128,7 @@ class TranscriptionNoneView extends StatelessWidget {
                     if (!context.mounted) {
                       return;
                     }
+
                     messenger.showSnackBar(
                       SnackBar(content: Text(tr.errors.failedTitle)),
                     );

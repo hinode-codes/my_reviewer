@@ -61,6 +61,11 @@ class SaveScannedGroupUseCase implements UseCase<SaveScannedGroupParams, void> {
         case AutoTranscribePolicy.enabled:
           break;
       }
+      if ((await getIt.getAsync<AppSettingsService>())
+          .effectiveAiToken
+          .isEmpty) {
+        throw StateError("AI Token is empty. Cannot generate.");
+      }
 
       final savedDocs = await _readRepo.getScannedDocumentsByGroupId(groupId);
 

@@ -50,7 +50,8 @@ class OcrForegroundTask extends TaskHandler {
   Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
     logger.info("Calling onStart() in OcrForegroundTask");
     await setupBackgroundLocator();
-
+    final aiToken =
+        (await getItBackground.getAsync<AppSettingsService>()).effectiveAiToken;
     if (aiToken.isEmpty) {
       logger.error(
         "Cannot start OcrForegroundTask because AI_TOKEN is empty. Run with --dart-define=AI_TOKEN=...",

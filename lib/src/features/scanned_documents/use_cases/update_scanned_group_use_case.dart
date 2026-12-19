@@ -80,6 +80,11 @@ class UpdateScannedGroupUseCase
         case AutoTranscribePolicy.enabled:
           break;
       }
+      if ((await getIt.getAsync<AppSettingsService>())
+          .effectiveAiToken
+          .isEmpty) {
+        throw StateError("AI Token is empty. Cannot generate.");
+      }
 
       if (newPages.isNotEmpty) {
         final updatedDocs = await _readRepo.getScannedDocumentsByGroupId(
