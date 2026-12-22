@@ -8,9 +8,10 @@ class QuestionOptionsDbModel extends Table with IdMetadataMixin {
   TextColumn get questionId =>
       text().references(QuestionsDbModel, #id, onDelete: KeyAction.cascade)();
   IntColumn get position => integer()();
-  // Not `text`: that would shadow the text() column builder in this class.
+
   TextColumn get label => text()();
   TextColumn get role => textEnum<OptionRole>()();
+  TextColumn get blankLabel => text().nullable()();
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [

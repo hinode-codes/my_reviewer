@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
-import 'package:my_reviewer/src/features/settings/ui/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/math_text.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
@@ -106,23 +106,6 @@ class QuizOptionTile extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: borderColor.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        optionLetter,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: fgColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
                     Expanded(
                       child: MathText(
                         option.label,

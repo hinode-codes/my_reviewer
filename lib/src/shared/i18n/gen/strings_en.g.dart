@@ -613,11 +613,35 @@ class Translations$learn$questionEdit$en {
 	/// en: 'Select one or more correct answers.'
 	String get multipleChoiceHint => 'Select one or more correct answers.';
 
+	/// en: 'Correct answer'
+	String get identificationAnswerLabel => 'Correct answer';
+
+	/// en: 'Enter the answer to be typed.'
+	String get identificationHint => 'Enter the answer to be typed.';
+
+	/// en: 'Expected answer'
+	String get identificationAnswerHint => 'Expected answer';
+
+	/// en: 'Blanks & answers'
+	String get blanksLabel => 'Blanks & answers';
+
+	/// en: 'Add each blank in order and enter its expected answer.'
+	String get fillInTheBlankHint => 'Add each blank in order and enter its expected answer.';
+
+	/// en: 'Blank {n} label (optional)'
+	String blankLabelHint({required Object n}) => 'Blank ${n} label (optional)';
+
+	/// en: 'Answer for blank {n}'
+	String blankAnswerHint({required Object n}) => 'Answer for blank ${n}';
+
 	/// en: 'Choice {n}'
 	String optionHint({required Object n}) => 'Choice ${n}';
 
 	/// en: 'Add choice'
 	String get addOption => 'Add choice';
+
+	/// en: 'Add blank'
+	String get addBlank => 'Add blank';
 
 	/// en: 'Remove choice'
 	String get removeOptionTooltip => 'Remove choice';
@@ -706,8 +730,26 @@ class Translations$learn$quizSession$en {
 	/// en: 'Next'
 	String get nextAction => 'Next';
 
+	/// en: 'Submit'
+	String get submitAction => 'Submit';
+
+	/// en: 'Type your answer'
+	String get identificationHint => 'Type your answer';
+
+	/// en: 'Blank {number}'
+	String blankFallback({required Object number}) => 'Blank ${number}';
+
+	/// en: 'Your answer'
+	String get yourAnswerBadge => 'Your answer';
+
 	/// en: 'Your choice'
 	String get yourChoiceBadge => 'Your choice';
+
+	/// en: 'Correct answer'
+	String get correctAnswerLabel => 'Correct answer';
+
+	/// en: 'No answer'
+	String get noAnswer => 'No answer';
 
 	late final Translations$learn$quizSession$resumePrompt$en resumePrompt = Translations$learn$quizSession$resumePrompt$en._(_root);
 	late final Translations$learn$quizSession$retryPrompt$en retryPrompt = Translations$learn$quizSession$retryPrompt$en._(_root);
@@ -1746,6 +1788,12 @@ class Translations$learn$deckEdit$questionDialog$en {
 	/// en: 'Choices'
 	String get choicesLabel => 'Choices';
 
+	/// en: 'Answer'
+	String get answerLabel => 'Answer';
+
+	/// en: 'Blanks'
+	String get blanksLabel => 'Blanks';
+
 	/// en: 'In decks'
 	String get ownedByLabel => 'In decks';
 
@@ -1856,6 +1904,12 @@ class Translations$learn$generate$kinds$en {
 
 	/// en: 'True / False'
 	String get trueFalse => 'True / False';
+
+	/// en: 'Identification'
+	String get identification => 'Identification';
+
+	/// en: 'Fill in the blank'
+	String get fillInTheBlank => 'Fill in the blank';
 }
 
 // Path: learn.generate.difficulty
@@ -4720,6 +4774,8 @@ extension on Translations {
 			'learn.deckEdit.questionsSection.uncategorized' => 'Uncategorized',
 			'learn.deckEdit.questionsSection.empty' => ({required Object min}) => 'No questions in this deck yet. Add at least ${min} question to save.',
 			'learn.deckEdit.questionDialog.choicesLabel' => 'Choices',
+			'learn.deckEdit.questionDialog.answerLabel' => 'Answer',
+			'learn.deckEdit.questionDialog.blanksLabel' => 'Blanks',
 			'learn.deckEdit.questionDialog.ownedByLabel' => 'In decks',
 			'learn.deckEdit.questionDialog.notInAnySavedDeck' => 'Not saved in any deck yet',
 			'learn.deckEdit.questionDialog.removeFromDeckTooltip' => 'Remove from deck',
@@ -4745,6 +4801,8 @@ extension on Translations {
 			'learn.generate.kinds.label' => 'Question types',
 			'learn.generate.kinds.multipleChoice' => 'Multiple choice',
 			'learn.generate.kinds.trueFalse' => 'True / False',
+			'learn.generate.kinds.identification' => 'Identification',
+			'learn.generate.kinds.fillInTheBlank' => 'Fill in the blank',
 			'learn.generate.difficulty.label' => 'Difficulty',
 			'learn.generate.difficulty.any' => 'Any difficulty',
 			'learn.generate.difficulty.easy' => 'Easy',
@@ -4861,12 +4919,12 @@ extension on Translations {
 			'learn.questionBank.title' => 'All Questions',
 			'learn.questionBank.addQuestionTooltip' => 'Add question',
 			'learn.questionBank.empty' => 'No questions in your question bank yet.',
+			_ => null,
+		} ?? switch (path) {
 			'learn.questionBank.uncategorized' => 'Uncategorized',
 			'learn.questionBank.dialog.removeFromDecks' => 'Remove from deck...',
 			'learn.questionBank.dialog.deleteQuestionTooltip' => 'Delete question',
 			'learn.questionBank.dialog.editQuestionTooltip' => 'Edit question',
-			_ => null,
-		} ?? switch (path) {
 			'learn.questionBank.minQuestionsDialog.title' => 'Cannot delete yet',
 			'learn.questionBank.minQuestionsDialog.message' => ({required int min}) => 'Decks must keep at least ${min} questions. Deselect questions belonging to these decks first:',
 			'learn.questionBank.minQuestionsDialog.deckBreakdown' => ({required int current, required int removing, required int remaining, required int min}) => '${current} now · removing ${removing} · ${remaining} left (min ${min})',
@@ -4895,8 +4953,16 @@ extension on Translations {
 			'learn.questionEdit.optionsLabel' => 'Choices & correct answer',
 			'learn.questionEdit.trueFalseHint' => 'Select the correct answer.',
 			'learn.questionEdit.multipleChoiceHint' => 'Select one or more correct answers.',
+			'learn.questionEdit.identificationAnswerLabel' => 'Correct answer',
+			'learn.questionEdit.identificationHint' => 'Enter the answer to be typed.',
+			'learn.questionEdit.identificationAnswerHint' => 'Expected answer',
+			'learn.questionEdit.blanksLabel' => 'Blanks & answers',
+			'learn.questionEdit.fillInTheBlankHint' => 'Add each blank in order and enter its expected answer.',
+			'learn.questionEdit.blankLabelHint' => ({required Object n}) => 'Blank ${n} label (optional)',
+			'learn.questionEdit.blankAnswerHint' => ({required Object n}) => 'Answer for blank ${n}',
 			'learn.questionEdit.optionHint' => ({required Object n}) => 'Choice ${n}',
 			'learn.questionEdit.addOption' => 'Add choice',
+			'learn.questionEdit.addBlank' => 'Add blank',
 			'learn.questionEdit.removeOptionTooltip' => 'Remove choice',
 			'learn.questionEdit.validation.emptyOption' => 'All choices must have text.',
 			'learn.questionEdit.validation.missingCorrect' => 'Select at least one correct answer.',
@@ -4935,7 +5001,13 @@ extension on Translations {
 			'learn.quizSession.accuracyChip' => ({required Object correct, required Object answered}) => '${correct}/${answered}',
 			'learn.quizSession.skipAction' => 'Skip',
 			'learn.quizSession.nextAction' => 'Next',
+			'learn.quizSession.submitAction' => 'Submit',
+			'learn.quizSession.identificationHint' => 'Type your answer',
+			'learn.quizSession.blankFallback' => ({required Object number}) => 'Blank ${number}',
+			'learn.quizSession.yourAnswerBadge' => 'Your answer',
 			'learn.quizSession.yourChoiceBadge' => 'Your choice',
+			'learn.quizSession.correctAnswerLabel' => 'Correct answer',
+			'learn.quizSession.noAnswer' => 'No answer',
 			'learn.quizSession.resumePrompt.title' => 'Continue your quiz?',
 			'learn.quizSession.resumePrompt.description' => ({required Object answered, required Object total}) => 'You already answered ${answered} of ${total} questions in an unfinished session.',
 			'learn.quizSession.resumePrompt.continueAction' => 'Continue quiz',

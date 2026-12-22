@@ -3602,8 +3602,26 @@ class $QuestionOptionsDbModelTable extends QuestionOptionsDbModel
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<OptionRole>($QuestionOptionsDbModelTable.$converterrole);
+  static const VerificationMeta _blankLabelMeta = const VerificationMeta(
+    'blankLabel',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, questionId, position, label, role];
+  late final GeneratedColumn<String> blankLabel = GeneratedColumn<String>(
+    'blank_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    questionId,
+    position,
+    label,
+    role,
+    blankLabel,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3643,6 +3661,12 @@ class $QuestionOptionsDbModelTable extends QuestionOptionsDbModel
     } else if (isInserting) {
       context.missing(_labelMeta);
     }
+    if (data.containsKey('blank_label')) {
+      context.handle(
+        _blankLabelMeta,
+        blankLabel.isAcceptableOrUnknown(data['blank_label']!, _blankLabelMeta),
+      );
+    }
     return context;
   }
 
@@ -3681,6 +3705,10 @@ class $QuestionOptionsDbModelTable extends QuestionOptionsDbModel
           data['${effectivePrefix}role'],
         )!,
       ),
+      blankLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}blank_label'],
+      ),
     );
   }
 
@@ -3700,12 +3728,14 @@ class QuestionOptionsDbModelData extends DataClass
   final int position;
   final String label;
   final OptionRole role;
+  final String? blankLabel;
   const QuestionOptionsDbModelData({
     required this.id,
     required this.questionId,
     required this.position,
     required this.label,
     required this.role,
+    this.blankLabel,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3719,6 +3749,9 @@ class QuestionOptionsDbModelData extends DataClass
         $QuestionOptionsDbModelTable.$converterrole.toSql(role),
       );
     }
+    if (!nullToAbsent || blankLabel != null) {
+      map['blank_label'] = Variable<String>(blankLabel);
+    }
     return map;
   }
 
@@ -3729,6 +3762,9 @@ class QuestionOptionsDbModelData extends DataClass
       position: Value(position),
       label: Value(label),
       role: Value(role),
+      blankLabel: blankLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(blankLabel),
     );
   }
 
@@ -3745,6 +3781,7 @@ class QuestionOptionsDbModelData extends DataClass
       role: $QuestionOptionsDbModelTable.$converterrole.fromJson(
         serializer.fromJson<String>(json['role']),
       ),
+      blankLabel: serializer.fromJson<String?>(json['blankLabel']),
     );
   }
   @override
@@ -3758,6 +3795,7 @@ class QuestionOptionsDbModelData extends DataClass
       'role': serializer.toJson<String>(
         $QuestionOptionsDbModelTable.$converterrole.toJson(role),
       ),
+      'blankLabel': serializer.toJson<String?>(blankLabel),
     };
   }
 
@@ -3767,12 +3805,14 @@ class QuestionOptionsDbModelData extends DataClass
     int? position,
     String? label,
     OptionRole? role,
+    Value<String?> blankLabel = const Value.absent(),
   }) => QuestionOptionsDbModelData(
     id: id ?? this.id,
     questionId: questionId ?? this.questionId,
     position: position ?? this.position,
     label: label ?? this.label,
     role: role ?? this.role,
+    blankLabel: blankLabel.present ? blankLabel.value : this.blankLabel,
   );
   QuestionOptionsDbModelData copyWithCompanion(
     QuestionOptionsDbModelCompanion data,
@@ -3785,6 +3825,9 @@ class QuestionOptionsDbModelData extends DataClass
       position: data.position.present ? data.position.value : this.position,
       label: data.label.present ? data.label.value : this.label,
       role: data.role.present ? data.role.value : this.role,
+      blankLabel: data.blankLabel.present
+          ? data.blankLabel.value
+          : this.blankLabel,
     );
   }
 
@@ -3795,13 +3838,15 @@ class QuestionOptionsDbModelData extends DataClass
           ..write('questionId: $questionId, ')
           ..write('position: $position, ')
           ..write('label: $label, ')
-          ..write('role: $role')
+          ..write('role: $role, ')
+          ..write('blankLabel: $blankLabel')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, questionId, position, label, role);
+  int get hashCode =>
+      Object.hash(id, questionId, position, label, role, blankLabel);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3810,7 +3855,8 @@ class QuestionOptionsDbModelData extends DataClass
           other.questionId == this.questionId &&
           other.position == this.position &&
           other.label == this.label &&
-          other.role == this.role);
+          other.role == this.role &&
+          other.blankLabel == this.blankLabel);
 }
 
 class QuestionOptionsDbModelCompanion
@@ -3820,6 +3866,7 @@ class QuestionOptionsDbModelCompanion
   final Value<int> position;
   final Value<String> label;
   final Value<OptionRole> role;
+  final Value<String?> blankLabel;
   final Value<int> rowid;
   const QuestionOptionsDbModelCompanion({
     this.id = const Value.absent(),
@@ -3827,6 +3874,7 @@ class QuestionOptionsDbModelCompanion
     this.position = const Value.absent(),
     this.label = const Value.absent(),
     this.role = const Value.absent(),
+    this.blankLabel = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QuestionOptionsDbModelCompanion.insert({
@@ -3835,6 +3883,7 @@ class QuestionOptionsDbModelCompanion
     required int position,
     required String label,
     required OptionRole role,
+    this.blankLabel = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : questionId = Value(questionId),
        position = Value(position),
@@ -3846,6 +3895,7 @@ class QuestionOptionsDbModelCompanion
     Expression<int>? position,
     Expression<String>? label,
     Expression<String>? role,
+    Expression<String>? blankLabel,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3854,6 +3904,7 @@ class QuestionOptionsDbModelCompanion
       if (position != null) 'position': position,
       if (label != null) 'label': label,
       if (role != null) 'role': role,
+      if (blankLabel != null) 'blank_label': blankLabel,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3864,6 +3915,7 @@ class QuestionOptionsDbModelCompanion
     Value<int>? position,
     Value<String>? label,
     Value<OptionRole>? role,
+    Value<String?>? blankLabel,
     Value<int>? rowid,
   }) {
     return QuestionOptionsDbModelCompanion(
@@ -3872,6 +3924,7 @@ class QuestionOptionsDbModelCompanion
       position: position ?? this.position,
       label: label ?? this.label,
       role: role ?? this.role,
+      blankLabel: blankLabel ?? this.blankLabel,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3896,6 +3949,9 @@ class QuestionOptionsDbModelCompanion
         $QuestionOptionsDbModelTable.$converterrole.toSql(role.value),
       );
     }
+    if (blankLabel.present) {
+      map['blank_label'] = Variable<String>(blankLabel.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3910,6 +3966,7 @@ class QuestionOptionsDbModelCompanion
           ..write('position: $position, ')
           ..write('label: $label, ')
           ..write('role: $role, ')
+          ..write('blankLabel: $blankLabel, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5529,6 +5586,28 @@ class $AttemptAnswersDbModelTable extends AttemptAnswersDbModel
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _textAnswerMeta = const VerificationMeta(
+    'textAnswer',
+  );
+  @override
+  late final GeneratedColumn<String> textAnswer = GeneratedColumn<String>(
+    'text_answer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _blankAnswersJsonMeta = const VerificationMeta(
+    'blankAnswersJson',
+  );
+  @override
+  late final GeneratedColumn<String> blankAnswersJson = GeneratedColumn<String>(
+    'blank_answers_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5538,6 +5617,8 @@ class $AttemptAnswersDbModelTable extends AttemptAnswersDbModel
     outcome,
     timeMs,
     answeredAt,
+    textAnswer,
+    blankAnswersJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5591,6 +5672,21 @@ class $AttemptAnswersDbModelTable extends AttemptAnswersDbModel
     } else if (isInserting) {
       context.missing(_answeredAtMeta);
     }
+    if (data.containsKey('text_answer')) {
+      context.handle(
+        _textAnswerMeta,
+        textAnswer.isAcceptableOrUnknown(data['text_answer']!, _textAnswerMeta),
+      );
+    }
+    if (data.containsKey('blank_answers_json')) {
+      context.handle(
+        _blankAnswersJsonMeta,
+        blankAnswersJson.isAcceptableOrUnknown(
+          data['blank_answers_json']!,
+          _blankAnswersJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5637,6 +5733,14 @@ class $AttemptAnswersDbModelTable extends AttemptAnswersDbModel
         DriftSqlType.dateTime,
         data['${effectivePrefix}answered_at'],
       )!,
+      textAnswer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text_answer'],
+      ),
+      blankAnswersJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}blank_answers_json'],
+      ),
     );
   }
 
@@ -5658,6 +5762,8 @@ class AttemptAnswersDbModelData extends DataClass
   final AnswerOutcome outcome;
   final int timeMs;
   final DateTime answeredAt;
+  final String? textAnswer;
+  final String? blankAnswersJson;
   const AttemptAnswersDbModelData({
     required this.id,
     required this.attemptId,
@@ -5666,6 +5772,8 @@ class AttemptAnswersDbModelData extends DataClass
     required this.outcome,
     required this.timeMs,
     required this.answeredAt,
+    this.textAnswer,
+    this.blankAnswersJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5685,6 +5793,12 @@ class AttemptAnswersDbModelData extends DataClass
     }
     map['time_ms'] = Variable<int>(timeMs);
     map['answered_at'] = Variable<DateTime>(answeredAt);
+    if (!nullToAbsent || textAnswer != null) {
+      map['text_answer'] = Variable<String>(textAnswer);
+    }
+    if (!nullToAbsent || blankAnswersJson != null) {
+      map['blank_answers_json'] = Variable<String>(blankAnswersJson);
+    }
     return map;
   }
 
@@ -5701,6 +5815,12 @@ class AttemptAnswersDbModelData extends DataClass
       outcome: Value(outcome),
       timeMs: Value(timeMs),
       answeredAt: Value(answeredAt),
+      textAnswer: textAnswer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(textAnswer),
+      blankAnswersJson: blankAnswersJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(blankAnswersJson),
     );
   }
 
@@ -5719,6 +5839,8 @@ class AttemptAnswersDbModelData extends DataClass
       ),
       timeMs: serializer.fromJson<int>(json['timeMs']),
       answeredAt: serializer.fromJson<DateTime>(json['answeredAt']),
+      textAnswer: serializer.fromJson<String?>(json['textAnswer']),
+      blankAnswersJson: serializer.fromJson<String?>(json['blankAnswersJson']),
     );
   }
   @override
@@ -5734,6 +5856,8 @@ class AttemptAnswersDbModelData extends DataClass
       ),
       'timeMs': serializer.toJson<int>(timeMs),
       'answeredAt': serializer.toJson<DateTime>(answeredAt),
+      'textAnswer': serializer.toJson<String?>(textAnswer),
+      'blankAnswersJson': serializer.toJson<String?>(blankAnswersJson),
     };
   }
 
@@ -5745,6 +5869,8 @@ class AttemptAnswersDbModelData extends DataClass
     AnswerOutcome? outcome,
     int? timeMs,
     DateTime? answeredAt,
+    Value<String?> textAnswer = const Value.absent(),
+    Value<String?> blankAnswersJson = const Value.absent(),
   }) => AttemptAnswersDbModelData(
     id: id ?? this.id,
     attemptId: attemptId ?? this.attemptId,
@@ -5755,6 +5881,10 @@ class AttemptAnswersDbModelData extends DataClass
     outcome: outcome ?? this.outcome,
     timeMs: timeMs ?? this.timeMs,
     answeredAt: answeredAt ?? this.answeredAt,
+    textAnswer: textAnswer.present ? textAnswer.value : this.textAnswer,
+    blankAnswersJson: blankAnswersJson.present
+        ? blankAnswersJson.value
+        : this.blankAnswersJson,
   );
   AttemptAnswersDbModelData copyWithCompanion(
     AttemptAnswersDbModelCompanion data,
@@ -5773,6 +5903,12 @@ class AttemptAnswersDbModelData extends DataClass
       answeredAt: data.answeredAt.present
           ? data.answeredAt.value
           : this.answeredAt,
+      textAnswer: data.textAnswer.present
+          ? data.textAnswer.value
+          : this.textAnswer,
+      blankAnswersJson: data.blankAnswersJson.present
+          ? data.blankAnswersJson.value
+          : this.blankAnswersJson,
     );
   }
 
@@ -5785,7 +5921,9 @@ class AttemptAnswersDbModelData extends DataClass
           ..write('selectedOptionId: $selectedOptionId, ')
           ..write('outcome: $outcome, ')
           ..write('timeMs: $timeMs, ')
-          ..write('answeredAt: $answeredAt')
+          ..write('answeredAt: $answeredAt, ')
+          ..write('textAnswer: $textAnswer, ')
+          ..write('blankAnswersJson: $blankAnswersJson')
           ..write(')'))
         .toString();
   }
@@ -5799,6 +5937,8 @@ class AttemptAnswersDbModelData extends DataClass
     outcome,
     timeMs,
     answeredAt,
+    textAnswer,
+    blankAnswersJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -5810,7 +5950,9 @@ class AttemptAnswersDbModelData extends DataClass
           other.selectedOptionId == this.selectedOptionId &&
           other.outcome == this.outcome &&
           other.timeMs == this.timeMs &&
-          other.answeredAt == this.answeredAt);
+          other.answeredAt == this.answeredAt &&
+          other.textAnswer == this.textAnswer &&
+          other.blankAnswersJson == this.blankAnswersJson);
 }
 
 class AttemptAnswersDbModelCompanion
@@ -5822,6 +5964,8 @@ class AttemptAnswersDbModelCompanion
   final Value<AnswerOutcome> outcome;
   final Value<int> timeMs;
   final Value<DateTime> answeredAt;
+  final Value<String?> textAnswer;
+  final Value<String?> blankAnswersJson;
   final Value<int> rowid;
   const AttemptAnswersDbModelCompanion({
     this.id = const Value.absent(),
@@ -5831,6 +5975,8 @@ class AttemptAnswersDbModelCompanion
     this.outcome = const Value.absent(),
     this.timeMs = const Value.absent(),
     this.answeredAt = const Value.absent(),
+    this.textAnswer = const Value.absent(),
+    this.blankAnswersJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AttemptAnswersDbModelCompanion.insert({
@@ -5841,6 +5987,8 @@ class AttemptAnswersDbModelCompanion
     required AnswerOutcome outcome,
     this.timeMs = const Value.absent(),
     required DateTime answeredAt,
+    this.textAnswer = const Value.absent(),
+    this.blankAnswersJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : attemptId = Value(attemptId),
        outcome = Value(outcome),
@@ -5853,6 +6001,8 @@ class AttemptAnswersDbModelCompanion
     Expression<String>? outcome,
     Expression<int>? timeMs,
     Expression<DateTime>? answeredAt,
+    Expression<String>? textAnswer,
+    Expression<String>? blankAnswersJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5863,6 +6013,8 @@ class AttemptAnswersDbModelCompanion
       if (outcome != null) 'outcome': outcome,
       if (timeMs != null) 'time_ms': timeMs,
       if (answeredAt != null) 'answered_at': answeredAt,
+      if (textAnswer != null) 'text_answer': textAnswer,
+      if (blankAnswersJson != null) 'blank_answers_json': blankAnswersJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5875,6 +6027,8 @@ class AttemptAnswersDbModelCompanion
     Value<AnswerOutcome>? outcome,
     Value<int>? timeMs,
     Value<DateTime>? answeredAt,
+    Value<String?>? textAnswer,
+    Value<String?>? blankAnswersJson,
     Value<int>? rowid,
   }) {
     return AttemptAnswersDbModelCompanion(
@@ -5885,6 +6039,8 @@ class AttemptAnswersDbModelCompanion
       outcome: outcome ?? this.outcome,
       timeMs: timeMs ?? this.timeMs,
       answeredAt: answeredAt ?? this.answeredAt,
+      textAnswer: textAnswer ?? this.textAnswer,
+      blankAnswersJson: blankAnswersJson ?? this.blankAnswersJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5915,6 +6071,12 @@ class AttemptAnswersDbModelCompanion
     if (answeredAt.present) {
       map['answered_at'] = Variable<DateTime>(answeredAt.value);
     }
+    if (textAnswer.present) {
+      map['text_answer'] = Variable<String>(textAnswer.value);
+    }
+    if (blankAnswersJson.present) {
+      map['blank_answers_json'] = Variable<String>(blankAnswersJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5931,6 +6093,8 @@ class AttemptAnswersDbModelCompanion
           ..write('outcome: $outcome, ')
           ..write('timeMs: $timeMs, ')
           ..write('answeredAt: $answeredAt, ')
+          ..write('textAnswer: $textAnswer, ')
+          ..write('blankAnswersJson: $blankAnswersJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10821,6 +10985,7 @@ typedef $$QuestionOptionsDbModelTableCreateCompanionBuilder =
       required int position,
       required String label,
       required OptionRole role,
+      Value<String?> blankLabel,
       Value<int> rowid,
     });
 typedef $$QuestionOptionsDbModelTableUpdateCompanionBuilder =
@@ -10830,6 +10995,7 @@ typedef $$QuestionOptionsDbModelTableUpdateCompanionBuilder =
       Value<int> position,
       Value<String> label,
       Value<OptionRole> role,
+      Value<String?> blankLabel,
       Value<int> rowid,
     });
 
@@ -10924,6 +11090,11 @@ class $$QuestionOptionsDbModelTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
+  ColumnFilters<String> get blankLabel => $composableBuilder(
+    column: $table.blankLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$QuestionsDbModelTableFilterComposer get questionId {
     final $$QuestionsDbModelTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -11003,6 +11174,11 @@ class $$QuestionOptionsDbModelTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get blankLabel => $composableBuilder(
+    column: $table.blankLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$QuestionsDbModelTableOrderingComposer get questionId {
     final $$QuestionsDbModelTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -11047,6 +11223,11 @@ class $$QuestionOptionsDbModelTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<OptionRole, String> get role =>
       $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get blankLabel => $composableBuilder(
+    column: $table.blankLabel,
+    builder: (column) => column,
+  );
 
   $$QuestionsDbModelTableAnnotationComposer get questionId {
     final $$QuestionsDbModelTableAnnotationComposer composer = $composerBuilder(
@@ -11145,6 +11326,7 @@ class $$QuestionOptionsDbModelTableTableManager
                 Value<int> position = const Value.absent(),
                 Value<String> label = const Value.absent(),
                 Value<OptionRole> role = const Value.absent(),
+                Value<String?> blankLabel = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionOptionsDbModelCompanion(
                 id: id,
@@ -11152,6 +11334,7 @@ class $$QuestionOptionsDbModelTableTableManager
                 position: position,
                 label: label,
                 role: role,
+                blankLabel: blankLabel,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11161,6 +11344,7 @@ class $$QuestionOptionsDbModelTableTableManager
                 required int position,
                 required String label,
                 required OptionRole role,
+                Value<String?> blankLabel = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionOptionsDbModelCompanion.insert(
                 id: id,
@@ -11168,6 +11352,7 @@ class $$QuestionOptionsDbModelTableTableManager
                 position: position,
                 label: label,
                 role: role,
+                blankLabel: blankLabel,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -13088,6 +13273,8 @@ typedef $$AttemptAnswersDbModelTableCreateCompanionBuilder =
       required AnswerOutcome outcome,
       Value<int> timeMs,
       required DateTime answeredAt,
+      Value<String?> textAnswer,
+      Value<String?> blankAnswersJson,
       Value<int> rowid,
     });
 typedef $$AttemptAnswersDbModelTableUpdateCompanionBuilder =
@@ -13099,6 +13286,8 @@ typedef $$AttemptAnswersDbModelTableUpdateCompanionBuilder =
       Value<AnswerOutcome> outcome,
       Value<int> timeMs,
       Value<DateTime> answeredAt,
+      Value<String?> textAnswer,
+      Value<String?> blankAnswersJson,
       Value<int> rowid,
     });
 
@@ -13204,6 +13393,16 @@ class $$AttemptAnswersDbModelTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get textAnswer => $composableBuilder(
+    column: $table.textAnswer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get blankAnswersJson => $composableBuilder(
+    column: $table.blankAnswersJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$AttemptsDbModelTableFilterComposer get attemptId {
     final $$AttemptsDbModelTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -13304,6 +13503,16 @@ class $$AttemptAnswersDbModelTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get textAnswer => $composableBuilder(
+    column: $table.textAnswer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get blankAnswersJson => $composableBuilder(
+    column: $table.blankAnswersJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$AttemptsDbModelTableOrderingComposer get attemptId {
     final $$AttemptsDbModelTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13395,6 +13604,16 @@ class $$AttemptAnswersDbModelTableAnnotationComposer
 
   GeneratedColumn<DateTime> get answeredAt => $composableBuilder(
     column: $table.answeredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get textAnswer => $composableBuilder(
+    column: $table.textAnswer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get blankAnswersJson => $composableBuilder(
+    column: $table.blankAnswersJson,
     builder: (column) => column,
   );
 
@@ -13519,6 +13738,8 @@ class $$AttemptAnswersDbModelTableTableManager
                 Value<AnswerOutcome> outcome = const Value.absent(),
                 Value<int> timeMs = const Value.absent(),
                 Value<DateTime> answeredAt = const Value.absent(),
+                Value<String?> textAnswer = const Value.absent(),
+                Value<String?> blankAnswersJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttemptAnswersDbModelCompanion(
                 id: id,
@@ -13528,6 +13749,8 @@ class $$AttemptAnswersDbModelTableTableManager
                 outcome: outcome,
                 timeMs: timeMs,
                 answeredAt: answeredAt,
+                textAnswer: textAnswer,
+                blankAnswersJson: blankAnswersJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -13539,6 +13762,8 @@ class $$AttemptAnswersDbModelTableTableManager
                 required AnswerOutcome outcome,
                 Value<int> timeMs = const Value.absent(),
                 required DateTime answeredAt,
+                Value<String?> textAnswer = const Value.absent(),
+                Value<String?> blankAnswersJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttemptAnswersDbModelCompanion.insert(
                 id: id,
@@ -13548,6 +13773,8 @@ class $$AttemptAnswersDbModelTableTableManager
                 outcome: outcome,
                 timeMs: timeMs,
                 answeredAt: answeredAt,
+                textAnswer: textAnswer,
+                blankAnswersJson: blankAnswersJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

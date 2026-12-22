@@ -4,6 +4,7 @@ import 'package:my_reviewer/src/features/learn/db/models/decks_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/question_options_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/models/questions_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
+import 'package:my_reviewer/src/features/learn/models/question_constraints.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 
@@ -184,6 +185,61 @@ class QuestionDao extends DatabaseAccessor<AppDatabase>
   Future<int> deleteQuestion(String id) =>
       (delete(questionsDbModel)..where((t) => t.id.equals(id))).go();
 
+  /// Atomically moves every question in [sourceCategoryId] into
+  /// [targetCategoryId] and deletes [sourceCategoryId] in one SQLite
+  /// transaction.
+  Future<void> mergeCategory({
+    required String sourceCategoryId,
+    required String targetCategoryId,
+  }) {
+    if (sourceCategoryId == targetCategoryId) return Future.value();
+
+    return transaction(() async {
+      final target = await (select(
+        quizCategoriesDbModel,
+      )..where((t) => t.id.equals(targetCategoryId))).getSingleOrNull();
+      if (target == null) {
+        throw StateError('Target category $targetCategoryId no longer exists.');
+      }
+
+      await _reassignCategoryInTransaction(
+        fromCategoryId: sourceCategoryId,
+        toCategoryId: targetCategoryId,
+      );
+      await (delete(
+        quizCategoriesDbModel,
+      )..where((t) => t.id.equals(sourceCategoryId))).go();
+    });
+  }
+
+  /// Atomically clears `categoryId` to null on every question in [categoryId]
+  /// and deletes the category row in one SQLite transaction.
+  Future<void> deleteCategoryAndUnlink(String categoryId) {
+    return transaction(() async {
+      await _reassignCategoryInTransaction(
+        fromCategoryId: categoryId,
+        toCategoryId: null,
+      );
+      await (delete(
+        quizCategoriesDbModel,
+      )..where((t) => t.id.equals(categoryId))).go();
+    });
+  }
+
+  Future<int> _reassignCategoryInTransaction({
+    required String fromCategoryId,
+    required String? toCategoryId,
+  }) {
+    return (update(
+      questionsDbModel,
+    )..where((t) => t.categoryId.equals(fromCategoryId))).write(
+      QuestionsDbModelCompanion(
+        categoryId: Value(toCategoryId),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
   Future<void> _insertOptions(
     String questionId,
     List<NewOption> options,
@@ -195,19 +251,58 @@ class QuestionDao extends DatabaseAccessor<AppDatabase>
           position: i,
           label: options[i].label,
           role: options[i].role,
+          blankLabel: Value(options[i].blankLabel),
         ),
       );
     }
   }
 
   void _assertValidOptions(QuestionKind kind, List<NewOption> options) {
-    assert(
-      options.where((o) => o.role == OptionRole.correct).length == 1,
-      'A question needs exactly one correct option',
-    );
-    assert(
-      kind != QuestionKind.trueFalse || options.length == 2,
-      'True/false has exactly two options',
-    );
+    final correctCount = options
+        .where((o) => o.role == OptionRole.correct)
+        .length;
+
+    switch (kind) {
+      case QuestionKind.multipleChoice:
+        assert(
+          correctCount == QuestionConstraints.correctOptionCount,
+          'Multiple-choice questions need exactly '
+          '${QuestionConstraints.correctOptionCount} correct option',
+        );
+        assert(
+          options.length >= QuestionConstraints.minMultipleChoiceOptionCount,
+          'Multiple-choice questions need at least '
+          '${QuestionConstraints.minMultipleChoiceOptionCount} options',
+        );
+      case QuestionKind.trueFalse:
+        assert(
+          correctCount == QuestionConstraints.correctOptionCount,
+          'True/false questions need exactly '
+          '${QuestionConstraints.correctOptionCount} correct option',
+        );
+        assert(
+          options.length == QuestionConstraints.trueFalseOptionCount,
+          'True/false questions have exactly '
+          '${QuestionConstraints.trueFalseOptionCount} options',
+        );
+      case QuestionKind.identification:
+        assert(
+          options.length == QuestionConstraints.identificationOptionCount &&
+              correctCount == QuestionConstraints.correctOptionCount,
+          'Identification questions need exactly '
+          '${QuestionConstraints.identificationOptionCount} correct option '
+          'and no distractors',
+        );
+      case QuestionKind.fillInTheBlank:
+        assert(
+          options.length >= QuestionConstraints.minFillInTheBlankOptionCount,
+          'Fill-in-the-blank questions need at least '
+          '${QuestionConstraints.minFillInTheBlankOptionCount} blank',
+        );
+        assert(
+          correctCount == options.length,
+          'Fill-in-the-blank questions cannot have distractors',
+        );
+    }
   }
 }

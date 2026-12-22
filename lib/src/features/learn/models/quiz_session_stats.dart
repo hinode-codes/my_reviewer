@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -16,7 +17,7 @@ class QuizSessionQuestion {
   final QuizQuestion question;
   final List<QuestionOption> options;
   final String categoryName;
-
+  QuestionKind get kind => question.kind;
   String get id => question.id;
   String get prompt => question.prompt;
   QuestionDifficulty get difficulty => question.difficulty;
@@ -28,17 +29,51 @@ class QuizQuestionResult {
     required this.question,
     required this.outcome,
     required this.selectedOptionId,
+    this.textAnswer,
+    this.blankResults = const [],
     required this.timeMs,
   });
 
   final QuizSessionQuestion question;
   final AnswerOutcome outcome;
   final String? selectedOptionId;
+  final String? textAnswer;
+  final List<QuizBlankResult> blankResults;
   final int timeMs;
 
   bool get isCorrect => outcome == AnswerOutcome.correct;
   bool get isSkipped => outcome == AnswerOutcome.skipped;
   bool get isIncorrect => outcome == AnswerOutcome.incorrect;
+
+  /// Question-level answered rule: true whenever submitted (even if 0/N).
+  bool get countsAsAnswered => outcome != AnswerOutcome.skipped;
+
+  String? get blankAnswersJson => blankResults.isEmpty
+      ? null
+      : jsonEncode([for (final b in blankResults) b.toJson()]);
+
+  ({int correct, int incorrect, int skipped}) get outcomeCounts {
+    if (outcome == AnswerOutcome.skipped) {
+      return (correct: 0, incorrect: 0, skipped: 1);
+    }
+    if (blankResults.isNotEmpty) {
+      var correct = 0;
+      var incorrect = 0;
+      for (final b in blankResults) {
+        if (b.isCorrect) {
+          correct++;
+        } else {
+          incorrect++;
+        }
+      }
+      return (correct: correct, incorrect: incorrect, skipped: 0);
+    }
+    return switch (outcome) {
+      AnswerOutcome.correct => (correct: 1, incorrect: 0, skipped: 0),
+      AnswerOutcome.incorrect => (correct: 0, incorrect: 1, skipped: 0),
+      _ => (correct: 0, incorrect: 0, skipped: 0),
+    };
+  }
 }
 
 @immutable
@@ -49,6 +84,9 @@ class QuizBreakdownBucket {
     required this.incorrect,
     required this.skipped,
   });
+
+  int get scoredCount => correct + incorrect;
+  double get accuracy => scoredCount == 0 ? 0 : correct / scoredCount;
 
   final String label;
   final int correct;
@@ -87,29 +125,27 @@ class QuizSessionSummary {
     };
 
     for (final q in questions) {
-      final outcome =
-          resultsByQuestionId[q.id]?.outcome ?? AnswerOutcome.skipped;
+      final result = resultsByQuestionId[q.id];
+      final counts = result == null
+          ? (correct: 0, incorrect: 0, skipped: 1)
+          : result.outcomeCounts;
 
-      if (outcome == AnswerOutcome.correct) {
-        correct++;
-      } else if (outcome == AnswerOutcome.incorrect) {
-        incorrect++;
-      } else {
-        skipped++;
-      }
+      correct += counts.correct;
+      incorrect += counts.incorrect;
+      skipped += counts.skipped;
 
       final prevCat = categoryStats[q.categoryName] ?? (c: 0, i: 0, s: 0);
       categoryStats[q.categoryName] = (
-        c: prevCat.c + (outcome == AnswerOutcome.correct ? 1 : 0),
-        i: prevCat.i + (outcome == AnswerOutcome.incorrect ? 1 : 0),
-        s: prevCat.s + (outcome == AnswerOutcome.skipped ? 1 : 0),
+        c: prevCat.c + counts.correct,
+        i: prevCat.i + counts.incorrect,
+        s: prevCat.s + counts.skipped,
       );
 
       final prevDiff = difficultyStats[q.difficulty]!;
       difficultyStats[q.difficulty] = (
-        c: prevDiff.c + (outcome == AnswerOutcome.correct ? 1 : 0),
-        i: prevDiff.i + (outcome == AnswerOutcome.incorrect ? 1 : 0),
-        s: prevDiff.s + (outcome == AnswerOutcome.skipped ? 1 : 0),
+        c: prevDiff.c + counts.correct,
+        i: prevDiff.i + counts.incorrect,
+        s: prevDiff.s + counts.skipped,
       );
     }
 
@@ -161,14 +197,21 @@ class QuizSessionSummary {
   final List<QuizBreakdownBucket> categoryBreakdowns;
   final List<QuizBreakdownBucket> difficultyBreakdowns;
 
+  int get scoredCount => correctCount + incorrectCount;
+  int get totalItems => correctCount + incorrectCount + skippedCount;
+
+  /// Accuracy over scored items only (excludes skipped).
+  double get accuracyPercent =>
+      scoredCount == 0 ? 0 : (correctCount / scoredCount) * 100;
+
   double get correctPercent =>
-      totalQuestions == 0 ? 0 : (correctCount / totalQuestions) * 100;
+      totalItems == 0 ? 0 : (correctCount / totalItems) * 100;
 
   double get skippedPercent =>
-      totalQuestions == 0 ? 0 : (skippedCount / totalQuestions) * 100;
+      totalItems == 0 ? 0 : (skippedCount / totalItems) * 100;
 
   double get incorrectPercent =>
-      totalQuestions == 0 ? 0 : (incorrectCount / totalQuestions) * 100;
+      totalItems == 0 ? 0 : (incorrectCount / totalItems) * 100;
 }
 
 class QuizPerformanceHeadline {
@@ -185,4 +228,32 @@ class QuizPerformanceHeadline {
     };
     return pool[random.nextInt(pool.length)];
   }
+}
+
+@immutable
+class QuizBlankResult {
+  const QuizBlankResult({
+    required this.optionId,
+    required this.position,
+    required this.blankLabel,
+    required this.response,
+    required this.correctAnswer,
+    required this.isCorrect,
+  });
+
+  final String optionId;
+  final int position;
+  final String? blankLabel;
+  final String response;
+  final String correctAnswer;
+  final bool isCorrect;
+
+  Map<String, Object?> toJson() => {
+    'optionId': optionId,
+    'position': position,
+    'blankLabel': blankLabel,
+    'response': response,
+    'correctAnswer': correctAnswer,
+    'isCorrect': isCorrect,
+  };
 }

@@ -1,5 +1,6 @@
 // lib/src/features/learn/services/gemini_quiz_generator_engine.dart
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:googleai_dart/googleai_dart.dart' hide TimeoutException;
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
@@ -27,6 +28,8 @@ class GeminiQuizGeneratorEngine {
     required QuizGenerationJobPayload payload,
     required PreparedQuizMaterial material,
     required int remainingCount,
+    Iterable<String> existingCategories = const [],
+    bool allowNewCategories = true,
     String? prefillLines,
   }) {
     StreamSubscription<String>? sub;
@@ -38,6 +41,8 @@ class GeminiQuizGeneratorEngine {
         payload: payload,
         material: material,
         remainingCount: remainingCount,
+        existingCategories: existingCategories,
+        allowNewCategories: allowNewCategories,
         prefillLines: prefillLines,
         isCancelled: () => cancelledBeforeStart,
         attachSubscription: (s) => sub = s,
@@ -56,6 +61,8 @@ class GeminiQuizGeneratorEngine {
     required QuizGenerationJobPayload payload,
     required PreparedQuizMaterial material,
     required int remainingCount,
+    required Iterable<String> existingCategories,
+    required bool allowNewCategories,
     required String? prefillLines,
     required bool Function() isCancelled,
     required void Function(StreamSubscription<String>) attachSubscription,
@@ -66,6 +73,14 @@ class GeminiQuizGeneratorEngine {
 
     try {
       if (isCancelled()) return;
+
+      final hasForcedCategory =
+          payload.categoryName?.trim().isNotEmpty ?? false;
+      final systemPrompt = _buildSystemPrompt(
+        basePrompt: _settings.quizGenerationPrompt,
+        existingCategories: hasForcedCategory ? const [] : existingCategories,
+        allowNewCategories: allowNewCategories,
+      );
 
       final instruction = _buildUserInstruction(
         payload: payload,
@@ -89,9 +104,7 @@ class GeminiQuizGeneratorEngine {
           .streamGenerateContent(
             model: _settings.quizGenerationModel,
             request: GenerateContentRequest(
-              systemInstruction: Content(
-                parts: [TextPart(_settings.quizGenerationPrompt)],
-              ),
+              systemInstruction: Content(parts: [TextPart(systemPrompt)]),
               generationConfig: GenerationConfig(
                 temperature: 0.2,
                 thinkingConfig: ThinkingConfig(
@@ -150,6 +163,37 @@ class GeminiQuizGeneratorEngine {
     }
   }
 
+  /// Swap this body for `buildQuizGenerationPrompt(...)` if you import it
+  /// from your quiz prompt file.
+  String _buildSystemPrompt({
+    required String basePrompt,
+    required Iterable<String> existingCategories,
+    required bool allowNewCategories,
+  }) {
+    final uniqueByLower = <String, String>{};
+    for (final raw in existingCategories) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) continue;
+      uniqueByLower.putIfAbsent(trimmed.toLowerCase(), () => trimmed);
+    }
+
+    if (uniqueByLower.isEmpty) {
+      return basePrompt.trimRight();
+    }
+
+    final sorted = uniqueByLower.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+    final policyLine = allowNewCategories
+        ? 'Reuse an exact name from this list whenever a question fits. Only add a new broad category (1–3 words) if none apply, and reuse it consistently across the batch.'
+        : 'Use ONLY exact names from this list for "category". Do NOT invent any new category names.';
+
+    return '${basePrompt.trimRight()}\n\n'
+        'Existing categories (JSON array):\n'
+        '${jsonEncode(sorted)}\n'
+        '$policyLine\n';
+  }
+
   String _buildUserInstruction({
     required QuizGenerationJobPayload payload,
     required PreparedQuizMaterial material,
@@ -168,15 +212,15 @@ class GeminiQuizGeneratorEngine {
     if (payload.difficulty != null) {
       buf.writeln('Target difficulty: ${payload.difficulty!.name}.');
     }
-    if (payload.categoryName != null &&
-        payload.categoryName!.trim().isNotEmpty) {
-      buf.writeln('Use "${payload.categoryName!.trim()}" for "category".');
+
+    final forcedCategory = payload.categoryName?.trim();
+    if (forcedCategory != null && forcedCategory.isNotEmpty) {
+      buf.writeln('Use "$forcedCategory" for "category".');
     }
-    if (payload.customInstructions != null &&
-        payload.customInstructions!.trim().isNotEmpty) {
-      buf.writeln(
-        'Additional instructions: ${payload.customInstructions!.trim()}',
-      );
+
+    final customInstructions = payload.customInstructions?.trim();
+    if (customInstructions != null && customInstructions.isNotEmpty) {
+      buf.writeln('Additional instructions: $customInstructions');
     }
 
     if (material.combinedText.trim().isNotEmpty) {

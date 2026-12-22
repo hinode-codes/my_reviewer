@@ -37,7 +37,7 @@ class AppSettingsService {
   static const minDailyGoal = 1;
   static const maxDailyGoal = 100;
 
-  static const defaultQuizQuestionCount = 8;
+  static const defaultQuizQuestionCount = 12;
   static const minQuizQuestionCount = 4;
   static const maxQuizQuestionCount = 40;
   static const quizQuestionCountStep = 2;

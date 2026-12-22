@@ -40,9 +40,12 @@ extension AttemptAnswerDetailRowMapper on AttemptAnswerDetailRow {
     answeredAt: answeredAt,
     prompt: prompt,
     explanation: explanation,
+    kind: kind,
     difficulty: difficulty,
     categoryId: categoryId,
     categoryName: categoryName,
+    textAnswer: textAnswer,
+    blankAnswersJson: blankAnswersJson,
   );
 }
 
@@ -53,6 +56,7 @@ extension AttemptQuestionOptionRowMapper on AttemptQuestionOptionRow {
     position: position,
     label: label,
     role: role,
+    blankLabel: blankLabel,
   );
 }
 
@@ -82,6 +86,7 @@ extension CompletedQuizAttemptRowMapper on CompletedQuizAttemptRow {
     deckName: deckName,
     startedAt: startedAt,
     finishedAt: finishedAt,
+    questionCount: questionCount,
     correctCount: correct,
     incorrectCount: incorrect,
     skippedCount: skipped,
@@ -97,6 +102,7 @@ extension QuestionOptionRowMapper on QuestionOptionsDbModelData {
     position: position,
     label: label,
     role: role,
+    blankLabel: blankLabel,
   );
 }
 
@@ -227,6 +233,8 @@ extension AttemptAnswerRowMapper on AttemptAnswersDbModelData {
     outcome: outcome,
     timeMs: timeMs,
     answeredAt: answeredAt,
+    textAnswer: textAnswer,
+    blankAnswersJson: blankAnswersJson,
   );
 }
 
@@ -237,6 +245,8 @@ extension DayActivityMapper on DayActivity {
     day: day,
     answered: answered,
     correct: correct,
+    incorrect: incorrect,
+    skipped: skipped,
     timeMs: timeMs,
   );
 }
@@ -247,6 +257,8 @@ extension AttemptDaySummaryMapper on AttemptDaySummary {
     deck: deck?.toDomain(),
     answered: answered,
     correct: correct,
+    incorrect: incorrect,
+    skipped: skipped,
     timeMs: timeMs,
   );
 }
@@ -257,6 +269,8 @@ extension CategoryAccuracyMapper on CategoryAccuracy {
     categoryName: categoryName,
     answered: answered,
     correct: correct,
+    incorrect: incorrect,
+    skipped: skipped,
   );
 }
 

@@ -492,7 +492,7 @@ class _SelectedDayDetailsState extends State<_SelectedDayDetails> {
                               )
                             : strings.quizSessionScore(
                                 correct: entry.correct,
-                                total: entry.answered,
+                                total: entry.scoredCount,
                               ),
                       ),
                       trailing: entry.timeMs > 0

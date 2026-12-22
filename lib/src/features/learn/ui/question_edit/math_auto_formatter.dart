@@ -546,6 +546,10 @@ abstract final class MathAutoFormatter {
     final s = input.trim();
     if (s.isEmpty) return (latex: '', changed: false);
 
+    if (!inMathMode && s.contains('___')) {
+      return (latex: s, changed: false);
+    }
+
     // 1. Keyword shortcuts (`pi`, `-pi`, `2pi`, `theta`, `-sqrt(2)`, `2sqrt(3)`).
     final scMatch = _prefixedShortcut.firstMatch(s);
     if (scMatch != null) {

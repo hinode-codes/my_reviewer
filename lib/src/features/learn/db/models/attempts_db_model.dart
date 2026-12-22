@@ -31,7 +31,6 @@ class AttemptsDbModel extends Table with IdMetadataMixin {
   TextColumn get questionIdsJson => text().withDefault(const Constant('[]'))();
 }
 
-// db/models/attempt_answers_db_model.dart
 @TableIndex(name: 'attempt_answers_question_idx', columns: {#questionId})
 class AttemptAnswersDbModel extends Table with IdMetadataMixin {
   TextColumn get attemptId =>
@@ -51,6 +50,9 @@ class AttemptAnswersDbModel extends Table with IdMetadataMixin {
   TextColumn get outcome => textEnum<AnswerOutcome>()();
   IntColumn get timeMs => integer().withDefault(const Constant(0))();
   DateTimeColumn get answeredAt => dateTime()();
+
+  TextColumn get textAnswer => text().nullable()();
+  TextColumn get blankAnswersJson => text().nullable()();
 
   /// One answer per question per attempt. Repeating a flashcard in the same
   /// session is UI state, not another row.

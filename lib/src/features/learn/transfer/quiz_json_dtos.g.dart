@@ -147,6 +147,8 @@ Map<String, dynamic> _$QuizQuestionDtoToJson(QuizQuestionDto instance) =>
 const _$QuestionKindEnumMap = {
   QuestionKind.multipleChoice: 'multipleChoice',
   QuestionKind.trueFalse: 'trueFalse',
+  QuestionKind.identification: 'identification',
+  QuestionKind.fillInTheBlank: 'fillInTheBlank',
 };
 
 const _$QuestionDifficultyEnumMap = {
@@ -160,9 +162,14 @@ QuestionOptionDto _$QuestionOptionDtoFromJson(Map<String, dynamic> json) =>
       final val = QuestionOptionDto(
         label: $checkedConvert('label', (v) => v as String),
         isCorrect: $checkedConvert('isCorrect', (v) => v as bool? ?? false),
+        blankLabel: $checkedConvert('blankLabel', (v) => v as String?),
       );
       return val;
     });
 
 Map<String, dynamic> _$QuestionOptionDtoToJson(QuestionOptionDto instance) =>
-    <String, dynamic>{'label': instance.label, 'isCorrect': instance.isCorrect};
+    <String, dynamic>{
+      'label': instance.label,
+      'isCorrect': instance.isCorrect,
+      'blankLabel': ?instance.blankLabel,
+    };

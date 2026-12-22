@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_stats_models.dart';
-import 'package:my_reviewer/src/features/settings/ui/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/quiz_prompt_text.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
@@ -11,6 +12,69 @@ class AttemptQuestionReviewCard extends StatelessWidget {
   final AttemptQuestionReview review;
 
   static const Color _correctGreen = Color(0xFF16A34A);
+
+  String _expectedIdentificationAnswer() {
+    for (final option in review.options) {
+      if (option.isCorrect) return option.label;
+    }
+    return review.options.firstOrNull?.label ?? '';
+  }
+
+  Widget? _buildAnswerReview() {
+    final kind = review.kind;
+    final isSkipped = review.outcome == AnswerOutcome.skipped;
+
+    if (kind == QuestionKind.fillInTheBlank ||
+        (kind == null && review.blankResults.isNotEmpty)) {
+      if (review.blankResults.isEmpty) return null;
+      final quizStrings = t.learn.quizSession;
+
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < review.blankResults.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.xs),
+            _TypedAnswerReviewCard(
+              badge: () {
+                final trimmed = review.blankResults[i].blankLabel?.trim();
+                return (trimmed != null && trimmed.isNotEmpty)
+                    ? trimmed
+                    : quizStrings.blankFallback(number: i + 1);
+              }(),
+              userResponse: review.blankResults[i].response,
+              correctAnswer: review.blankResults[i].correctAnswer,
+              isCorrect: !isSkipped && review.blankResults[i].isCorrect,
+              isSkipped: isSkipped,
+            ),
+          ],
+        ],
+      );
+    }
+
+    if (kind == QuestionKind.identification) {
+      return _TypedAnswerReviewCard(
+        badge: t.learn.quizSession.yourAnswerBadge,
+        userResponse: review.textAnswer ?? '',
+        correctAnswer: _expectedIdentificationAnswer(),
+        isCorrect: review.outcome == AnswerOutcome.correct,
+        isSkipped: isSkipped,
+      );
+    }
+
+    if (review.options.isEmpty) return null;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < review.options.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.xs),
+          _OptionReviewRow(option: review.options[i]),
+        ],
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +110,7 @@ class AttemptQuestionReviewCard extends StatelessWidget {
 
     final hasExplanation =
         review.explanation != null && review.explanation!.trim().isNotEmpty;
+    final answerReview = review.isDeletedQuestion ? null : _buildAnswerReview();
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -122,18 +187,15 @@ class AttemptQuestionReviewCard extends StatelessWidget {
               ),
             )
           else ...[
-            MathText(
+            QuizPromptText(
               review.prompt!,
               style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
               ),
             ),
-            if (review.options.isNotEmpty) ...[
+            if (answerReview != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              for (var i = 0; i < review.options.length; i++) ...[
-                if (i > 0) const SizedBox(height: AppSpacing.xs),
-                _OptionReviewRow(option: review.options[i]),
-              ],
+              answerReview,
             ],
             if (hasExplanation) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -156,7 +218,7 @@ class AttemptQuestionReviewCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    MathText(
+                    QuizPromptText(
                       review.explanation!,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurface,
@@ -166,6 +228,120 @@ class AttemptQuestionReviewCard extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TypedAnswerReviewCard extends StatelessWidget {
+  const _TypedAnswerReviewCard({
+    required this.badge,
+    required this.userResponse,
+    required this.correctAnswer,
+    required this.isCorrect,
+    required this.isSkipped,
+  });
+
+  final String badge;
+  final String userResponse;
+  final String correctAnswer;
+  final bool isCorrect;
+  final bool isSkipped;
+
+  static const Color _correctGreen = Color(0xFF16A34A);
+  static const Color _wrongRed = Color(0xFFDC2626);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final quizStrings = t.learn.quizSession;
+
+    final Color bg;
+    final Color borderColor;
+    final IconData icon;
+    final Color iconColor;
+
+    if (isSkipped) {
+      bg = colorScheme.surface;
+      borderColor = colorScheme.outlineVariant;
+      icon = Icons.skip_next_rounded;
+      iconColor = colorScheme.onSurfaceVariant;
+    } else if (isCorrect) {
+      bg = _correctGreen.withValues(alpha: 0.12);
+      borderColor = _correctGreen;
+      icon = Icons.check_circle_rounded;
+      iconColor = _correctGreen;
+    } else {
+      bg = _wrongRed.withValues(alpha: 0.10);
+      borderColor = _wrongRed;
+      icon = Icons.cancel_rounded;
+      iconColor = _wrongRed;
+    }
+
+    final showCanonicalAnswer =
+        correctAnswer.trim().isNotEmpty &&
+        (isSkipped ||
+            !isCorrect ||
+            userResponse.trim() != correctAnswer.trim());
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: borderColor, width: isSkipped ? 1 : 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  badge,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: isSkipped ? colorScheme.onSurfaceVariant : iconColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Icon(icon, size: 18, color: iconColor),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          // Render raw typed input with Text so partial LaTeX cannot crash.
+          Text(
+            userResponse.isEmpty ? quizStrings.noAnswer : userResponse,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: userResponse.isEmpty
+                  ? colorScheme.onSurfaceVariant
+                  : colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+              fontStyle: userResponse.isEmpty ? FontStyle.italic : null,
+            ),
+          ),
+          if (showCanonicalAnswer) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Divider(height: 1, color: borderColor.withValues(alpha: 0.35)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              quizStrings.correctAnswerLabel,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            MathText(
+              correctAnswer,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ],
       ),

@@ -49,9 +49,9 @@ class FocusAreaCard extends StatelessWidget {
     final strings = t.learn.main.focusArea;
 
     final weakestPercent =
-        weakestCategory == null || weakestCategory.answered == 0
+        weakestCategory == null || weakestCategory.scoredCount == 0
         ? null
-        : ((weakestCategory.correct / weakestCategory.answered) * 100).round();
+        : (weakestCategory.accuracy * 100).round();
 
     return Card(
       elevation: 0,

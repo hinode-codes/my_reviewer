@@ -97,6 +97,11 @@ class QuizQuestionDto {
     required this.options,
   });
 
+  static String? _normalizeBlankLabel(String? raw) {
+    final trimmed = raw?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+
   factory QuizQuestionDto.fromJson(Map<String, dynamic> json) =>
       _$QuizQuestionDtoFromJson(json);
 
@@ -109,6 +114,9 @@ class QuizQuestionDto {
         : null;
     final trimmedExplanation = question.explanation?.trim();
 
+    final orderedOptions = [...question.options]
+      ..sort((a, b) => a.position.compareTo(b.position));
+
     return QuizQuestionDto(
       kind: question.kind,
       difficulty: question.difficulty,
@@ -120,8 +128,14 @@ class QuizQuestionDto {
           ? null
           : trimmedExplanation,
       options: [
-        for (final option in question.options)
-          QuestionOptionDto(label: option.label, isCorrect: option.isCorrect),
+        for (final option in orderedOptions)
+          QuestionOptionDto(
+            label: option.label,
+            isCorrect: option.isCorrect,
+            blankLabel: question.kind == QuestionKind.fillInTheBlank
+                ? _normalizeBlankLabel(option.blankLabel)
+                : null,
+          ),
       ],
     );
   }
@@ -158,6 +172,9 @@ class QuizQuestionDto {
               role: option.isCorrect
                   ? OptionRole.correct
                   : OptionRole.distractor,
+              blankLabel: kind == QuestionKind.fillInTheBlank
+                  ? _normalizeBlankLabel(option.blankLabel)
+                  : null,
             ),
         ],
       ),
@@ -167,13 +184,18 @@ class QuizQuestionDto {
 
 @JsonSerializable(checked: true, explicitToJson: true, includeIfNull: false)
 class QuestionOptionDto {
-  const QuestionOptionDto({required this.label, this.isCorrect = false});
+  const QuestionOptionDto({
+    required this.label,
+    this.isCorrect = false,
+    this.blankLabel,
+  });
 
   factory QuestionOptionDto.fromJson(Map<String, dynamic> json) =>
       _$QuestionOptionDtoFromJson(json);
 
   final String label;
   final bool isCorrect;
+  final String? blankLabel;
 
   Map<String, dynamic> toJson() => _$QuestionOptionDtoToJson(this);
 }

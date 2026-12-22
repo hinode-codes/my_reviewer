@@ -9,6 +9,7 @@ class MathText extends StatelessWidget {
     this.textAlign = TextAlign.start,
     this.maxLines,
     this.overflow,
+    this.allowBlockScroll = true,
   });
 
   final String text;
@@ -16,8 +17,9 @@ class MathText extends StatelessWidget {
   final TextAlign textAlign;
   final int? maxLines;
   final TextOverflow? overflow;
+  final bool allowBlockScroll;
 
-  static final RegExp _mathPattern = RegExp(
+  static final RegExp mathPattern = RegExp(
     r'\\\$' // Escaped dollar sign
     r'|\$\$([\s\S]+?)\$\$' // Group 1: $$...$$
     r'|\\\[([\s\S]+?)\\\]' // Group 2: \[...\]
@@ -42,7 +44,6 @@ class MathText extends StatelessWidget {
 
     final segments = _tokenize(text);
     final hasBlock = segments.any((s) => s.kind == _SegmentKind.blockMath);
-
     final Widget content = hasBlock
         ? _buildWithBlocks(segments, effectiveStyle)
         : _buildInline(segments, effectiveStyle);
@@ -95,11 +96,28 @@ class MathText extends StatelessWidget {
       if (seg.kind == _SegmentKind.blockMath) {
         flushInline();
         children.add(
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: _buildMathWidget(seg.value, style: style, display: true),
-          ),
+          allowBlockScroll
+              ? SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: _buildMathWidget(
+                    seg.value,
+                    style: style,
+                    display: true,
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: _buildMathWidget(
+                      seg.value,
+                      style: style,
+                      display: true,
+                    ),
+                  ),
+                ),
         );
       } else {
         inlineBuffer.add(seg);
@@ -127,8 +145,10 @@ class MathText extends StatelessWidget {
       latex.trim(),
       textStyle: style,
       mathStyle: display ? MathStyle.display : MathStyle.text,
-      onErrorFallback: (_) =>
-          Text(display ? '\$\$$latex\$\$' : '\$$latex\$', style: style),
+      onErrorFallback: (err) {
+        debugPrint('MathText parse error [$latex]: $err');
+        return Text(display ? '\$\$$latex\$\$' : '\$$latex\$', style: style);
+      },
     );
   }
 
@@ -136,7 +156,7 @@ class MathText extends StatelessWidget {
     final result = <_MathSegment>[];
     var lastEnd = 0;
 
-    for (final match in _mathPattern.allMatches(input)) {
+    for (final match in mathPattern.allMatches(input)) {
       if (match.start > lastEnd) {
         result.add(_MathSegment.plain(input.substring(lastEnd, match.start)));
       }

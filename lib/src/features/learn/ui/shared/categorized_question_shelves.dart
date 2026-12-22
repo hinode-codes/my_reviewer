@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/quiz_prompt_text.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
 sealed class QuestionShelfEntry {
@@ -246,6 +247,16 @@ class _QuestionShelfCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool isSelectionActive;
 
+  String _footerLabel(QuizQuestion question) => switch (question.kind) {
+    QuestionKind.multipleChoice ||
+    QuestionKind.trueFalse => '${question.options.length} choices',
+    QuestionKind.identification => question.kind.localizedLabel,
+    QuestionKind.fillInTheBlank =>
+      question.options.length == 1
+          ? '1 blank'
+          : '${question.options.length} blanks',
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -269,20 +280,38 @@ class _QuestionShelfCard extends StatelessWidget {
                 ),
               const SizedBox(height: 8),
               Expanded(
-                child: Text(
-                  question.prompt,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                child: IgnorePointer(
+                  child: ClipRect(
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (bounds) => const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black,
+                          Colors.black,
+                          Colors.transparent,
+                        ],
+                        stops: [0.0, 0.72, 1.0],
+                      ).createShader(bounds),
+                      child: SingleChildScrollView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: QuizPromptText(
+                            question.prompt,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                '${question.options.length} choices',
-                style: theme.textTheme.labelSmall,
-              ),
+              Text(_footerLabel(question), style: theme.textTheme.labelSmall),
             ],
           ),
         ),
@@ -296,5 +325,14 @@ extension QuestionDifficultyDisplay on QuestionDifficulty {
     QuestionDifficulty.easy => t.learn.generate.difficulty.easy,
     QuestionDifficulty.medium => t.learn.generate.difficulty.medium,
     QuestionDifficulty.hard => t.learn.generate.difficulty.hard,
+  };
+}
+
+extension QuestionKindDisplay on QuestionKind {
+  String get localizedLabel => switch (this) {
+    QuestionKind.multipleChoice => t.learn.generate.kinds.multipleChoice,
+    QuestionKind.trueFalse => t.learn.generate.kinds.trueFalse,
+    QuestionKind.identification => t.learn.generate.kinds.identification,
+    QuestionKind.fillInTheBlank => t.learn.generate.kinds.fillInTheBlank,
   };
 }

@@ -14,7 +14,6 @@ import 'package:my_reviewer/src/features/scanned_documents/utils/group_storage_l
 import 'package:my_reviewer/src/features/settings/services/app_settings_service.dart';
 import 'package:my_reviewer/src/locators/background_locator.dart';
 import 'package:my_reviewer/src/routes.dart';
-import 'package:my_reviewer/src/shared/constants/ai_model.dart';
 import 'package:my_reviewer/src/shared/db/models/jobs_db_model.dart';
 import 'package:my_reviewer/src/shared/models/job/job_model.dart';
 import 'package:my_reviewer/src/shared/repositories/jobs/i_job_read_repository.dart';

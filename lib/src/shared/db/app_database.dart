@@ -65,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
@@ -115,6 +115,24 @@ class AppDatabase extends _$AppDatabase {
           'INNER JOIN ${scannedDocumentsDbModel.actualTableName} d '
           'ON d.${scannedDocumentsDbModel.id.name} = q.${questionsDbModel.sourceDocId.name} '
           'WHERE q.${questionsDbModel.sourceDocId.name} IS NOT NULL',
+        );
+      }
+
+      if (from < 4) {
+        await customStatement(
+          'DROP INDEX IF EXISTS ${QuizIndexNames.oneCorrectOption}',
+        );
+        await m.addColumn(
+          questionOptionsDbModel,
+          questionOptionsDbModel.blankLabel,
+        );
+        await m.addColumn(
+          attemptAnswersDbModel,
+          attemptAnswersDbModel.textAnswer,
+        );
+        await m.addColumn(
+          attemptAnswersDbModel,
+          attemptAnswersDbModel.blankAnswersJson,
         );
       }
     },

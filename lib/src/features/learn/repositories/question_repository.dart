@@ -1,5 +1,6 @@
 // lib/src/features/learn/repositories/question_repository.dart
 import 'package:my_reviewer/src/features/learn/db/dao/question_dao.dart';
+import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
 import 'package:my_reviewer/src/features/learn/models/selectable_existing_question.dart';
@@ -11,6 +12,22 @@ class QuestionRepository {
   QuestionRepository(this._questionDao);
 
   final QuestionDao _questionDao;
+
+  static String? _normalizeBlankLabel(String? raw) {
+    final trimmed = raw?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+
+  static List<NewOption> _normalizeOptions(QuestionDraft draft) => [
+    for (final o in draft.options)
+      (
+        label: o.label.trim(),
+        role: o.role,
+        blankLabel: draft.kind == QuestionKind.fillInTheBlank
+            ? _normalizeBlankLabel(o.blankLabel)
+            : null,
+      ),
+  ];
 
   Future<QuizQuestion?> getById(String id) async {
     final row = await _questionDao.getById(id);
@@ -86,9 +103,7 @@ class QuestionRepository {
     draft.validate();
 
     final id = generateId();
-    final trimmedOptions = [
-      for (final o in draft.options) (label: o.label.trim(), role: o.role),
-    ];
+    final trimmedOptions = _normalizeOptions(draft);
 
     await _questionDao.insertQuestion(
       draft.toInsertCompanion(id: id),
@@ -126,9 +141,7 @@ class QuestionRepository {
   Future<void> update(String id, QuestionDraft draft) async {
     draft.validate();
 
-    final trimmedOptions = [
-      for (final o in draft.options) (label: o.label.trim(), role: o.role),
-    ];
+    final trimmedOptions = _normalizeOptions(draft);
 
     await _questionDao.updateQuestion(
       id,
@@ -136,6 +149,21 @@ class QuestionRepository {
       replaceOptions: trimmedOptions,
     );
   }
+
+  /// Atomically moves all questions from [sourceCategoryId] into
+  /// [targetCategoryId] and deletes [sourceCategoryId].
+  Future<void> mergeCategory({
+    required String sourceCategoryId,
+    required String targetCategoryId,
+  }) => _questionDao.mergeCategory(
+    sourceCategoryId: sourceCategoryId,
+    targetCategoryId: targetCategoryId,
+  );
+
+  /// Atomically sets `categoryId` to null on all questions in [categoryId]
+  /// and deletes the category row.
+  Future<void> deleteCategoryAndUnlink(String categoryId) =>
+      _questionDao.deleteCategoryAndUnlink(categoryId);
 
   /// Deletes the question from the bank and any decks. Existing attempt answers
   /// have their `questionId` set to null so daily activity and streaks remain.

@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:json_annotation/json_annotation.dart';
+import 'package:my_reviewer/src/features/learn/models/question_constraints.dart';
 import 'package:my_reviewer/src/features/learn/models/question_dedupe_key.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_deck.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
@@ -463,6 +464,7 @@ class QuizJsonParser {
       valid = false;
     }
 
+    final allowDuplicateLabels = dto.kind == QuestionKind.fillInTheBlank;
     final seenLabels = <String>{};
     for (var i = 0; i < dto.options.length; i++) {
       final opt = dto.options[i];
@@ -476,7 +478,7 @@ class QuizJsonParser {
           ),
         );
         valid = false;
-      } else {
+      } else if (!allowDuplicateLabels) {
         final normalized = QuestionDedupeKey.normalizeText(opt.label);
         if (!seenLabels.add(normalized)) {
           issues.add(
@@ -489,43 +491,135 @@ class QuizJsonParser {
           valid = false;
         }
       }
-    }
 
-    if (dto.kind == QuestionKind.trueFalse && dto.options.length != 2) {
-      issues.add(
-        QuizImportIssue(
-          severity: severity,
-          path: '$path.options',
-          message:
-              'True/false questions must have exactly 2 options (got ${dto.options.length}).',
-        ),
-      );
-      valid = false;
-    } else if (dto.kind == QuestionKind.multipleChoice &&
-        dto.options.length < 2) {
-      issues.add(
-        QuizImportIssue(
-          severity: severity,
-          path: '$path.options',
-          message:
-              'Multiple-choice questions must have at least 2 options (got ${dto.options.length}).',
-        ),
-      );
-      valid = false;
+      if (dto.kind != QuestionKind.fillInTheBlank &&
+          opt.blankLabel != null &&
+          opt.blankLabel!.trim().isNotEmpty) {
+        issues.add(
+          QuizImportIssue(
+            severity: ImportIssueSeverity.warning,
+            path: '$path.options[$i].blankLabel',
+            message: '"blankLabel" is only used for fillInTheBlank questions and will be ignored.',
+          ),
+        );
+      }
     }
 
     final correctCount = dto.options.where((o) => o.isCorrect).length;
-    if (correctCount != 1) {
-      issues.add(
-        QuizImportIssue(
-          severity: severity,
-          path: '$path.options',
-          message: correctCount == 0
-              ? 'Question must have exactly 1 correct option (got 0).'
-              : 'Question must have only 1 correct option (got $correctCount).',
-        ),
-      );
-      valid = false;
+
+    switch (dto.kind) {
+      case QuestionKind.multipleChoice:
+        if (dto.options.length <
+            QuestionConstraints.minMultipleChoiceOptionCount) {
+          issues.add(
+            QuizImportIssue(
+              severity: severity,
+              path: '$path.options',
+              message:
+                  'Multiple-choice questions must have at least '
+                  '${QuestionConstraints.minMultipleChoiceOptionCount} options '
+                  '(got ${dto.options.length}).',
+            ),
+          );
+          valid = false;
+        }
+        if (correctCount != QuestionConstraints.correctOptionCount) {
+          issues.add(
+            QuizImportIssue(
+              severity: severity,
+              path: '$path.options',
+              message: correctCount == 0
+                  ? 'Multiple-choice question must have exactly '
+                        '${QuestionConstraints.correctOptionCount} correct option (got 0).'
+                  : 'Multiple-choice question must have only '
+                        '${QuestionConstraints.correctOptionCount} correct option (got $correctCount).',
+            ),
+          );
+          valid = false;
+        }
+      case QuestionKind.trueFalse:
+        if (dto.options.length != QuestionConstraints.trueFalseOptionCount) {
+          issues.add(
+            QuizImportIssue(
+              severity: severity,
+              path: '$path.options',
+              message:
+                  'True/false questions must have exactly '
+                  '${QuestionConstraints.trueFalseOptionCount} options '
+                  '(got ${dto.options.length}).',
+            ),
+          );
+          valid = false;
+        }
+        if (correctCount != QuestionConstraints.correctOptionCount) {
+          issues.add(
+            QuizImportIssue(
+              severity: severity,
+              path: '$path.options',
+              message: correctCount == 0
+                  ? 'True/false question must have exactly '
+                        '${QuestionConstraints.correctOptionCount} correct option (got 0).'
+                  : 'True/false question must have only '
+                        '${QuestionConstraints.correctOptionCount} correct option (got $correctCount).',
+            ),
+          );
+          valid = false;
+        }
+      case QuestionKind.identification:
+        if (dto.options.length !=
+            QuestionConstraints.identificationOptionCount) {
+          issues.add(
+            QuizImportIssue(
+              severity: severity,
+              path: '$path.options',
+              message:
+                  'Identification questions must have exactly '
+                  '${QuestionConstraints.identificationOptionCount} option and no distractors '
+                  '(got ${dto.options.length}).',
+            ),
+          );
+          valid = false;
+        }
+        if (correctCount != QuestionConstraints.correctOptionCount) {
+          issues.add(
+            QuizImportIssue(
+              severity: severity,
+              path: '$path.options',
+              message:
+                  'Identification question must have exactly '
+                  '${QuestionConstraints.correctOptionCount} correct option '
+                  '(got $correctCount).',
+            ),
+          );
+          valid = false;
+        }
+      case QuestionKind.fillInTheBlank:
+        if (dto.options.length <
+            QuestionConstraints.minFillInTheBlankOptionCount) {
+          issues.add(
+            QuizImportIssue(
+              severity: severity,
+              path: '$path.options',
+              message:
+                  'Fill-in-the-blank questions must have at least '
+                  '${QuestionConstraints.minFillInTheBlankOptionCount} blank '
+                  '(got ${dto.options.length}).',
+            ),
+          );
+          valid = false;
+        } else if (correctCount != dto.options.length) {
+          issues.add(
+            QuizImportIssue(
+              severity: severity,
+              path: '$path.options',
+              message:
+                  'Fill-in-the-blank questions cannot include distractors; '
+                  'all ${dto.options.length} option(s) must have "isCorrect": true '
+                  '(got $correctCount).',
+            ),
+          );
+          valid = false;
+        }
     }
 
     return valid;

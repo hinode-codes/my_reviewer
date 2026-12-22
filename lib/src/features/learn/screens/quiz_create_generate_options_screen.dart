@@ -167,6 +167,8 @@ class _KindCheckboxes extends StatelessWidget {
             label: switch (kind) {
               QuestionKind.multipleChoice => strings.multipleChoice,
               QuestionKind.trueFalse => strings.trueFalse,
+              QuestionKind.identification => strings.identification,
+              QuestionKind.fillInTheBlank => strings.fillInTheBlank,
             },
             control: Checkbox(
               value: selected.contains(kind),

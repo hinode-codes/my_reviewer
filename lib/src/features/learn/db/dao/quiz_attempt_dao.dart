@@ -1,4 +1,5 @@
 // db/dao/quiz_attempt_dao.dart
+
 import 'package:drift/drift.dart';
 import 'package:my_reviewer/src/features/learn/db/models/attempts_db_model.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
@@ -91,6 +92,8 @@ class QuizAttemptDao extends DatabaseAccessor<AppDatabase>
         onConflict: DoUpdate(
           (_) => AttemptAnswersDbModelCompanion(
             selectedOptionId: entry.selectedOptionId,
+            textAnswer: entry.textAnswer,
+            blankAnswersJson: entry.blankAnswersJson,
             outcome: entry.outcome,
             timeMs: entry.timeMs,
             answeredAt: entry.answeredAt,

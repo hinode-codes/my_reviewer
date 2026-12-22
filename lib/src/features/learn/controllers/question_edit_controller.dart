@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:my_reviewer/src/features/learn/models/question_constraints.dart';
+import 'package:my_reviewer/src/features/learn/models/question_dedupe_key.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_category.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
@@ -10,19 +12,26 @@ class EditableQuestionOption {
     required this.keyId,
     required this.label,
     required this.role,
+    this.blankLabel = '',
   });
 
   final String keyId;
   final String label;
   final OptionRole role;
+  final String blankLabel;
 
   bool get isCorrect => role == OptionRole.correct;
 
-  EditableQuestionOption copyWith({String? label, OptionRole? role}) {
+  EditableQuestionOption copyWith({
+    String? label,
+    OptionRole? role,
+    String? blankLabel,
+  }) {
     return EditableQuestionOption(
       keyId: keyId,
       label: label ?? this.label,
       role: role ?? this.role,
+      blankLabel: blankLabel ?? this.blankLabel,
     );
   }
 }
@@ -33,6 +42,66 @@ class QuestionEditController extends ChangeNotifier {
     required this._questionRepository,
     required this._categoryRepository,
   });
+
+  List<EditableQuestionOption> _multipleChoiceOptions = [];
+  List<EditableQuestionOption> _trueFalseOptions = [];
+  List<EditableQuestionOption> _identificationOptions = [];
+  List<EditableQuestionOption> _fillInTheBlankOptions = [];
+
+  bool get isMultipleChoice => _kind == QuestionKind.multipleChoice;
+  bool get isTrueFalse => _kind == QuestionKind.trueFalse;
+  bool get isIdentification => _kind == QuestionKind.identification;
+  bool get isFillInTheBlank => _kind == QuestionKind.fillInTheBlank;
+
+  bool get canEditOptionLabels => !isTrueFalse;
+  bool get canSelectCorrectOption => isMultipleChoice || isTrueFalse;
+  bool get canAddOption => isMultipleChoice || isFillInTheBlank;
+  bool get canRemoveOption => switch (_kind) {
+    QuestionKind.multipleChoice =>
+      _multipleChoiceOptions.length >
+          QuestionConstraints.minMultipleChoiceOptionCount,
+    QuestionKind.fillInTheBlank =>
+      _fillInTheBlankOptions.length >
+          QuestionConstraints.minFillInTheBlankOptionCount,
+    QuestionKind.trueFalse || QuestionKind.identification => false,
+  };
+  bool get canReorderBlanks =>
+      isFillInTheBlank && _fillInTheBlankOptions.length > 1;
+
+  List<EditableQuestionOption> get _activeOptions => switch (_kind) {
+    QuestionKind.multipleChoice => _multipleChoiceOptions,
+    QuestionKind.trueFalse => _trueFalseOptions,
+    QuestionKind.identification => _identificationOptions,
+    QuestionKind.fillInTheBlank => _fillInTheBlankOptions,
+  };
+
+  set _activeOptions(List<EditableQuestionOption> value) {
+    switch (_kind) {
+      case QuestionKind.multipleChoice:
+        _multipleChoiceOptions = value;
+      case QuestionKind.trueFalse:
+        _trueFalseOptions = value;
+      case QuestionKind.identification:
+        _identificationOptions = value;
+      case QuestionKind.fillInTheBlank:
+        _fillInTheBlankOptions = value;
+    }
+  }
+
+  static String? _normalizeBlankLabel(String? raw) {
+    final trimmed = raw?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+
+  bool _hasUniqueNormalizedLabels(List<EditableQuestionOption> options) {
+    final seen = <String>{};
+    for (final o in options) {
+      if (!seen.add(QuestionDedupeKey.normalizeText(o.label))) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   static const String trueOptionLabel = 'True';
   static const String falseOptionLabel = 'False';
@@ -50,9 +119,6 @@ class QuestionEditController extends ChangeNotifier {
   QuestionDifficulty _difficulty = QuestionDifficulty.medium;
   QuestionKind _kind = QuestionKind.multipleChoice;
 
-  List<EditableQuestionOption> _multipleChoiceOptions = [];
-  List<EditableQuestionOption> _trueFalseOptions = [];
-
   bool _isLoading = true;
   bool _isSaving = false;
   int _nextKeyCounter = 0;
@@ -69,11 +135,6 @@ class QuestionEditController extends ChangeNotifier {
   QuestionKind get kind => _kind;
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
-
-  bool get isTrueFalse => _kind == QuestionKind.trueFalse;
-
-  List<EditableQuestionOption> get _activeOptions =>
-      isTrueFalse ? _trueFalseOptions : _multipleChoiceOptions;
 
   List<EditableQuestionOption> get options => List.unmodifiable(_activeOptions);
 
@@ -97,16 +158,25 @@ class QuestionEditController extends ChangeNotifier {
 
     final active = _activeOptions;
     final correctCount = active.where((o) => o.isCorrect).length;
-    if (correctCount != 1) return false;
 
-    if (isTrueFalse) {
-      return active.length == 2;
-    }
-
-    if (active.length < 2) return false;
-    if (active.any((o) => o.label.trim().isEmpty)) return false;
-
-    return true;
+    return switch (_kind) {
+      QuestionKind.multipleChoice =>
+        active.length >= QuestionConstraints.minMultipleChoiceOptionCount &&
+            correctCount == QuestionConstraints.correctOptionCount &&
+            active.every((o) => o.label.trim().isNotEmpty) &&
+            _hasUniqueNormalizedLabels(active),
+      QuestionKind.trueFalse =>
+        active.length == QuestionConstraints.trueFalseOptionCount &&
+            correctCount == QuestionConstraints.correctOptionCount,
+      QuestionKind.identification =>
+        active.length == QuestionConstraints.identificationOptionCount &&
+            correctCount == QuestionConstraints.correctOptionCount &&
+            active.first.label.trim().isNotEmpty,
+      QuestionKind.fillInTheBlank =>
+        active.length >= QuestionConstraints.minFillInTheBlankOptionCount &&
+            correctCount == active.length &&
+            active.every((o) => o.label.trim().isNotEmpty),
+    };
   }
 
   bool get hasChanges {
@@ -127,6 +197,11 @@ class QuestionEditController extends ChangeNotifier {
     for (var i = 0; i < active.length; i++) {
       if (active[i].label.trim() != orig.options[i].label.trim()) return true;
       if (active[i].role != orig.options[i].role) return true;
+      if (isFillInTheBlank &&
+          _normalizeBlankLabel(active[i].blankLabel) !=
+              _normalizeBlankLabel(orig.options[i].blankLabel)) {
+        return true;
+      }
     }
 
     return false;
@@ -150,42 +225,82 @@ class QuestionEditController extends ChangeNotifier {
     _categories = List<QuizCategory>.of(results[1] as List<QuizCategory>)
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
+    _multipleChoiceOptions = _defaultMultipleChoiceOptions();
+    _trueFalseOptions = _defaultTrueFalseOptions();
+    _identificationOptions = _defaultIdentificationOptions();
+    _fillInTheBlankOptions = _defaultFillInTheBlankOptions();
+
     if (question != null) {
       _prompt = question.prompt;
       _categoryId = question.categoryId;
       _difficulty = question.difficulty;
       _kind = question.kind;
 
-      if (question.kind == QuestionKind.trueFalse) {
-        final falseIsCorrect =
-            question.options.length > 1 &&
-            question.options[1].role == OptionRole.correct;
+      switch (question.kind) {
+        case QuestionKind.trueFalse:
+          var falseIsCorrect =
+              question.options.length > 1 &&
+              question.options[1].role == OptionRole.correct;
+          for (final o in question.options) {
+            if (o.label.trim().toLowerCase() ==
+                falseOptionLabel.toLowerCase()) {
+              falseIsCorrect = o.role == OptionRole.correct;
+              break;
+            }
+          }
 
-        _trueFalseOptions = [
-          EditableQuestionOption(
-            keyId: 'tf_true',
-            label: trueOptionLabel,
-            role: falseIsCorrect ? OptionRole.distractor : OptionRole.correct,
-          ),
-          EditableQuestionOption(
-            keyId: 'tf_false',
-            label: falseOptionLabel,
-            role: falseIsCorrect ? OptionRole.correct : OptionRole.distractor,
-          ),
-        ];
-
-        _multipleChoiceOptions = _defaultMultipleChoiceOptions();
-      } else {
-        _multipleChoiceOptions = [
-          for (final o in question.options)
+          _trueFalseOptions = [
             EditableQuestionOption(
-              keyId: 'opt_${_nextKeyCounter++}',
-              label: o.label,
-              role: o.role,
+              keyId: 'tf_true',
+              label: trueOptionLabel,
+              role: falseIsCorrect ? OptionRole.distractor : OptionRole.correct,
             ),
-        ];
-
-        _trueFalseOptions = _defaultTrueFalseOptions();
+            EditableQuestionOption(
+              keyId: 'tf_false',
+              label: falseOptionLabel,
+              role: falseIsCorrect ? OptionRole.correct : OptionRole.distractor,
+            ),
+          ];
+        case QuestionKind.multipleChoice:
+          if (question.options.isNotEmpty) {
+            _multipleChoiceOptions = [
+              for (final o in question.options)
+                EditableQuestionOption(
+                  keyId: 'opt_${_nextKeyCounter++}',
+                  label: o.label,
+                  role: o.role,
+                ),
+            ];
+          }
+        case QuestionKind.identification:
+          if (question.options.isNotEmpty) {
+            var answer = question.options.first;
+            for (final o in question.options) {
+              if (o.role == OptionRole.correct) {
+                answer = o;
+                break;
+              }
+            }
+            _identificationOptions = [
+              EditableQuestionOption(
+                keyId: 'id_answer',
+                label: answer.label,
+                role: OptionRole.correct,
+              ),
+            ];
+          }
+        case QuestionKind.fillInTheBlank:
+          if (question.options.isNotEmpty) {
+            _fillInTheBlankOptions = [
+              for (final o in question.options)
+                EditableQuestionOption(
+                  keyId: 'blank_${_nextKeyCounter++}',
+                  label: o.label,
+                  role: OptionRole.correct,
+                  blankLabel: o.blankLabel ?? '',
+                ),
+            ];
+          }
       }
     } else {
       _prompt = '';
@@ -194,8 +309,6 @@ class QuestionEditController extends ChangeNotifier {
       _isCreatingNewCategory = _categories.isEmpty;
       _difficulty = QuestionDifficulty.medium;
       _kind = QuestionKind.multipleChoice;
-      _multipleChoiceOptions = _defaultMultipleChoiceOptions();
-      _trueFalseOptions = _defaultTrueFalseOptions();
     }
 
     _isLoading = false;
@@ -225,6 +338,22 @@ class QuestionEditController extends ChangeNotifier {
       keyId: 'tf_false',
       label: falseOptionLabel,
       role: OptionRole.distractor,
+    ),
+  ];
+
+  List<EditableQuestionOption> _defaultIdentificationOptions() => const [
+    EditableQuestionOption(
+      keyId: 'id_answer',
+      label: '',
+      role: OptionRole.correct,
+    ),
+  ];
+
+  List<EditableQuestionOption> _defaultFillInTheBlankOptions() => [
+    EditableQuestionOption(
+      keyId: 'blank_${_nextKeyCounter++}',
+      label: '',
+      role: OptionRole.correct,
     ),
   ];
 
@@ -262,59 +391,110 @@ class QuestionEditController extends ChangeNotifier {
   }
 
   void updateOptionLabel(int index, String label) {
-    if (isTrueFalse) return;
-    if (index < 0 || index >= _multipleChoiceOptions.length) return;
+    if (!canEditOptionLabels) return;
+    final active = _activeOptions;
+    if (index < 0 || index >= active.length) return;
 
-    final updated = List<EditableQuestionOption>.of(_multipleChoiceOptions);
+    final updated = List<EditableQuestionOption>.of(active);
     updated[index] = updated[index].copyWith(label: label);
-    _multipleChoiceOptions = updated;
+    _activeOptions = updated;
+    notifyListeners();
+  }
+
+  void updateOptionBlankLabel(int index, String blankLabel) {
+    if (!isFillInTheBlank) return;
+    if (index < 0 || index >= _fillInTheBlankOptions.length) return;
+
+    final updated = List<EditableQuestionOption>.of(_fillInTheBlankOptions);
+    updated[index] = updated[index].copyWith(blankLabel: blankLabel);
+    _fillInTheBlankOptions = updated;
     notifyListeners();
   }
 
   void selectCorrectOption(int index) {
-    if (isTrueFalse) {
-      if (index < 0 || index >= _trueFalseOptions.length) return;
-      _trueFalseOptions = [
-        for (var i = 0; i < _trueFalseOptions.length; i++)
-          _trueFalseOptions[i].copyWith(
-            role: i == index ? OptionRole.correct : OptionRole.distractor,
-          ),
-      ];
-    } else {
-      if (index < 0 || index >= _multipleChoiceOptions.length) return;
-      _multipleChoiceOptions = [
-        for (var i = 0; i < _multipleChoiceOptions.length; i++)
-          _multipleChoiceOptions[i].copyWith(
-            role: i == index ? OptionRole.correct : OptionRole.distractor,
-          ),
-      ];
-    }
-    notifyListeners();
-  }
+    if (!canSelectCorrectOption) return;
+    final active = _activeOptions;
+    if (index < 0 || index >= active.length) return;
 
-  void addOption() {
-    if (isTrueFalse) return;
-    _multipleChoiceOptions = [
-      ..._multipleChoiceOptions,
-      EditableQuestionOption(
-        keyId: 'opt_${_nextKeyCounter++}',
-        label: '',
-        role: OptionRole.distractor,
-      ),
+    _activeOptions = [
+      for (var i = 0; i < active.length; i++)
+        active[i].copyWith(
+          role: i == index ? OptionRole.correct : OptionRole.distractor,
+        ),
     ];
     notifyListeners();
   }
 
-  void removeOption(int index) {
-    if (isTrueFalse || _multipleChoiceOptions.length <= 2) return;
-    if (index < 0 || index >= _multipleChoiceOptions.length) return;
-
-    final updated = List<EditableQuestionOption>.of(_multipleChoiceOptions)
-      ..removeAt(index);
-    if (!updated.any((o) => o.isCorrect)) {
-      updated[0] = updated[0].copyWith(role: OptionRole.correct);
+  void addOption() {
+    switch (_kind) {
+      case QuestionKind.multipleChoice:
+        _multipleChoiceOptions = [
+          ..._multipleChoiceOptions,
+          EditableQuestionOption(
+            keyId: 'opt_${_nextKeyCounter++}',
+            label: '',
+            role: OptionRole.distractor,
+          ),
+        ];
+        notifyListeners();
+      case QuestionKind.fillInTheBlank:
+        _fillInTheBlankOptions = [
+          ..._fillInTheBlankOptions,
+          EditableQuestionOption(
+            keyId: 'blank_${_nextKeyCounter++}',
+            label: '',
+            role: OptionRole.correct,
+          ),
+        ];
+        notifyListeners();
+      case QuestionKind.trueFalse || QuestionKind.identification:
+        return;
     }
-    _multipleChoiceOptions = updated;
+  }
+
+  void removeOption(int index) {
+    switch (_kind) {
+      case QuestionKind.multipleChoice:
+        if (_multipleChoiceOptions.length <=
+            QuestionConstraints.minMultipleChoiceOptionCount) {
+          return;
+        }
+        if (index < 0 || index >= _multipleChoiceOptions.length) return;
+
+        final updated = List<EditableQuestionOption>.of(_multipleChoiceOptions)
+          ..removeAt(index);
+        if (!updated.any((o) => o.isCorrect)) {
+          updated[0] = updated[0].copyWith(role: OptionRole.correct);
+        }
+        _multipleChoiceOptions = updated;
+        notifyListeners();
+      case QuestionKind.fillInTheBlank:
+        if (_fillInTheBlankOptions.length <=
+            QuestionConstraints.minFillInTheBlankOptionCount) {
+          return;
+        }
+        if (index < 0 || index >= _fillInTheBlankOptions.length) return;
+
+        _fillInTheBlankOptions = List<EditableQuestionOption>.of(
+          _fillInTheBlankOptions,
+        )..removeAt(index);
+        notifyListeners();
+      case QuestionKind.trueFalse || QuestionKind.identification:
+        return;
+    }
+  }
+
+  void reorderBlank(int oldIndex, int newIndex) {
+    if (!isFillInTheBlank) return;
+    if (oldIndex < 0 || oldIndex >= _fillInTheBlankOptions.length) return;
+    if (newIndex < 0 || newIndex > _fillInTheBlankOptions.length) return;
+    if (oldIndex < newIndex) newIndex -= 1;
+    if (oldIndex == newIndex) return;
+
+    final updated = List<EditableQuestionOption>.of(_fillInTheBlankOptions);
+    final moved = updated.removeAt(oldIndex);
+    updated.insert(newIndex, moved);
+    _fillInTheBlankOptions = updated;
     notifyListeners();
   }
 
@@ -343,10 +523,6 @@ class QuestionEditController extends ChangeNotifier {
 
     try {
       final resolvedCategoryId = await _resolveCategoryIdForSave();
-      final selectedOptions = isTrueFalse
-          ? _trueFalseOptions
-          : _multipleChoiceOptions;
-
       final draft = QuestionDraft(
         categoryId: resolvedCategoryId,
         sourceDocId: _original?.sourceDocId,
@@ -356,12 +532,20 @@ class QuestionEditController extends ChangeNotifier {
         prompt: _prompt.trim(),
         explanation: _original?.explanation,
         options: [
-          for (final o in selectedOptions)
-            (label: o.label.trim(), role: o.role),
+          for (final o in _activeOptions)
+            (
+              label: o.label.trim(),
+              role: isIdentification || isFillInTheBlank
+                  ? OptionRole.correct
+                  : o.role,
+              blankLabel: isFillInTheBlank
+                  ? _normalizeBlankLabel(o.blankLabel)
+                  : null,
+            ),
         ],
       );
-
       final existingId = questionId;
+
       if (existingId == null) {
         await _questionRepository.create(draft);
       } else {

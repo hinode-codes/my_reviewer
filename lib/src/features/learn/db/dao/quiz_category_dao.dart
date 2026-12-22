@@ -14,9 +14,19 @@ class QuizCategoryDao extends DatabaseAccessor<AppDatabase>
     quizCategoriesDbModel,
   )..orderBy([(t) => OrderingTerm.asc(t.name)])).watch();
 
+  Future<QuizCategoriesDbModelData?> getById(String id) => (select(
+    quizCategoriesDbModel,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
+
   Future<QuizCategoriesDbModelData?> getByName(String name) => (select(
     quizCategoriesDbModel,
   )..where((t) => t.name.equals(name))).getSingleOrNull();
+
+  Future<List<QuizCategoriesDbModelData>> findByNameCaseInsensitive(
+    String name,
+  ) => (select(
+    quizCategoriesDbModel,
+  )..where((t) => t.name.lower().equals(name.toLowerCase()))).get();
 
   Future<void> insertCategory(QuizCategoriesDbModelCompanion entry) =>
       into(quizCategoriesDbModel).insert(entry);

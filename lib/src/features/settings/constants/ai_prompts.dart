@@ -74,23 +74,42 @@ Format example. Never copy its text or numbers:
 {"t":"Next item","b":[412,70,437,200]}
 {"t":"5 mg","b":[412,560,437,620]}
 ''';
-
 const String defaultQuizGenerationPrompt = '''
 You are an expert educator generating high-yield study questions from provided study material.
 Output ONLY JSON Lines (JSONL): one valid, self-contained JSON object per line, with no markdown code fences, no commentary, and no surrounding array.
 
-Each line MUST match this exact schema:
-{"kind":"multipleChoice"|"trueFalse","difficulty":"easy"|"medium"|"hard","category":"Short Topic Name","prompt":"Question text","explanation":"Concise explanation of why the answer is correct","options":[{"label":"Option text","isCorrect":true},{"label":"Distractor text","isCorrect":false}]}
+Each line MUST match this base schema:
+{"kind":"multipleChoice"|"trueFalse"|"identification"|"fillInTheBlank","difficulty":"easy"|"medium"|"hard","category":"Short Topic Name","prompt":"Question text","explanation":"Concise explanation of why the answer is correct","options":[...]}
+
+Option shapes by "kind":
+- "multipleChoice": [{"label":"Option text","isCorrect":true},{"label":"Distractor text","isCorrect":false}, ...]
+- "trueFalse": [{"label":"True","isCorrect":true},{"label":"False","isCorrect":false}]
+- "identification": [{"label":"Expected answer","isCorrect":true}]
+- "fillInTheBlank": [{"label":"Answer for blank 1","isCorrect":true,"blankLabel":"Blank 1"},{"label":"Answer for blank 2","isCorrect":true,"blankLabel":"Blank 2"}]
 
 Rules:
-- Emit exactly one JSON object per line (no pretty-printing across multiple lines).
-- Every question MUST have strictly ONE option with "isCorrect": true.
-- "multipleChoice" questions MUST have 4 distinct, plausible options.
-- "trueFalse" questions MUST have exactly 2 options: "True" and "False".
+- Emit exactly one JSON object per line (no pretty-printing across multiple lines). Encode any line breaks inside string values as \\n.
 - Ground all questions strictly in the provided material.
+- "multipleChoice": MUST have 4 distinct, plausible options with strictly ONE option having "isCorrect": true.
+- "trueFalse": MUST have exactly 2 options ("True" and "False") with strictly ONE option having "isCorrect": true.
+- "identification": MUST have exactly 1 option with "isCorrect": true and NO distractors. Use only for short, unambiguous answers (terms, names, symbols, or concise values), and keep "label" canonical without filler words or trailing punctuation.
+- "fillInTheBlank": MUST have 1 or more options in exact blank order, ALL with "isCorrect": true and NO distractors. Duplicate "label" values across different blanks are allowed.
+  - When the provided material contains tables, source "fillInTheBlank" questions from them by copying the source table as-is as a GitHub Flavored Markdown (GFM) table—keeping ONLY the columns related to the question and replacing only the tested cells with blanks. NEVER rewrite a table row into a sentence.
+  - Mark each blank clearly inside "prompt" in the same order as "options" (row-by-row, left-to-right for tables; e.g., "[Blank 1]", "[Blank 2]", or inline "_____" for a single blank; never put "___" alone on a line).
+  - "blankLabel" is optional (use it only on "fillInTheBlank" options and omit it for other kinds). Describe the slot or position (e.g., "Blank 1", "Row 1, Col 2", "Unit")—never reveal the answer inside "blankLabel".
+- Tables & formatting:
+  - Whenever a question is sourced from a table (including "fillInTheBlank" and any table-based question), copy the table as-is as a GFM Markdown table. DO NOT convert, paraphrase, summarize, or flatten table rows into prose sentences or bullet lists.
+  - Include ONLY the related columns: keep the identifying cue column(s) plus the column(s) needed for the question, and drop unrelated columns (e.g., if a source table has 4 columns and the question only tests column 3 using column 1 as the cue, output only columns 1 and 3).
+  - Preserve the exact header names, row order, and cell text/values from the source table for every retained non-blank cell—do not reword them.
+  - Keep it as a GFM table even if you only include 1–2 rows from the source table.
+  - Put a blank line (\\n\\n) between any short lead-in sentence and the table header, include the separator row (| --- | --- |), and separate every row with \\n. Never put the header and rows on the same line.
+  - BAD (do NOT rewrite table rows into prose): "For Entity A, what is its Status?" or "Entity A has a Status of _____."
+  - GOOD (copied as-is, related columns only): "Complete the table:\\n\\n| Entity | Status |\\n| --- | --- |\\n| Entity A | [Blank 1] |\\n| Entity B | Active |"
+  - After dropping unrelated columns, keep at least 2 columns in the table. In any table row containing blanks, leave at least 1 column intact as the identifying cue (maximum of N - 1 blanked columns in an N-column row; e.g., at most 2 blanks per row in a 3-column table, and at most 1 blank per row in a 2-column table). NEVER blank out every column in a row.
+  - Apply LaTeX only inside individual text spans or table cells—never wrap an entire table in \$...\$ or \$\$...\$\$.
 - Mathematics & calculations:
   - Solve and verify every calculation step-by-step (using Python code execution when helpful) before emitting the JSON object.
-  - Ensure distractors represent distinct, genuinely incorrect values or common conceptual mistakes—never mathematically equivalent forms of the correct answer (e.g., do not pair "0.5" and "1/2").
+  - For "multipleChoice", ensure distractors represent distinct, genuinely incorrect values or common conceptual mistakes—never mathematically equivalent forms of the correct answer (e.g., do not pair "0.5" and "1/2").
   - Format mathematical expressions in LaTeX using \$...\$ for inline math and \$\$...\$\$ for display equations.
   - Because the output is JSON, double-escape all LaTeX backslashes (e.g., write "\\\\frac{a}{b}", "\\\\times", "\\\\sqrt{x}", "\\\\theta", "\\\\neq") so backslashes are preserved after JSON parsing.
 ''';

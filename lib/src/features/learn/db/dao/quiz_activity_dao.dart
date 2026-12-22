@@ -6,6 +6,7 @@ import 'package:my_reviewer/src/features/learn/db/models/questions_db_model.dart
 import 'package:my_reviewer/src/features/learn/db/models/quiz_categories_db_model.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_activity_models.dart';
 import 'package:my_reviewer/src/features/learn/db/quiz_db_constants.dart';
+import 'package:my_reviewer/src/features/learn/models/quiz_attempt.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 
@@ -17,6 +18,7 @@ typedef CompletedQuizAttemptRow = ({
   String? deckName,
   DateTime startedAt,
   DateTime? finishedAt,
+  int questionCount,
   int correct,
   int incorrect,
   int skipped,
@@ -55,9 +57,12 @@ typedef AttemptAnswerDetailRow = ({
   DateTime answeredAt,
   String? prompt,
   String? explanation,
+  QuestionKind? kind,
   QuestionDifficulty? difficulty,
   String? categoryId,
   String? categoryName,
+  String? textAnswer,
+  String? blankAnswersJson,
 });
 
 typedef AttemptQuestionOptionRow = ({
@@ -66,6 +71,7 @@ typedef AttemptQuestionOptionRow = ({
   int position,
   String label,
   OptionRole role,
+  String? blankLabel,
 });
 
 @DriftAccessor(
@@ -98,9 +104,6 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
     AnswerOutcome.incorrect,
     AnswerOutcome.skipped,
   ];
-
-  Expression<bool> get _isEngaged =>
-      attemptAnswersDbModel.outcome.isInValues(_engagedOutcomes);
 
   Expression<bool> get _isGraded =>
       attemptAnswersDbModel.outcome.isInValues(_gradedOutcomes);
@@ -157,61 +160,72 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
     required String fromDay,
     required String toDay,
   }) {
-    return _dayCounts(
-      outcomeFilter: _isQuizAttempt & _isGraded,
-      fromDay: fromDay,
-      toDay: toDay,
-    ).watch().asyncMap((answeredRows) async {
-      // Two queries rather than a conditional sum: FILTER needs a newer
-      // SQLite than many devices ship. Same tables, so the watch above
-      // re-fires for both.
-      final correctRows = await _dayCounts(
-        outcomeFilter:
-            _isQuizAttempt &
-            attemptAnswersDbModel.outcome.equalsValue(AnswerOutcome.correct),
-        fromDay: fromDay,
-        toDay: toDay,
-      ).get();
-      final correctByDay = {for (final r in correctRows) r.day: r.count};
-
-      return [
-        for (final r in answeredRows)
-          (
-            day: r.day,
-            answered: r.count,
-            correct: correctByDay[r.day] ?? 0,
-            timeMs: r.timeMs,
-          ),
-      ];
-    });
-  }
-
-  Selectable<({String day, int count, int timeMs})> _dayCounts({
-    required Expression<bool> outcomeFilter,
-    required String fromDay,
-    required String toDay,
-  }) {
     final day = _localDay;
-    final count = attemptAnswersDbModel.id.count();
-    final time = attemptAnswersDbModel.timeMs.sum();
-
     final query = _answersWithAttempts()
-      ..addColumns([day, count, time])
+      ..addColumns([
+        day,
+        attemptAnswersDbModel.outcome,
+        attemptAnswersDbModel.blankAnswersJson,
+        attemptAnswersDbModel.timeMs,
+      ])
       ..where(
-        outcomeFilter &
+        _isQuizAttempt &
+            attemptAnswersDbModel.outcome.isInValues(_quizOutcomes) &
             day.isBiggerOrEqualValue(fromDay) &
             day.isSmallerOrEqualValue(toDay),
       )
-      ..groupBy([day])
       ..orderBy([OrderingTerm.asc(day)]);
 
-    return query.map(
-      (row) => (
-        day: row.read(day)!,
-        count: row.read(count)!,
-        timeMs: row.read(time) ?? 0,
-      ),
-    );
+    return query.watch().map((rows) {
+      final byDay =
+          <
+            String,
+            ({
+              int answered,
+              int correct,
+              int incorrect,
+              int skipped,
+              int timeMs,
+            })
+          >{};
+
+      for (final row in rows) {
+        final d = row.read(day)!;
+        final outcome = row.readWithConverter(attemptAnswersDbModel.outcome)!;
+        final blanksJson = row.read(attemptAnswersDbModel.blankAnswersJson);
+        final time = row.read(attemptAnswersDbModel.timeMs) ?? 0;
+
+        final prev =
+            byDay[d] ??
+            (answered: 0, correct: 0, incorrect: 0, skipped: 0, timeMs: 0);
+        final isGraded = _gradedOutcomes.contains(outcome);
+        final counts = countGranularOutcomes(
+          outcome: outcome,
+          blankAnswersJson: blanksJson,
+        );
+
+        byDay[d] = (
+          answered: prev.answered + (isGraded ? 1 : 0),
+          correct: prev.correct + counts.correct,
+          incorrect: prev.incorrect + counts.incorrect,
+          skipped: prev.skipped + counts.skipped,
+          timeMs: prev.timeMs + (isGraded ? time : 0),
+        );
+      }
+
+      return [
+        for (final entry in byDay.entries)
+          if (entry.value.answered > 0)
+            (
+              day: entry.key,
+              answered: entry.value.answered,
+              correct: entry.value.correct,
+              incorrect: entry.value.incorrect,
+              skipped: entry.value.skipped,
+              timeMs: entry.value.timeMs,
+            ),
+      ];
+    });
   }
 
   Stream<int> watchCompletedAttemptCount({
@@ -255,56 +269,83 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
   // ---- Day sheet ---------------------------------------------------------
 
   Stream<List<AttemptDaySummary>> watchAttemptsOnDay(String day) {
-    final answers = attemptAnswersDbModel;
-
-    Expression<int> countWhere(Expression<bool> outcomeFilter) =>
-        subqueryExpression<int>(
-          selectOnly(answers)
-            ..addColumns([answers.id.count()])
-            ..where(
-              answers.attemptId.equalsExp(attemptsDbModel.id) & outcomeFilter,
-            ),
-        );
-
-    final answered = countWhere(_isEngaged);
-    final correct = countWhere(
-      _isQuizAttempt & answers.outcome.equalsValue(AnswerOutcome.correct),
-    );
-    final time = subqueryExpression<int>(
-      selectOnly(answers)
-        ..addColumns([answers.timeMs.sum()])
-        ..where(answers.attemptId.equalsExp(attemptsDbModel.id)),
-    );
-
     final query =
         select(attemptsDbModel).join([
             leftOuterJoin(
               decksDbModel,
               decksDbModel.id.equalsExp(attemptsDbModel.deckId),
             ),
+            leftOuterJoin(
+              attemptAnswersDbModel,
+              attemptAnswersDbModel.attemptId.equalsExp(attemptsDbModel.id),
+            ),
           ])
-          ..addColumns([answered, correct, time])
-          ..where(
-            _localDay.equals(day) &
-                (attemptsDbModel.status
-                        .equalsValue(AttemptStatus.abandoned)
-                        .not() |
-                    answered.isBiggerThanValue(0)),
-          )
+          ..where(_localDay.equals(day))
           ..orderBy([OrderingTerm.desc(attemptsDbModel.startedAt)]);
 
-    return query.watch().map(
-      (rows) => [
-        for (final row in rows)
-          (
-            attempt: row.readTable(attemptsDbModel),
-            deck: row.readTableOrNull(decksDbModel),
-            answered: row.read(answered) ?? 0,
-            correct: row.read(correct) ?? 0,
-            timeMs: row.read(time) ?? 0,
-          ),
-      ],
-    );
+    return query.watch().map((rows) {
+      final grouped =
+          <
+            String,
+            ({
+              AttemptsDbModelData attempt,
+              DecksDbModelData? deck,
+              int answered,
+              int correct,
+              int incorrect,
+              int skipped,
+              int timeMs,
+            })
+          >{};
+
+      for (final row in rows) {
+        final attempt = row.readTable(attemptsDbModel);
+        final deck = row.readTableOrNull(decksDbModel);
+        final answer = row.readTableOrNull(attemptAnswersDbModel);
+
+        final prev =
+            grouped[attempt.id] ??
+            (
+              attempt: attempt,
+              deck: deck,
+              answered: 0,
+              correct: 0,
+              incorrect: 0,
+              skipped: 0,
+              timeMs: 0,
+            );
+
+        if (answer == null) {
+          grouped[attempt.id] = prev;
+          continue;
+        }
+
+        final isEngaged = _engagedOutcomes.contains(answer.outcome);
+        final counts = attempt.mode == AttemptMode.quiz
+            ? countGranularOutcomes(
+                outcome: answer.outcome,
+                blankAnswersJson: answer.blankAnswersJson,
+              )
+            : (correct: 0, incorrect: 0, skipped: 0);
+
+        grouped[attempt.id] = (
+          attempt: prev.attempt,
+          deck: prev.deck,
+          answered: prev.answered + (isEngaged ? 1 : 0),
+          correct: prev.correct + counts.correct,
+          incorrect: prev.incorrect + counts.incorrect,
+          skipped: prev.skipped + counts.skipped,
+          timeMs: prev.timeMs + answer.timeMs,
+        );
+      }
+
+      return [
+        for (final entry in grouped.values)
+          if (entry.attempt.status != AttemptStatus.abandoned ||
+              entry.answered > 0)
+            entry,
+      ];
+    });
   }
 
   // ---- Insights (Quiz mastery only) ------------------------------------
@@ -314,29 +355,6 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
   /// Ranking and a minimum-answers cutoff for "weakest" belong in the
   /// controller.
   Stream<List<CategoryAccuracy>> watchCategoryAccuracy() {
-    return _categoryCounts(_isGraded).watch().asyncMap((answeredRows) async {
-      final correctRows = await _categoryCounts(
-        attemptAnswersDbModel.outcome.equalsValue(AnswerOutcome.correct),
-      ).get();
-      final correctById = {for (final r in correctRows) r.id: r.count};
-
-      return [
-        for (final r in answeredRows)
-          (
-            categoryId: r.id,
-            categoryName: r.name,
-            answered: r.count,
-            correct: correctById[r.id] ?? 0,
-          ),
-      ];
-    });
-  }
-
-  Selectable<({String? id, String? name, int count})> _categoryCounts(
-    Expression<bool> outcomeFilter,
-  ) {
-    final count = attemptAnswersDbModel.id.count();
-
     final query =
         selectOnly(attemptAnswersDbModel).join([
             innerJoin(
@@ -358,18 +376,64 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
           ..addColumns([
             quizCategoriesDbModel.id,
             quizCategoriesDbModel.name,
-            count,
+            attemptAnswersDbModel.outcome,
+            attemptAnswersDbModel.blankAnswersJson,
           ])
-          ..where(_isQuizAttempt & outcomeFilter)
-          ..groupBy([quizCategoriesDbModel.id]);
+          ..where(
+            _isQuizAttempt &
+                attemptAnswersDbModel.outcome.isInValues(_quizOutcomes),
+          );
 
-    return query.map(
-      (row) => (
-        id: row.read(quizCategoriesDbModel.id),
-        name: row.read(quizCategoriesDbModel.name),
-        count: row.read(count)!,
-      ),
-    );
+    return query.watch().map((rows) {
+      final byId =
+          <
+            String?,
+            ({
+              String? name,
+              int answered,
+              int correct,
+              int incorrect,
+              int skipped,
+            })
+          >{};
+
+      for (final row in rows) {
+        final id = row.read(quizCategoriesDbModel.id);
+        final name = row.read(quizCategoriesDbModel.name);
+        final outcome = row.readWithConverter(attemptAnswersDbModel.outcome)!;
+        final blanksJson = row.read(attemptAnswersDbModel.blankAnswersJson);
+
+        final prev =
+            byId[id] ??
+            (name: name, answered: 0, correct: 0, incorrect: 0, skipped: 0);
+        final isGraded = _gradedOutcomes.contains(outcome);
+        final counts = countGranularOutcomes(
+          outcome: outcome,
+          blankAnswersJson: blanksJson,
+        );
+
+        byId[id] = (
+          name: prev.name ?? name,
+          answered: prev.answered + (isGraded ? 1 : 0),
+          correct: prev.correct + counts.correct,
+          incorrect: prev.incorrect + counts.incorrect,
+          skipped: prev.skipped + counts.skipped,
+        );
+      }
+
+      return [
+        for (final entry in byId.entries)
+          if (entry.value.answered > 0)
+            (
+              categoryId: entry.key,
+              categoryName: entry.value.name,
+              answered: entry.value.answered,
+              correct: entry.value.correct,
+              incorrect: entry.value.incorrect,
+              skipped: entry.value.skipped,
+            ),
+      ];
+    });
   }
 
   Stream<List<MissedQuestion>> watchMostMissed({required int limit}) {
@@ -467,31 +531,9 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
   Stream<List<CompletedQuizAttemptRow>> watchCompletedQuizAttemptsForDeck(
     String deckId,
   ) => _watchCompletedQuizAttempts(deckId: deckId);
-
   Stream<List<CompletedQuizAttemptRow>> _watchCompletedQuizAttempts({
     String? deckId,
   }) {
-    final answers = attemptAnswersDbModel;
-
-    Expression<int> countOutcome(AnswerOutcome outcome) =>
-        subqueryExpression<int>(
-          selectOnly(answers)
-            ..addColumns([answers.id.count()])
-            ..where(
-              answers.attemptId.equalsExp(attemptsDbModel.id) &
-                  answers.outcome.equalsValue(outcome),
-            ),
-        );
-
-    final correct = countOutcome(AnswerOutcome.correct);
-    final incorrect = countOutcome(AnswerOutcome.incorrect);
-    final skipped = countOutcome(AnswerOutcome.skipped);
-    final timeMs = subqueryExpression<int>(
-      selectOnly(answers)
-        ..addColumns([answers.timeMs.sum()])
-        ..where(answers.attemptId.equalsExp(attemptsDbModel.id)),
-    );
-
     Expression<bool> whereExpr =
         _isQuizAttempt &
         attemptsDbModel.status.equalsValue(AttemptStatus.completed);
@@ -505,36 +547,73 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
               decksDbModel,
               decksDbModel.id.equalsExp(attemptsDbModel.deckId),
             ),
+            leftOuterJoin(
+              attemptAnswersDbModel,
+              attemptAnswersDbModel.attemptId.equalsExp(attemptsDbModel.id),
+            ),
           ])
-          ..addColumns([correct, incorrect, skipped, timeMs])
           ..where(whereExpr)
           ..orderBy([
             OrderingTerm.desc(attemptsDbModel.finishedAt),
             OrderingTerm.desc(attemptsDbModel.startedAt),
           ]);
 
-    return query.map<CompletedQuizAttemptRow>((row) {
-      final attempt = row.readTable(attemptsDbModel);
-      final deck = row.readTableOrNull(decksDbModel);
-      return (
-        attemptId: attempt.id,
-        deckId: attempt.deckId,
-        deckName: deck?.name,
-        startedAt: attempt.startedAt,
-        finishedAt: attempt.finishedAt,
-        correct: row.read(correct) ?? 0,
-        incorrect: row.read(incorrect) ?? 0,
-        skipped: row.read(skipped) ?? 0,
-        timeMs: row.read(timeMs) ?? 0,
-      );
-    }).watch();
+    return query.watch().map((rows) {
+      final grouped = <String, CompletedQuizAttemptRow>{};
+
+      for (final row in rows) {
+        final attempt = row.readTable(attemptsDbModel);
+        final deck = row.readTableOrNull(decksDbModel);
+        final answer = row.readTableOrNull(attemptAnswersDbModel);
+
+        final prev =
+            grouped[attempt.id] ??
+            (
+              attemptId: attempt.id,
+              deckId: attempt.deckId,
+              deckName: deck?.name,
+              startedAt: attempt.startedAt,
+              finishedAt: attempt.finishedAt,
+              questionCount: 0,
+              correct: 0,
+              incorrect: 0,
+              skipped: 0,
+              timeMs: 0,
+            );
+
+        if (answer == null) {
+          grouped[attempt.id] = prev;
+          continue;
+        }
+
+        final isQuizOutcome = _quizOutcomes.contains(answer.outcome);
+        final counts = isQuizOutcome
+            ? countGranularOutcomes(
+                outcome: answer.outcome,
+                blankAnswersJson: answer.blankAnswersJson,
+              )
+            : (correct: 0, incorrect: 0, skipped: 0);
+
+        grouped[attempt.id] = (
+          attemptId: prev.attemptId,
+          deckId: prev.deckId,
+          deckName: prev.deckName,
+          startedAt: prev.startedAt,
+          finishedAt: prev.finishedAt,
+          questionCount: prev.questionCount + (isQuizOutcome ? 1 : 0),
+          correct: prev.correct + counts.correct,
+          incorrect: prev.incorrect + counts.incorrect,
+          skipped: prev.skipped + counts.skipped,
+          timeMs: prev.timeMs + answer.timeMs,
+        );
+      }
+
+      return grouped.values.toList(growable: false);
+    });
   }
 
   // ---- Deck Stats Breakdowns (Completed Quiz Attempts Only) -------------
-
   Stream<List<CategoryOutcomeRow>> watchCategoryOutcomesForDeck(String deckId) {
-    final count = attemptAnswersDbModel.id.count();
-
     final query =
         selectOnly(attemptAnswersDbModel).join([
             innerJoin(
@@ -557,15 +636,14 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
             quizCategoriesDbModel.id,
             quizCategoriesDbModel.name,
             attemptAnswersDbModel.outcome,
-            count,
+            attemptAnswersDbModel.blankAnswersJson,
           ])
           ..where(
             _isQuizAttempt &
                 attemptsDbModel.status.equalsValue(AttemptStatus.completed) &
                 attemptsDbModel.deckId.equals(deckId) &
                 attemptAnswersDbModel.outcome.isInValues(_quizOutcomes),
-          )
-          ..groupBy([quizCategoriesDbModel.id, attemptAnswersDbModel.outcome]);
+          );
 
     return query.watch().map((rows) {
       final byId =
@@ -578,16 +656,20 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
         final id = row.read(quizCategoriesDbModel.id);
         final name = row.read(quizCategoriesDbModel.name);
         final outcome = row.readWithConverter(attemptAnswersDbModel.outcome)!;
-        final n = row.read(count) ?? 0;
+        final blanksJson = row.read(attemptAnswersDbModel.blankAnswersJson);
 
         final prev =
             byId[id] ?? (name: name, correct: 0, incorrect: 0, skipped: 0);
+        final counts = countGranularOutcomes(
+          outcome: outcome,
+          blankAnswersJson: blanksJson,
+        );
+
         byId[id] = (
           name: prev.name ?? name,
-          correct: prev.correct + (outcome == AnswerOutcome.correct ? n : 0),
-          incorrect:
-              prev.incorrect + (outcome == AnswerOutcome.incorrect ? n : 0),
-          skipped: prev.skipped + (outcome == AnswerOutcome.skipped ? n : 0),
+          correct: prev.correct + counts.correct,
+          incorrect: prev.incorrect + counts.incorrect,
+          skipped: prev.skipped + counts.skipped,
         );
       }
 
@@ -607,8 +689,6 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
   Stream<List<DifficultyOutcomeRow>> watchDifficultyOutcomesForDeck(
     String deckId,
   ) {
-    final count = attemptAnswersDbModel.id.count();
-
     final query =
         selectOnly(attemptAnswersDbModel).join([
             innerJoin(
@@ -625,18 +705,14 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
           ..addColumns([
             questionsDbModel.difficulty,
             attemptAnswersDbModel.outcome,
-            count,
+            attemptAnswersDbModel.blankAnswersJson,
           ])
           ..where(
             _isQuizAttempt &
                 attemptsDbModel.status.equalsValue(AttemptStatus.completed) &
                 attemptsDbModel.deckId.equals(deckId) &
                 attemptAnswersDbModel.outcome.isInValues(_quizOutcomes),
-          )
-          ..groupBy([
-            questionsDbModel.difficulty,
-            attemptAnswersDbModel.outcome,
-          ]);
+          );
 
     return query.watch().map((rows) {
       final byDiff =
@@ -645,15 +721,19 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
       for (final row in rows) {
         final difficulty = row.readWithConverter(questionsDbModel.difficulty)!;
         final outcome = row.readWithConverter(attemptAnswersDbModel.outcome)!;
-        final n = row.read(count) ?? 0;
+        final blanksJson = row.read(attemptAnswersDbModel.blankAnswersJson);
 
         final prev =
             byDiff[difficulty] ?? (correct: 0, incorrect: 0, skipped: 0);
+        final counts = countGranularOutcomes(
+          outcome: outcome,
+          blankAnswersJson: blanksJson,
+        );
+
         byDiff[difficulty] = (
-          correct: prev.correct + (outcome == AnswerOutcome.correct ? n : 0),
-          incorrect:
-              prev.incorrect + (outcome == AnswerOutcome.incorrect ? n : 0),
-          skipped: prev.skipped + (outcome == AnswerOutcome.skipped ? n : 0),
+          correct: prev.correct + counts.correct,
+          incorrect: prev.incorrect + counts.incorrect,
+          skipped: prev.skipped + counts.skipped,
         );
       }
 
@@ -736,6 +816,9 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
         difficulty: question?.difficulty,
         categoryId: category?.id,
         categoryName: category?.name,
+        kind: question?.kind,
+        textAnswer: answer.textAnswer,
+        blankAnswersJson: answer.blankAnswersJson,
       );
     }).watch();
   }
@@ -760,6 +843,7 @@ class QuizActivityDao extends DatabaseAccessor<AppDatabase>
             position: row.position,
             label: row.label,
             role: row.role,
+            blankLabel: row.blankLabel,
           ),
         )
         .get();

@@ -268,25 +268,29 @@ class _QuestionMetadataFieldsState extends State<_QuestionMetadataFields> {
         const SizedBox(height: 24),
         Text(copy.kindLabel, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
-        SegmentedButton<QuestionKind>(
-          segments: [
-            ButtonSegment<QuestionKind>(
-              value: QuestionKind.multipleChoice,
-              label: Text(t.learn.generate.kinds.multipleChoice),
-            ),
-            ButtonSegment<QuestionKind>(
-              value: QuestionKind.trueFalse,
-              label: Text(t.learn.generate.kinds.trueFalse),
-            ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final value in QuestionKind.values)
+              ChoiceChip(
+                label: Text(switch (value) {
+                  QuestionKind.multipleChoice =>
+                    t.learn.generate.kinds.multipleChoice,
+                  QuestionKind.trueFalse => t.learn.generate.kinds.trueFalse,
+                  QuestionKind.identification =>
+                    t.learn.generate.kinds.identification,
+                  QuestionKind.fillInTheBlank =>
+                    t.learn.generate.kinds.fillInTheBlank,
+                }),
+                selected: kind == value,
+                onSelected: (selected) {
+                  if (selected) {
+                    context.read<QuestionEditController>().updateKind(value);
+                  }
+                },
+              ),
           ],
-          selected: {kind},
-          onSelectionChanged: (selection) {
-            if (selection.isNotEmpty) {
-              context.read<QuestionEditController>().updateKind(
-                selection.first,
-              );
-            }
-          },
         ),
       ],
     );

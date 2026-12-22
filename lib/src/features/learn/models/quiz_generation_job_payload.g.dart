@@ -62,6 +62,8 @@ Map<String, dynamic> _$QuizGenerationJobPayloadToJson(
 const _$QuestionKindEnumMap = {
   QuestionKind.multipleChoice: 'multipleChoice',
   QuestionKind.trueFalse: 'trueFalse',
+  QuestionKind.identification: 'identification',
+  QuestionKind.fillInTheBlank: 'fillInTheBlank',
 };
 
 const _$QuestionDifficultyEnumMap = {

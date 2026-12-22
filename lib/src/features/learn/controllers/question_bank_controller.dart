@@ -56,6 +56,20 @@ class QuestionBankController extends ChangeNotifier {
   List<QuizQuestion> get questions => List.unmodifiable(_questions);
   bool get isLoading => _isLoading;
 
+  List<QuizCategory> get categories {
+    final sorted = _categoriesById.values.toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return List.unmodifiable(sorted);
+  }
+
+  int questionCountForCategory(String categoryId) {
+    var count = 0;
+    for (final q in _questions) {
+      if (q.categoryId == categoryId) count++;
+    }
+    return count;
+  }
+
   String resolveCategoryName(
     String? categoryId, {
     String fallback = 'Uncategorized',
@@ -93,6 +107,45 @@ class QuestionBankController extends ChangeNotifier {
     _isLoading = false;
     _selectionFeed.update(_questions);
     notifyListeners();
+  }
+
+  Future<CategoryRenameResult> renameCategory({
+    required String categoryId,
+    required String newName,
+  }) async {
+    final result = await _categoryRepository.renameSafely(categoryId, newName);
+    if (result is CategoryRenameSucceeded && !_disposed) {
+      await reload();
+    }
+    return result;
+  }
+
+  Future<void> mergeCategories({
+    required String sourceCategoryId,
+    required String targetCategoryId,
+  }) async {
+    if (sourceCategoryId == targetCategoryId) return;
+
+    try {
+      await _questionRepository.mergeCategory(
+        sourceCategoryId: sourceCategoryId,
+        targetCategoryId: targetCategoryId,
+      );
+    } finally {
+      if (!_disposed) {
+        await reload();
+      }
+    }
+  }
+
+  Future<void> deleteCategory(String categoryId) async {
+    try {
+      await _questionRepository.deleteCategoryAndUnlink(categoryId);
+    } finally {
+      if (!_disposed) {
+        await reload();
+      }
+    }
   }
 
   Future<List<({QuizDeck deck, int questionCount})>> getOwningDecksWithCounts(

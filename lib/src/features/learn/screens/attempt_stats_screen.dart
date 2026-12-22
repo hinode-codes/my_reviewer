@@ -153,6 +153,10 @@ class AttemptStatsScreen extends StatelessWidget {
                   AppPadding.all,
                   (constraints.maxWidth - _maxContentWidth) / 2,
                 );
+                final totalOutcomeItems =
+                    stats.correctCount +
+                    stats.incorrectCount +
+                    stats.skippedCount;
 
                 return CustomScrollView(
                   slivers: [
@@ -200,7 +204,7 @@ class AttemptStatsScreen extends StatelessWidget {
                                       subtitle: attemptStrings.overview
                                           .scoreSubtitle(
                                             correct: stats.correctCount,
-                                            total: stats.totalQuestions,
+                                            total: totalOutcomeItems,
                                           ),
                                     ),
                                     SessionStatCard(

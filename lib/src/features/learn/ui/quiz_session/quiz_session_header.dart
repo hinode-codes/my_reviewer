@@ -21,8 +21,8 @@ class QuizSessionHeader extends StatelessWidget {
     final correctCount = context.select<QuizSessionController, int>(
       (c) => c.correctCount,
     );
-    final answeredCount = context.select<QuizSessionController, int>(
-      (c) => c.answeredCount,
+    final incorrectCount = context.select<QuizSessionController, int>(
+      (c) => c.incorrectCount,
     );
     final currentStreak = context.select<QuizSessionController, int>(
       (c) => c.currentStreak,
@@ -37,9 +37,10 @@ class QuizSessionHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final hasFireStreak = currentStreak > 3;
-    final accuracyPercent = answeredCount == 0
+    final scoredCount = correctCount + incorrectCount;
+    final accuracyPercent = scoredCount == 0
         ? 0
-        : ((correctCount / answeredCount) * 100).round();
+        : ((correctCount / scoredCount) * 100).round();
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -59,12 +60,12 @@ class QuizSessionHeader extends StatelessWidget {
               children: [
                 SessionMetadataChip(
                   icon: Icon(
-                    Icons.track_changes_rounded,
+                    Icons.track_changes_outlined,
                     size: 16,
                     color: colorScheme.primary,
                   ),
                   label:
-                      '${t.learn.quizSession.accuracyChip(correct: correctCount, answered: answeredCount)} ($accuracyPercent%)',
+                      '${t.learn.quizSession.accuracyChip(correct: correctCount, answered: scoredCount)} ($accuracyPercent%)',
                 ),
                 SessionMetadataChip(
                   highlighted: hasFireStreak,

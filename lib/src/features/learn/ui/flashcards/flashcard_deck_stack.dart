@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
 import 'package:my_reviewer/src/features/learn/ui/flashcards/flashcard_rating_bar.dart';
-import 'package:my_reviewer/src/features/settings/ui/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/quiz_prompt_text.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
 class FlashcardDeckStack extends StatefulWidget {
@@ -648,6 +649,11 @@ class _PokerDeckSilhouettesPainter extends CustomPainter {
   }
 }
 
+final RegExp _tableSeparatorLine = RegExp(
+  r'^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)+\|?\s*$|^\s*\|\s*:?-{1,}:?\s*\|\s*$',
+  multiLine: true,
+);
+
 class _FlashcardFrontFace extends StatelessWidget {
   const _FlashcardFrontFace({required this.question, required this.onTap});
 
@@ -658,6 +664,7 @@ class _FlashcardFrontFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final copy = t.learn.flashcards;
+    final hasTable = _tableSeparatorLine.hasMatch(question.prompt);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -672,12 +679,14 @@ class _FlashcardFrontFace extends StatelessWidget {
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
-                    child: MathText(
+                    child: QuizPromptText(
                       question.prompt,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style:
+                          (hasTable
+                                  ? theme.textTheme.bodyMedium
+                                  : theme.textTheme.titleLarge)
+                              ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -707,37 +716,97 @@ class _FlashcardBackFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final hasTable = _tableSeparatorLine.hasMatch(question.prompt);
 
+    final List<String>? filledBlanks;
+    final Widget answerContent;
+
+    if (question.kind == QuestionKind.fillInTheBlank) {
+      final orderedBlanks = [
+        for (final option in question.options)
+          if (option.role == OptionRole.correct) option,
+      ]..sort((a, b) => a.position.compareTo(b.position));
+
+      filledBlanks = [for (final blank in orderedBlanks) blank.label];
+      answerContent = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < orderedBlanks.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.55,
+                ),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: colorScheme.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    () {
+                      final trimmed = orderedBlanks[i].blankLabel?.trim();
+                      return (trimmed != null && trimmed.isNotEmpty)
+                          ? trimmed
+                          : t.learn.quizSession.blankFallback(number: i + 1);
+                    }(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  MathText(
+                    orderedBlanks[i].label,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+    } else {
+      filledBlanks = null;
+      answerContent = MathText(
+        question.correctOption.label,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      );
+    }
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            MathText(
-              question.prompt,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelLarge,
-            ),
-            const Divider(height: 24),
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  child: MathText(
-                    question.correctOption.label,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+        child: Center(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                QuizPromptText(
+                  question.prompt,
+                  textAlign: TextAlign.center,
+                  filledBlanks: filledBlanks,
+                  style: hasTable
+                      ? theme.textTheme.bodyMedium
+                      : theme.textTheme.labelLarge,
                 ),
-              ),
+                const Divider(height: 24),
+                answerContent,
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

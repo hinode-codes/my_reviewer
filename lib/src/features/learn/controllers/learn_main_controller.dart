@@ -230,8 +230,12 @@ class LearnMainController extends ChangeNotifier {
         var lowestAccuracy = _weakCategoryThreshold;
 
         for (final category in categories) {
-          if (category.answered < _minCategoryAnswersForWeakness) continue;
-          final accuracy = category.correct / category.answered;
+          final scored = category.correct + category.incorrect;
+          if (category.answered < _minCategoryAnswersForWeakness ||
+              scored == 0) {
+            continue;
+          }
+          final accuracy = category.correct / scored;
           if (accuracy < lowestAccuracy) {
             lowestAccuracy = accuracy;
             weakest = category;

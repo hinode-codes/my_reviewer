@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:my_reviewer/src/features/settings/ui/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/math_text.dart';
 
 import 'latex_inline_helper.dart';
 import 'math_auto_formatter.dart';

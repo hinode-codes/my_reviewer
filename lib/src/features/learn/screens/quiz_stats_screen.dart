@@ -25,6 +25,11 @@ class QuizStatsScreen extends StatelessWidget {
   static const Color _correctGreen = Color(0xFF16A34A);
   static const Color _wrongRed = Color(0xFFDC2626);
 
+  static int _accuracyPercent({required int correct, required int incorrect}) {
+    final scored = correct + incorrect;
+    return scored == 0 ? 0 : ((correct / scored) * 100).round();
+  }
+
   String _consistencyText(ScoreConsistency level) {
     final strings = t.learn.main.stats.consistency;
     return switch (level) {
@@ -216,15 +221,14 @@ class QuizStatsScreen extends StatelessWidget {
                                                     strings
                                                         .categories
                                                         .uncategorized,
-                                                accuracy:
-                                                    ((stats
-                                                                    .strongestCategory!
-                                                                    .correct /
-                                                                stats
-                                                                    .strongestCategory!
-                                                                    .answered) *
-                                                            100)
-                                                        .round(),
+                                                accuracy: _accuracyPercent(
+                                                  correct: stats
+                                                      .strongestCategory!
+                                                      .correct,
+                                                  incorrect: stats
+                                                      .strongestCategory!
+                                                      .incorrect,
+                                                ),
                                                 accentColor: _correctGreen,
                                               ),
                                             ),
@@ -246,15 +250,14 @@ class QuizStatsScreen extends StatelessWidget {
                                                     strings
                                                         .categories
                                                         .uncategorized,
-                                                accuracy:
-                                                    ((stats
-                                                                    .weakestCategory!
-                                                                    .correct /
-                                                                stats
-                                                                    .weakestCategory!
-                                                                    .answered) *
-                                                            100)
-                                                        .round(),
+                                                accuracy: _accuracyPercent(
+                                                  correct: stats
+                                                      .weakestCategory!
+                                                      .correct,
+                                                  incorrect: stats
+                                                      .weakestCategory!
+                                                      .incorrect,
+                                                ),
                                                 accentColor: _wrongRed,
                                               ),
                                             ),

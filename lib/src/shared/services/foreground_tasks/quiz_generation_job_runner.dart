@@ -1,4 +1,3 @@
-// lib/src/features/learn/services/quiz_generation_job_runner.dart
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -121,7 +120,8 @@ class QuizGenerationJobRunner {
         throw StateError('Quiz generation job has no source material.');
       }
 
-      final alreadyGenerated = _parseGeneratedItems(resumePrefix).length;
+      final alreadyGeneratedItems = _parseGeneratedItems(resumePrefix);
+      final alreadyGenerated = alreadyGeneratedItems.length;
       await onProgress(payload, alreadyGenerated);
 
       final material = await _sourceLoader.load(payload);
@@ -144,10 +144,27 @@ class QuizGenerationJobRunner {
           return false;
         }
 
+        final hasForcedCategory =
+            payload.categoryName?.trim().isNotEmpty ?? false;
+        final existingCategoryNames = <String>[];
+        if (!hasForcedCategory) {
+          final dbCategories = await _categoryRepository.watchAll().first;
+          existingCategoryNames.addAll([for (final c in dbCategories) c.name]);
+          // Include categories from already-generated lines on resume so the
+          // continuation batch stays consistent before persistence runs.
+          for (final item in alreadyGeneratedItems) {
+            final resumedCategory = item.categoryName?.trim();
+            if (resumedCategory != null && resumedCategory.isNotEmpty) {
+              existingCategoryNames.add(resumedCategory);
+            }
+          }
+        }
+
         final session = _engine.startGeneration(
           payload: payload,
           material: material,
           remainingCount: remainingCount,
+          existingCategories: existingCategoryNames,
           prefillLines: resumePrefix,
         );
         _activeSession = session;
@@ -302,16 +319,29 @@ class QuizGenerationJobRunner {
         material.primarySourceDocId ??
         (savedDocIds.isNotEmpty ? savedDocIds.first : null);
 
+    // Pre-seed with current DB categories so minor casing/whitespace drift
+    // reuses the existing category row instead of creating duplicates.
+    final existingCategories = await _categoryRepository.watchAll().first;
     final categoryIdByNormalizedName = <String, String>{};
+    for (final category in existingCategories) {
+      final normalized = category.name.trim().toLowerCase();
+      if (normalized.isNotEmpty) {
+        categoryIdByNormalizedName.putIfAbsent(normalized, () => category.id);
+      }
+    }
+
     final orderedUniqueQuestionIds = <String>[];
     final seenQuestionIds = <String>{};
     var questionsCreated = 0;
     var questionsDeduplicated = 0;
+    final forcedCategory = payload.categoryName?.trim();
 
     for (final item in items) {
-      final effectiveCategory = payload.categoryName?.trim().isNotEmpty == true
-          ? payload.categoryName!.trim()
-          : item.categoryName;
+      final itemCategory = item.categoryName?.trim();
+      final effectiveCategory =
+          (forcedCategory != null && forcedCategory.isNotEmpty)
+          ? forcedCategory
+          : itemCategory;
 
       String? categoryId;
       if (effectiveCategory != null && effectiveCategory.isNotEmpty) {
@@ -386,23 +416,6 @@ class QuizGenerationJobRunner {
       );
       deckId = createdDeck.id;
       deckName = createdDeck.name;
-    }
-
-    if (payload.saveScannedDocuments && payload.tempImagePaths.isNotEmpty) {
-      final current = await _jobReadRepo.getById(job.id);
-      if (current?.status != JobStatus.running) {
-        throw JobCancelledException(job.id);
-      }
-
-      final outcome = await _saveScannedDocumentsIndependently(
-        tempImagePaths: payload.tempImagePaths,
-        preferredGroupName: deckName ?? _fallbackDeckName(items),
-      );
-      savedDocuments = outcome.saved;
-      savedGroupId = outcome.groupId;
-      savedGroupName = outcome.groupName;
-      savedDocIds = outcome.savedDocIds;
-      saveDocumentsError = outcome.error;
     }
 
     final allSourceDocIds = <String>{...material.sourceDocIds, ...savedDocIds};

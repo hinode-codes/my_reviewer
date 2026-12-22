@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/quiz_prompt_text.dart';
+import 'package:my_reviewer/src/features/learn/utils/quiz_answer_matcher.dart';
 import 'package:my_reviewer/src/shared/constants/ui_constants.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
@@ -29,13 +32,100 @@ class MissedQuestionsPracticeSheet extends StatefulWidget {
 
 class _MissedQuestionsPracticeSheetState
     extends State<MissedQuestionsPracticeSheet> {
+  final TextEditingController _idController = TextEditingController();
+  List<TextEditingController> _blankControllers = [];
+  List<FocusNode> _blankFocusNodes = [];
+  Listenable _blankListenable = const AlwaysStoppedAnimation<int>(0);
+
   int _index = 0;
   int _correctCount = 0;
+  late final int _totalScoreItems;
+
+  bool _hasAnswered = false;
   String? _selectedOptionId;
+  String? _submittedTextAnswer;
+  List<_PracticeBlankResult> _blankResults = const [];
 
   QuizQuestion get _current => widget.questions[_index];
-  bool get _hasAnswered => _selectedOptionId != null;
   bool get _isLast => _index >= widget.questions.length - 1;
+  bool get _isTypedKind =>
+      _current.kind == QuestionKind.identification ||
+      _current.kind == QuestionKind.fillInTheBlank;
+
+  @override
+  void initState() {
+    super.initState();
+    _totalScoreItems = widget.questions.fold<int>(
+      0,
+      (sum, q) => sum + _scoreItemsFor(q),
+    );
+    _syncInputsForCurrent();
+  }
+
+  @override
+  void dispose() {
+    _idController.dispose();
+    _disposeBlankInputs();
+    super.dispose();
+  }
+
+  void _disposeBlankInputs() {
+    for (final c in _blankControllers) {
+      c.dispose();
+    }
+    for (final f in _blankFocusNodes) {
+      f.dispose();
+    }
+    _blankControllers = [];
+    _blankFocusNodes = [];
+    _blankListenable = const AlwaysStoppedAnimation<int>(0);
+  }
+
+  List<QuestionOption> _orderedBlanks(QuizQuestion question) => [
+    for (final option in question.options)
+      if (option.role == OptionRole.correct) option,
+  ]..sort((a, b) => a.position.compareTo(b.position));
+
+  int _scoreItemsFor(QuizQuestion question) {
+    if (question.kind == QuestionKind.fillInTheBlank) {
+      final count = _orderedBlanks(question).length;
+      return count == 0 ? 1 : count;
+    }
+    return 1;
+  }
+
+  String _expectedIdentificationAnswer(QuizQuestion question) =>
+      question.options
+          .where((o) => o.role == OptionRole.correct)
+          .firstOrNull
+          ?.label ??
+      '';
+
+  bool _matchesExpected(String response, String expected) =>
+      response.isNotEmpty && QuizAnswerMatcher.matches(response, expected);
+
+  void _syncInputsForCurrent() {
+    _idController.clear();
+    _disposeBlankInputs();
+    if (widget.questions.isEmpty) return;
+
+    if (_current.kind == QuestionKind.fillInTheBlank) {
+      final blanks = _orderedBlanks(_current);
+      _blankControllers = [
+        for (var i = 0; i < blanks.length; i++) TextEditingController(),
+      ];
+      _blankFocusNodes = [for (var i = 0; i < blanks.length; i++) FocusNode()];
+      _blankListenable = Listenable.merge(_blankControllers);
+    }
+  }
+
+  bool get _canSubmitTyped => switch (_current.kind) {
+    QuestionKind.identification => _idController.text.trim().isNotEmpty,
+    QuestionKind.fillInTheBlank => _blankControllers.any(
+      (c) => c.text.trim().isNotEmpty,
+    ),
+    QuestionKind.multipleChoice || QuestionKind.trueFalse => false,
+  };
 
   void _selectOption(String optionId) {
     if (_hasAnswered) return;
@@ -43,8 +133,58 @@ class _MissedQuestionsPracticeSheetState
       (o) => o.id == optionId && o.role == OptionRole.correct,
     );
     setState(() {
+      _hasAnswered = true;
       _selectedOptionId = optionId;
       if (isCorrect) _correctCount++;
+    });
+  }
+
+  void _submitIdentification() {
+    if (_hasAnswered) return;
+    final typed = _idController.text.trim();
+    if (typed.isEmpty) return;
+    FocusScope.of(context).unfocus();
+
+    final isCorrect = _matchesExpected(
+      typed,
+      _expectedIdentificationAnswer(_current),
+    );
+    setState(() {
+      _hasAnswered = true;
+      _submittedTextAnswer = typed;
+      if (isCorrect) _correctCount++;
+    });
+  }
+
+  void _submitFillInTheBlank() {
+    if (_hasAnswered) return;
+    final responses = [for (final c in _blankControllers) c.text.trim()];
+    if (!responses.any((r) => r.isNotEmpty)) return;
+    FocusScope.of(context).unfocus();
+
+    final blanks = _orderedBlanks(_current);
+    final results = <_PracticeBlankResult>[
+      for (var i = 0; i < blanks.length; i++)
+        _PracticeBlankResult(
+          label: () {
+            final trimmed = blanks[i].blankLabel?.trim();
+            return (trimmed != null && trimmed.isNotEmpty)
+                ? trimmed
+                : t.learn.quizSession.blankFallback(number: i + 1);
+          }(),
+          response: i < responses.length ? responses[i] : '',
+          correctAnswer: blanks[i].label,
+          isCorrect:
+              i < responses.length &&
+              _matchesExpected(responses[i], blanks[i].label),
+        ),
+    ];
+
+    final earned = results.where((r) => r.isCorrect).length;
+    setState(() {
+      _hasAnswered = true;
+      _blankResults = results;
+      _correctCount += earned;
     });
   }
 
@@ -55,22 +195,31 @@ class _MissedQuestionsPracticeSheetState
     }
     setState(() {
       _index++;
+      _hasAnswered = false;
       _selectedOptionId = null;
+      _submittedTextAnswer = null;
+      _blankResults = const [];
+      _syncInputsForCurrent();
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.questions.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final strings = t.learn.main.focusArea;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppPadding.all,
         0,
         AppPadding.all,
-        AppPadding.all,
+        AppPadding.all + bottomInset,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -98,7 +247,7 @@ class _MissedQuestionsPracticeSheetState
               Text(
                 strings.practiceScore(
                   correct: _correctCount,
-                  total: widget.questions.length,
+                  total: _totalScoreItems,
                 ),
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -134,30 +283,258 @@ class _MissedQuestionsPracticeSheetState
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            _current.prompt,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  QuizPromptText(
+                    _current.prompt,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  switch (_current.kind) {
+                    QuestionKind.multipleChoice ||
+                    QuestionKind.trueFalse => _buildChoiceList(),
+                    QuestionKind.identification => _buildIdentification(),
+                    QuestionKind.fillInTheBlank => _buildFillInTheBlank(),
+                  },
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          for (final option in _current.options) ...[
-            _OptionChoiceTile(
-              label: option.label,
-              isSelected: option.id == _selectedOptionId,
-              isCorrect: option.role == OptionRole.correct,
-              revealResult: _hasAnswered,
-              onTap: () => _selectOption(option.id),
+          if (!_hasAnswered && _isTypedKind)
+            ListenableBuilder(
+              listenable: _current.kind == QuestionKind.identification
+                  ? _idController
+                  : _blankListenable,
+              builder: (context, _) => FilledButton(
+                onPressed: _canSubmitTyped
+                    ? (_current.kind == QuestionKind.identification
+                          ? _submitIdentification
+                          : _submitFillInTheBlank)
+                    : null,
+                child: Text(strings.checkAnswer),
+              ),
+            )
+          else
+            FilledButton(
+              onPressed: _hasAnswered ? _next : null,
+              child: Text(
+                _isLast ? t.common.actions.close : strings.nextQuestionAction,
+              ),
             ),
-            const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChoiceList() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < _current.options.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          _OptionChoiceTile(
+            label: _current.options[i].label,
+            isSelected: _current.options[i].id == _selectedOptionId,
+            isCorrect: _current.options[i].role == OptionRole.correct,
+            revealResult: _hasAnswered,
+            onTap: () => _selectOption(_current.options[i].id),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildIdentification() {
+    final quizStrings = t.learn.quizSession;
+
+    if (!_hasAnswered) {
+      return TextField(
+        controller: _idController,
+        textInputAction: TextInputAction.done,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          hintText: quizStrings.identificationHint,
+          border: const OutlineInputBorder(),
+        ),
+        onSubmitted: (_) => _submitIdentification(),
+      );
+    }
+
+    final expected = _expectedIdentificationAnswer(_current);
+    final typed = _submittedTextAnswer ?? '';
+    return _TypedAnswerFeedbackCard(
+      badge: quizStrings.yourAnswerBadge,
+      userResponse: typed,
+      correctAnswer: expected,
+      isCorrect: _matchesExpected(typed, expected),
+    );
+  }
+
+  Widget _buildFillInTheBlank() {
+    final quizStrings = t.learn.quizSession;
+
+    if (!_hasAnswered) {
+      final blanks = _orderedBlanks(_current);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < blanks.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            TextField(
+              controller: _blankControllers[i],
+              focusNode: _blankFocusNodes[i],
+              textInputAction: i == blanks.length - 1
+                  ? TextInputAction.done
+                  : TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: () {
+                  final trimmed = blanks[i].blankLabel?.trim();
+                  return (trimmed != null && trimmed.isNotEmpty)
+                      ? trimmed
+                      : quizStrings.blankFallback(number: i + 1);
+                }(),
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: (_) {
+                if (i == blanks.length - 1) {
+                  _submitFillInTheBlank();
+                } else {
+                  _blankFocusNodes[i + 1].requestFocus();
+                }
+              },
+            ),
           ],
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: _hasAnswered ? _next : null,
-            child: Text(
-              _isLast ? t.common.actions.close : strings.nextQuestionAction,
+        ],
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < _blankResults.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          _TypedAnswerFeedbackCard(
+            badge: _blankResults[i].label,
+            userResponse: _blankResults[i].response,
+            correctAnswer: _blankResults[i].correctAnswer,
+            isCorrect: _blankResults[i].isCorrect,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _PracticeBlankResult {
+  const _PracticeBlankResult({
+    required this.label,
+    required this.response,
+    required this.correctAnswer,
+    required this.isCorrect,
+  });
+
+  final String label;
+  final String response;
+  final String correctAnswer;
+  final bool isCorrect;
+}
+
+class _TypedAnswerFeedbackCard extends StatelessWidget {
+  const _TypedAnswerFeedbackCard({
+    required this.badge,
+    required this.userResponse,
+    required this.correctAnswer,
+    required this.isCorrect,
+  });
+
+  final String badge;
+  final String userResponse;
+  final String correctAnswer;
+  final bool isCorrect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final quizStrings = t.learn.quizSession;
+
+    final bgColor = isCorrect
+        ? colorScheme.tertiaryContainer
+        : colorScheme.errorContainer;
+    final fgColor = isCorrect
+        ? colorScheme.onTertiaryContainer
+        : colorScheme.onErrorContainer;
+    final showCanonicalAnswer =
+        !isCorrect || userResponse.trim() != correctAnswer.trim();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  badge,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: fgColor.withValues(alpha: 0.85),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Icon(
+                isCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                size: 20,
+                color: fgColor,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          // Render raw typed input with Text so malformed partial LaTeX cannot crash.
+          Text(
+            userResponse.isEmpty ? quizStrings.noAnswer : userResponse,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: fgColor,
+              fontWeight: FontWeight.w600,
+              fontStyle: userResponse.isEmpty ? FontStyle.italic : null,
             ),
           ),
+          if (showCanonicalAnswer) ...[
+            const SizedBox(height: 8),
+            Divider(height: 1, color: fgColor.withValues(alpha: 0.25)),
+            const SizedBox(height: 8),
+            Text(
+              quizStrings.correctAnswerLabel,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: fgColor.withValues(alpha: 0.85),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            MathText(
+              correctAnswer,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: fgColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -211,7 +588,7 @@ class _OptionChoiceTile extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
+                child: MathText(
                   label,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: foregroundColor,

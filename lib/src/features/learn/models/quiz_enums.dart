@@ -1,7 +1,4 @@
-// features/quizzes/models/quiz_enums.dart
-// All of these are stored by name (textEnum). Renaming a value needs a
-// migration; adding one does not.
-enum QuestionKind { multipleChoice, trueFalse }
+enum QuestionKind { multipleChoice, trueFalse, identification, fillInTheBlank }
 
 enum QuestionDifficulty { easy, medium, hard }
 

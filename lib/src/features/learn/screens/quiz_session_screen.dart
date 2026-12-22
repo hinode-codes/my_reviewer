@@ -30,6 +30,8 @@ class QuizSessionScreen extends StatelessWidget {
     final deckTitle = context.select<QuizSessionController, String>(
       (c) => c.deckTitle,
     );
+    final showHeader =
+        scene == QuizScene.question || scene == QuizScene.retryPrompt;
 
     return Scaffold(
       appBar: AppBar(
@@ -43,13 +45,27 @@ class QuizSessionScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            if (scene == QuizScene.question || scene == QuizScene.retryPrompt)
-              const QuizSessionHeader(),
+            AnimatedSize(
+              duration: _sceneTransitionDuration,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              clipBehavior: Clip.hardEdge,
+              child: showHeader
+                  ? const QuizSessionHeader()
+                  : const SizedBox(width: double.infinity),
+            ),
             Expanded(
               child: AnimatedSwitcher(
                 duration: _sceneTransitionDuration,
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (currentChild, previousChildren) {
+                  return Stack(
+                    fit: StackFit.expand,
+                    alignment: Alignment.topCenter,
+                    children: [...previousChildren, ?currentChild],
+                  );
+                },
                 child: switch (scene) {
                   QuizScene.loading => const Center(
                     key: ValueKey(QuizScene.loading),
@@ -146,52 +162,173 @@ class _EmptyQuizDeckView extends StatelessWidget {
 class _QuestionSlideSwitcher extends StatelessWidget {
   const _QuestionSlideSwitcher({super.key});
 
+  @override
+  Widget build(BuildContext context) {
+    final snapshot = context
+        .select<QuizSessionController, QuizQuestionSceneSnapshot?>(
+          QuizQuestionSceneSnapshot.maybeFromController,
+        );
+    return _QuestionSlideStage(snapshot: snapshot);
+  }
+}
+
+class _QuestionSlideStage extends StatefulWidget {
+  const _QuestionSlideStage({required this.snapshot});
+
+  final QuizQuestionSceneSnapshot? snapshot;
+
+  @override
+  State<_QuestionSlideStage> createState() => _QuestionSlideStageState();
+}
+
+class _QuestionSlideStageState extends State<_QuestionSlideStage>
+    with SingleTickerProviderStateMixin {
   static const Duration _slideDuration = Duration(milliseconds: 250);
+
+  late final AnimationController _controller;
+  late final CurvedAnimation _curve;
+
+  QuizQuestionSceneSnapshot? _current;
+  QuizQuestionSceneSnapshot? _outgoing;
+  double _outgoingStartDx = 0.0;
+  double _incomingStartDx = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _current = widget.snapshot;
+    _controller = AnimationController(
+      vsync: this,
+      duration: _slideDuration,
+      value: 1.0,
+    );
+    _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed && _outgoing != null && mounted) {
+        setState(() {
+          _outgoing = null;
+          _incomingStartDx = 0.0;
+        });
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _QuestionSlideStage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = widget.snapshot;
+
+    // Ignore null updates while the outer switcher fades this scene out.
+    if (next == null) return;
+
+    final current = _current;
+    if (current == null) {
+      _current = next;
+      _outgoing = null;
+      _incomingStartDx = 0.0;
+      _controller.value = 1.0;
+      return;
+    }
+
+    // Same question (for example, answer state changed): update in place.
+    if (current.slotKey == next.slotKey) {
+      _current = next;
+      return;
+    }
+
+    // Capture the active card's exact offset so rapid taps never teleport.
+    final currentDx = _incomingStartDx * (1.0 - _curve.value);
+    _outgoing = current;
+    _outgoingStartDx = currentDx;
+    _current = next;
+    _incomingStartDx = 1.0;
+    _controller.forward(from: 0.0);
+  }
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final itemKey = ValueKey(
-      context.select<QuizSessionController, (bool, int, String?)>(
-        (c) => (c.isRetryRound, c.currentIndex, c.currentQuestion?.id),
-      ),
-    );
+    final current = _current;
+    if (current == null) {
+      return const SizedBox.shrink();
+    }
+
+    final outgoing = _outgoing;
 
     return ClipRect(
-      child: AnimatedSwitcher(
-        duration: _slideDuration,
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        layoutBuilder: (currentChild, previousChildren) {
-          return Stack(
-            alignment: Alignment.topCenter,
-            children: [...previousChildren, ?currentChild],
-          );
-        },
-        transitionBuilder: _slideLeftTransition,
-        child: QuizQuestionScene(key: itemKey),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (outgoing != null)
+            Positioned.fill(
+              key: ValueKey(outgoing.slotKey),
+              child: _SlideItem(
+                animation: _curve,
+                beginDx: _outgoingStartDx,
+                endDx: -1.0,
+                isExiting: true,
+                child: RepaintBoundary(
+                  child: QuizQuestionScene(snapshot: outgoing),
+                ),
+              ),
+            ),
+          Positioned.fill(
+            key: ValueKey(current.slotKey),
+            child: _SlideItem(
+              animation: _curve,
+              beginDx: outgoing == null ? 0.0 : _incomingStartDx,
+              endDx: 0.0,
+              isExiting: false,
+              child: RepaintBoundary(
+                child: QuizQuestionScene(snapshot: current),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
 
-  static Widget _slideLeftTransition(
-    Widget child,
-    Animation<double> animation,
-  ) {
-    return AnimatedBuilder(
-      animation: animation,
-      child: child,
-      builder: (context, child) {
-        final isExiting = animation.status == AnimationStatus.reverse;
-        final dx = isExiting ? animation.value - 1.0 : 1.0 - animation.value;
+class _SlideItem extends StatelessWidget {
+  const _SlideItem({
+    required this.animation,
+    required this.beginDx,
+    required this.endDx,
+    required this.isExiting,
+    required this.child,
+  });
 
-        return IgnorePointer(
-          ignoring: isExiting,
-          child: FractionalTranslation(
-            translation: Offset(dx, 0.0),
-            child: child,
-          ),
-        );
-      },
+  final Animation<double> animation;
+  final double beginDx;
+  final double endDx;
+  final bool isExiting;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: isExiting,
+      child: ExcludeFocus(
+        excluding: isExiting,
+        child: AnimatedBuilder(
+          animation: animation,
+          child: child,
+          builder: (context, child) {
+            final dx = beginDx + (endDx - beginDx) * animation.value;
+            return FractionalTranslation(
+              translation: Offset(dx, 0.0),
+              child: child,
+            );
+          },
+        ),
+      ),
     );
   }
 }

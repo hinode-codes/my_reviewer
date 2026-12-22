@@ -6,6 +6,24 @@ import 'package:my_reviewer/src/features/learn/repositories/learn_row_mappers.da
 import 'package:my_reviewer/src/shared/db/app_database.dart';
 import 'package:my_reviewer/src/shared/utils/strings.dart';
 
+sealed class CategoryRenameResult {
+  const CategoryRenameResult();
+}
+
+final class CategoryRenameSucceeded extends CategoryRenameResult {
+  const CategoryRenameSucceeded();
+}
+
+final class CategoryRenameUnchanged extends CategoryRenameResult {
+  const CategoryRenameUnchanged();
+}
+
+final class CategoryRenameConflict extends CategoryRenameResult {
+  const CategoryRenameConflict(this.existing);
+
+  final QuizCategory existing;
+}
+
 class QuizCategoryRepository {
   QuizCategoryRepository(this._categoryDao);
 
@@ -35,11 +53,19 @@ class QuizCategoryRepository {
     return created!.toDomain();
   }
 
-  /// Returns an existing category matching [name] or creates one.
+  /// Returns an existing category matching [name] (case-insensitively) or
+  /// creates one.
   Future<QuizCategory> getOrCreate(String name) async {
     final trimmed = name.trim();
-    final existing = await _categoryDao.getByName(trimmed);
-    if (existing != null) return existing.toDomain();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'Category name cannot be empty');
+    }
+
+    final exact = await _categoryDao.getByName(trimmed);
+    if (exact != null) return exact.toDomain();
+
+    final matches = await _categoryDao.findByNameCaseInsensitive(trimmed);
+    if (matches.isNotEmpty) return matches.first.toDomain();
 
     try {
       return await create(trimmed);
@@ -56,6 +82,45 @@ class QuizCategoryRepository {
       throw ArgumentError.value(name, 'name', 'Category name cannot be empty');
     }
     await _categoryDao.rename(id, trimmed);
+  }
+
+  /// Renames [id] to [name] unless another category matches case-insensitively,
+  /// in which case [CategoryRenameConflict] is returned so the caller can offer
+  /// to merge.
+  Future<CategoryRenameResult> renameSafely(String id, String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'Category name cannot be empty');
+    }
+
+    final current = await _categoryDao.getById(id);
+    if (current == null) {
+      throw StateError('Category $id no longer exists.');
+    }
+
+    if (current.name == trimmed) {
+      return const CategoryRenameUnchanged();
+    }
+
+    final matches = await _categoryDao.findByNameCaseInsensitive(trimmed);
+    for (final match in matches) {
+      if (match.id != id) {
+        return CategoryRenameConflict(match.toDomain());
+      }
+    }
+
+    try {
+      await _categoryDao.rename(id, trimmed);
+      return const CategoryRenameSucceeded();
+    } on Exception {
+      final concurrent = await _categoryDao.findByNameCaseInsensitive(trimmed);
+      for (final match in concurrent) {
+        if (match.id != id) {
+          return CategoryRenameConflict(match.toDomain());
+        }
+      }
+      rethrow;
+    }
   }
 
   Future<void> delete(String id) => _categoryDao.deleteCategory(id);

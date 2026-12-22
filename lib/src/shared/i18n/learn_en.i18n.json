@@ -309,6 +309,8 @@
     },
     "questionDialog": {
       "choicesLabel": "Choices",
+      "answerLabel": "Answer",
+      "blanksLabel": "Blanks",
       "ownedByLabel": "In decks",
       "notInAnySavedDeck": "Not saved in any deck yet",
       "removeFromDeckTooltip": "Remove from deck",
@@ -357,7 +359,9 @@
     "kinds": {
       "label": "Question types",
       "multipleChoice": "Multiple choice",
-      "trueFalse": "True / False"
+      "trueFalse": "True / False",
+      "identification": "Identification",
+      "fillInTheBlank": "Fill in the blank"
     },
     "difficulty": {
       "label": "Difficulty",
@@ -618,8 +622,16 @@
     "optionsLabel": "Choices & correct answer",
     "trueFalseHint": "Select the correct answer.",
     "multipleChoiceHint": "Select one or more correct answers.",
+    "identificationAnswerLabel": "Correct answer",
+    "identificationHint": "Enter the answer to be typed.",
+    "identificationAnswerHint": "Expected answer",
+    "blanksLabel": "Blanks & answers",
+    "fillInTheBlankHint": "Add each blank in order and enter its expected answer.",
+    "blankLabelHint": "Blank {n} label (optional)",
+    "blankAnswerHint": "Answer for blank {n}",
     "optionHint": "Choice {n}",
     "addOption": "Add choice",
+    "addBlank": "Add blank",
     "removeOptionTooltip": "Remove choice",
     "validation": {
       "emptyOption": "All choices must have text.",
@@ -678,7 +690,13 @@
     "accuracyChip": "{correct}/{answered}",
     "skipAction": "Skip",
     "nextAction": "Next",
+    "submitAction": "Submit",
+    "identificationHint": "Type your answer",
+    "blankFallback": "Blank {number}",
+    "yourAnswerBadge": "Your answer",
     "yourChoiceBadge": "Your choice",
+    "correctAnswerLabel": "Correct answer",
+    "noAnswer": "No answer",
     "resumePrompt": {
       "title": "Continue your quiz?",
       "description": "You already answered {answered} of {total} questions in an unfinished session.",

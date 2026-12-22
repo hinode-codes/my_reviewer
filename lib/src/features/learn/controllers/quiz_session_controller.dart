@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:my_reviewer/src/features/learn/models/question_dedupe_key.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_attempt.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
@@ -76,6 +78,12 @@ class QuizSessionController extends ChangeNotifier {
   String? _selectedOptionId;
   String? get selectedOptionId => _selectedOptionId;
 
+  String? _submittedTextAnswer;
+  String? get submittedTextAnswer => _submittedTextAnswer;
+
+  List<QuizBlankResult> _submittedBlankResults = const [];
+  List<QuizBlankResult> get submittedBlankResults => _submittedBlankResults;
+
   bool _isCurrentAnswered = false;
   bool get isCurrentAnswered => _isCurrentAnswered;
 
@@ -105,12 +113,31 @@ class QuizSessionController extends ChangeNotifier {
 
   bool _disposed = false;
 
+  void _resetCurrentAnswerState() {
+    _selectedOptionId = null;
+    _submittedTextAnswer = null;
+    _submittedBlankResults = const [];
+    _isCurrentAnswered = false;
+  }
+
   int get answeredCount => _resultsByQuestionId.values
       .where((r) => r.outcome != AnswerOutcome.skipped)
       .length;
 
-  int get correctCount =>
-      _resultsByQuestionId.values.where((r) => r.isCorrect).length;
+  int get correctCount => _resultsByQuestionId.values.fold(
+    0,
+    (sum, r) => sum + r.outcomeCounts.correct,
+  );
+
+  int get incorrectCount => _resultsByQuestionId.values.fold(
+    0,
+    (sum, r) => sum + r.outcomeCounts.incorrect,
+  );
+
+  int get skippedCount => _resultsByQuestionId.values.fold(
+    0,
+    (sum, r) => sum + r.outcomeCounts.skipped,
+  );
 
   double get progress {
     if (_activeQueue.isEmpty) return 0;
@@ -202,6 +229,11 @@ class QuizSessionController extends ChangeNotifier {
         question: sessionQuestion,
         outcome: answer.outcome,
         selectedOptionId: answer.selectedOptionId,
+        textAnswer: answer.textAnswer,
+        blankResults: _restoreBlankResults(
+          answer.blankAnswersJson,
+          sessionQuestion,
+        ),
         timeMs: answer.timeMs,
       );
 
@@ -219,8 +251,9 @@ class QuizSessionController extends ChangeNotifier {
     _initialElapsedMs = accruedMs;
     _finalElapsedMs = null;
     _isRetryRound = false;
-    _selectedOptionId = null;
-    _isCurrentAnswered = false;
+
+    _resetCurrentAnswerState();
+
     _summary = null;
     _resultHeadline = '';
 
@@ -263,13 +296,64 @@ class QuizSessionController extends ChangeNotifier {
     await _startNewAttempt();
   }
 
+  List<QuestionOption> _prepareOptions(QuizQuestion question) {
+    if (question.kind == QuestionKind.fillInTheBlank) {
+      final ordered = List.of(question.options)
+        ..sort((a, b) => a.position.compareTo(b.position));
+      return List.unmodifiable(ordered);
+    }
+    if (question.kind == QuestionKind.identification) {
+      return List.unmodifiable(List.of(question.options));
+    }
+    return List.unmodifiable(List.of(question.options)..shuffle(_random));
+  }
+
+  List<QuizBlankResult> _restoreBlankResults(
+    String? blankAnswersJson,
+    QuizSessionQuestion sessionQuestion,
+  ) {
+    if (blankAnswersJson == null || blankAnswersJson.isEmpty) {
+      return const [];
+    }
+    try {
+      final decoded = jsonDecode(blankAnswersJson);
+      if (decoded is! List) return const [];
+      final orderedOptions = sessionQuestion.options;
+      final results = <QuizBlankResult>[
+        for (final (i, item) in decoded.indexed)
+          if (item is Map)
+            () {
+              final pos = (item['position'] as num?)?.toInt() ?? i;
+              final fallbackId = pos >= 0 && pos < orderedOptions.length
+                  ? orderedOptions[pos].id
+                  : '';
+              return QuizBlankResult(
+                optionId: (item['optionId'] as String?) ?? fallbackId,
+                position: pos,
+                blankLabel: item['blankLabel'] as String?,
+                response: (item['response'] as String?) ?? '',
+                correctAnswer: (item['correctAnswer'] as String?) ?? '',
+                isCorrect: item['isCorrect'] == true,
+              );
+            }(),
+      ]..sort((a, b) => a.position.compareTo(b.position));
+      return List.unmodifiable(results);
+    } on FormatException {
+      return const [];
+    }
+  }
+
+  bool _matchesExpectedAnswer(String response, String expected) =>
+      QuestionDedupeKey.normalizeText(response) ==
+      QuestionDedupeKey.normalizeText(expected);
+
   List<QuizSessionQuestion> _buildShuffledSessionQuestions() {
     final uncategorized = t.learn.quizSession.results.uncategorized;
     final list = [
       for (final q in _rawQuestions)
         QuizSessionQuestion(
           question: q,
-          options: List.unmodifiable(List.of(q.options)..shuffle(_random)),
+          options: _prepareOptions(q),
           categoryName: q.categoryId != null
               ? (_categoryNames[q.categoryId] ?? uncategorized)
               : uncategorized,
@@ -290,8 +374,9 @@ class QuizSessionController extends ChangeNotifier {
     _resultsByQuestionId.clear();
     _activeQueue = List.of(_allQuestions);
     _currentIndex = 0;
-    _selectedOptionId = null;
-    _isCurrentAnswered = false;
+
+    _resetCurrentAnswerState();
+
     _isRetryRound = false;
     _currentStreak = 0;
     _bestStreak = 0;
@@ -314,10 +399,16 @@ class QuizSessionController extends ChangeNotifier {
   Future<void> selectOption(QuestionOption option) async {
     if (_scene != QuizScene.question || _isCurrentAnswered) return;
     final current = currentQuestion;
-    if (current == null) return;
+    if (current == null ||
+        (current.kind != QuestionKind.multipleChoice &&
+            current.kind != QuestionKind.trueFalse)) {
+      return;
+    }
 
     _isCurrentAnswered = true;
     _selectedOptionId = option.id;
+    _submittedTextAnswer = null;
+    _submittedBlankResults = const [];
 
     final isCorrect = option.role == OptionRole.correct;
     final outcome = isCorrect ? AnswerOutcome.correct : AnswerOutcome.incorrect;
@@ -349,6 +440,131 @@ class QuizSessionController extends ChangeNotifier {
     await _persistAnswer(
       questionId: current.id,
       selectedOptionId: option.id,
+      textAnswer: null,
+      blankAnswersJson: null,
+      outcome: outcome,
+      timeMs: totalQuestionMs,
+    );
+  }
+
+  Future<void> submitIdentification(String rawAnswer) async {
+    if (_scene != QuizScene.question || _isCurrentAnswered) return;
+    final current = currentQuestion;
+    if (current == null || current.kind != QuestionKind.identification) return;
+
+    final trimmed = rawAnswer.trim();
+    if (trimmed.isEmpty) return;
+
+    final expected = current.question.correctOption.label;
+    final isCorrect = _matchesExpectedAnswer(trimmed, expected);
+    final outcome = isCorrect ? AnswerOutcome.correct : AnswerOutcome.incorrect;
+
+    _isCurrentAnswered = true;
+    _selectedOptionId = null;
+    _submittedTextAnswer = trimmed;
+    _submittedBlankResults = const [];
+
+    if (isCorrect) {
+      _currentStreak++;
+      if (_currentStreak > _bestStreak) {
+        _bestStreak = _currentStreak;
+      }
+    } else {
+      _currentStreak = 0;
+    }
+
+    final elapsedQuestionMs = _questionStopwatch.elapsedMilliseconds;
+    _questionStopwatch.stop();
+    final totalQuestionMs =
+        (_resultsByQuestionId[current.id]?.timeMs ?? 0) + elapsedQuestionMs;
+
+    _resultsByQuestionId[current.id] = QuizQuestionResult(
+      question: current,
+      outcome: outcome,
+      selectedOptionId: null,
+      textAnswer: trimmed,
+      timeMs: totalQuestionMs,
+    );
+
+    _notify();
+
+    await _persistAnswer(
+      questionId: current.id,
+      selectedOptionId: null,
+      textAnswer: trimmed,
+      blankAnswersJson: null,
+      outcome: outcome,
+      timeMs: totalQuestionMs,
+    );
+  }
+
+  Future<void> submitFillInTheBlank(List<String> rawResponses) async {
+    if (_scene != QuizScene.question || _isCurrentAnswered) return;
+    final current = currentQuestion;
+    if (current == null || current.kind != QuestionKind.fillInTheBlank) return;
+
+    final blanks = current.options;
+    final responses = [
+      for (var i = 0; i < blanks.length; i++)
+        i < rawResponses.length ? rawResponses[i].trim() : '',
+    ];
+    if (!responses.any((r) => r.isNotEmpty)) return;
+
+    final blankResults = List<QuizBlankResult>.unmodifiable([
+      for (var i = 0; i < blanks.length; i++)
+        QuizBlankResult(
+          optionId: blanks[i].id,
+          position: blanks[i].position,
+          blankLabel: blanks[i].blankLabel,
+          response: responses[i],
+          correctAnswer: blanks[i].label,
+          isCorrect:
+              responses[i].isNotEmpty &&
+              _matchesExpectedAnswer(responses[i], blanks[i].label),
+        ),
+    ]);
+
+    final allCorrect = blankResults.every((b) => b.isCorrect);
+    final outcome = allCorrect
+        ? AnswerOutcome.correct
+        : AnswerOutcome.incorrect;
+
+    _isCurrentAnswered = true;
+    _selectedOptionId = null;
+    _submittedTextAnswer = null;
+    _submittedBlankResults = blankResults;
+
+    // Any submission with >= 1 typed blank increments streak, even if 0/N right.
+    if (allCorrect) {
+      _currentStreak++;
+      if (_currentStreak > _bestStreak) {
+        _bestStreak = _currentStreak;
+      }
+    } else {
+      _currentStreak = 0;
+    }
+
+    final elapsedQuestionMs = _questionStopwatch.elapsedMilliseconds;
+    _questionStopwatch.stop();
+    final totalQuestionMs =
+        (_resultsByQuestionId[current.id]?.timeMs ?? 0) + elapsedQuestionMs;
+
+    final result = QuizQuestionResult(
+      question: current,
+      outcome: outcome,
+      selectedOptionId: null,
+      blankResults: blankResults,
+      timeMs: totalQuestionMs,
+    );
+    _resultsByQuestionId[current.id] = result;
+
+    _notify();
+
+    await _persistAnswer(
+      questionId: current.id,
+      selectedOptionId: null,
+      textAnswer: null,
+      blankAnswersJson: result.blankAnswersJson,
       outcome: outcome,
       timeMs: totalQuestionMs,
     );
@@ -374,6 +590,8 @@ class QuizSessionController extends ChangeNotifier {
     await _persistAnswer(
       questionId: current.id,
       selectedOptionId: null,
+      textAnswer: null,
+      blankAnswersJson: null,
       outcome: AnswerOutcome.skipped,
       timeMs: totalQuestionMs,
     );
@@ -389,8 +607,7 @@ class QuizSessionController extends ChangeNotifier {
   Future<void> _advanceOrComplete() async {
     if (_currentIndex + 1 < _activeQueue.length) {
       _currentIndex++;
-      _selectedOptionId = null;
-      _isCurrentAnswered = false;
+      _resetCurrentAnswerState();
       _questionStopwatch
         ..reset()
         ..start();
@@ -423,13 +640,13 @@ class QuizSessionController extends ChangeNotifier {
       for (final q in toRetry)
         QuizSessionQuestion(
           question: q.question,
-          options: List.unmodifiable(List.of(q.options)..shuffle(_random)),
+          options: _prepareOptions(q.question),
           categoryName: q.categoryName,
         ),
     ];
     _currentIndex = 0;
-    _selectedOptionId = null;
-    _isCurrentAnswered = false;
+    _resetCurrentAnswerState();
+
     _scene = QuizScene.question;
 
     _sessionStopwatch.start();
@@ -455,7 +672,7 @@ class QuizSessionController extends ChangeNotifier {
     );
     _summary = computed;
     _resultHeadline = QuizPerformanceHeadline.pick(
-      computed.correctPercent,
+      computed.accuracyPercent,
       _random,
     );
 
@@ -476,6 +693,8 @@ class QuizSessionController extends ChangeNotifier {
   Future<void> _persistAnswer({
     required String questionId,
     required String? selectedOptionId,
+    String? textAnswer,
+    String? blankAnswersJson,
     required AnswerOutcome outcome,
     required int timeMs,
   }) async {
@@ -486,6 +705,8 @@ class QuizSessionController extends ChangeNotifier {
       attemptId: attemptId,
       questionId: questionId,
       selectedOptionId: selectedOptionId,
+      textAnswer: textAnswer,
+      blankAnswersJson: blankAnswersJson,
       outcome: outcome,
       timeMs: timeMs,
     );

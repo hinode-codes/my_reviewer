@@ -129,12 +129,12 @@ class OutcomeBreakdown {
   final int correct;
   final int skipped;
   final int incorrect;
+  int get total => correct + skipped + incorrect;
+  int get scoredCount => correct + incorrect;
+  bool get isEmpty => total <= 0;
 
   /// Optional override for the floating pill (e.g., unweighted deck average).
   final int? displayPercent;
-
-  int get total => correct + skipped + incorrect;
-  bool get isEmpty => total <= 0;
 
   double get correctRatio {
     if (isEmpty) return 0;
@@ -144,7 +144,9 @@ class OutcomeBreakdown {
   int get correctPercent => _percentOf(correct);
   int get skippedPercent => _percentOf(skipped);
   int get incorrectPercent => _percentOf(incorrect);
-  int get pillPercent => displayPercent ?? correctPercent;
+  int get accuracyPercent =>
+      scoredCount == 0 ? 0 : ((correct / scoredCount) * 100).round();
+  int get pillPercent => displayPercent ?? accuracyPercent;
 
   int countFor(OutcomeKind kind) {
     return switch (kind) {
@@ -333,16 +335,17 @@ class AttemptHistoryCardModel {
     required int personalBestCount,
   }) {
     final safeTimeMs = math.max(0, attempt.timeMs);
+    final hasScoredItems = attempt.scoredCount > 0;
     final scoreDelta = attempt.roundedAccuracy - deckAverageAccuracy;
     final avgPaceMs = QuizMathStats.averagePaceMs(
       safeTimeMs,
-      attempt.totalQuestions,
+      attempt.questionCount,
     );
     final paceDeltaSeconds = _computePaceDeltaSeconds(
       showComparison: hasMultipleAttempts,
       attemptPaceMs: avgPaceMs,
       deckAvgPaceMs: deckAvgTimePerQuestionMs,
-      totalQuestions: attempt.totalQuestions,
+      questionCount: attempt.questionCount,
     );
 
     return AttemptHistoryCardModel(
@@ -355,10 +358,10 @@ class AttemptHistoryCardModel {
         incorrect: attempt.incorrectCount,
         displayPercent: attempt.roundedAccuracy,
       ),
-      hasQuestions: attempt.totalQuestions > 0,
+      hasQuestions: attempt.questionCount > 0,
       timeMs: safeTimeMs,
       avgPaceMs: avgPaceMs,
-      showScoreDelta: hasMultipleAttempts,
+      showScoreDelta: hasMultipleAttempts && hasScoredItems,
       scoreDelta: scoreDelta,
       scoreComparison: ScoreDelta.fromValue(scoreDelta),
       paceDeltaSeconds: paceDeltaSeconds,
@@ -376,9 +379,9 @@ class AttemptHistoryCardModel {
     required bool showComparison,
     required int attemptPaceMs,
     required int? deckAvgPaceMs,
-    required int totalQuestions,
+    required int questionCount,
   }) {
-    if (!showComparison || deckAvgPaceMs == null || totalQuestions <= 0) {
+    if (!showComparison || deckAvgPaceMs == null || questionCount <= 0) {
       return null;
     }
     return ((attemptPaceMs - deckAvgPaceMs) / 1000).round();

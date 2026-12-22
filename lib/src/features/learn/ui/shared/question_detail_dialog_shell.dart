@@ -4,7 +4,8 @@ import 'package:my_reviewer/src/features/learn/models/quiz_enums.dart';
 import 'package:my_reviewer/src/features/learn/models/quiz_question.dart';
 import 'package:my_reviewer/src/features/learn/ui/deck_edit/deck_profile_row.dart';
 import 'package:my_reviewer/src/features/learn/ui/shared/categorized_question_shelves.dart';
-import 'package:my_reviewer/src/features/settings/ui/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/math_text.dart';
+import 'package:my_reviewer/src/features/learn/ui/shared/quiz_prompt_text.dart';
 import 'package:my_reviewer/src/shared/i18n/gen/strings.g.dart';
 
 class QuestionDetailDialogShell extends StatelessWidget {
@@ -30,6 +31,18 @@ class QuestionDetailDialogShell extends StatelessWidget {
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
     final viewportHeight = MediaQuery.sizeOf(context).height;
+
+    final displayOptions = question.kind == QuestionKind.fillInTheBlank
+        ? (List.of(question.options)
+            ..sort((a, b) => a.position.compareTo(b.position)))
+        : question.options;
+
+    final answersHeading = switch (question.kind) {
+      QuestionKind.multipleChoice ||
+      QuestionKind.trueFalse => copy.choicesLabel,
+      QuestionKind.identification => copy.answerLabel,
+      QuestionKind.fillInTheBlank => copy.blanksLabel,
+    };
 
     return Dialog(
       insetPadding: EdgeInsets.all(isLandscape ? 8 : 16),
@@ -62,6 +75,7 @@ class QuestionDetailDialogShell extends StatelessWidget {
                 children: [
                   _MetadataChip(label: categoryName),
                   _MetadataChip(label: question.difficulty.localizedLabel),
+                  _MetadataChip(label: question.kind.localizedLabel),
                 ],
               ),
               const SizedBox(height: 24),
@@ -78,13 +92,15 @@ class QuestionDetailDialogShell extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              MathText(
+                              QuizPromptText(
                                 question.prompt,
-                                style: theme.textTheme.titleMedium,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                copy.choicesLabel,
+                                answersHeading,
                                 style: theme.textTheme.labelLarge,
                               ),
                               const SizedBox(height: 8),
@@ -92,14 +108,26 @@ class QuestionDetailDialogShell extends StatelessWidget {
                           ),
                         ),
                         SliverList.builder(
-                          itemCount: question.options.length,
+                          itemCount: displayOptions.length,
                           itemBuilder: (context, index) {
-                            final option = question.options[index];
-                            final isLast = index == question.options.length - 1;
+                            final option = displayOptions[index];
+                            final isLast = index == displayOptions.length - 1;
+                            final trimmedBlank = option.blankLabel?.trim();
+                            final leadingLabel =
+                                question.kind == QuestionKind.fillInTheBlank
+                                ? ((trimmedBlank != null &&
+                                          trimmedBlank.isNotEmpty)
+                                      ? trimmedBlank
+                                      : t.learn.quizSession.blankFallback(
+                                          number: index + 1,
+                                        ))
+                                : null;
+
                             return Padding(
                               padding: EdgeInsets.only(bottom: isLast ? 0 : 4),
                               child: _OptionTile(
                                 label: option.label,
+                                leadingLabel: leadingLabel,
                                 isCorrect: option.role == OptionRole.correct,
                               ),
                             );
@@ -185,10 +213,15 @@ class _MetadataChip extends StatelessWidget {
 }
 
 class _OptionTile extends StatelessWidget {
-  const _OptionTile({required this.label, required this.isCorrect});
+  const _OptionTile({
+    required this.label,
+    required this.isCorrect,
+    this.leadingLabel,
+  });
 
   final String label;
   final bool isCorrect;
+  final String? leadingLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -208,11 +241,29 @@ class _OptionTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: MathText(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: isCorrect ? FontWeight.w600 : FontWeight.normal,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (leadingLabel != null) ...[
+                    Text(
+                      leadingLabel!,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
+                  MathText(
+                    label,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: isCorrect
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
